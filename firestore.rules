@@ -1,0 +1,647 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Reusable Global Helpers ----------
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidDateString(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidEmailString(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 254
+        && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidExpenseCategory(val) {
+      return val is string && val in [
+        'Housing',
+        'Food',
+        'Transportation',
+        'Healthcare',
+        'Entertainment',
+        'Shopping',
+        'Education',
+        'Bills/Utilities',
+        'Other',
+        'Food & Groceries',
+        'Rent/Housing',
+        'Travel',
+        'Eating Out',
+        'Health & Wellness'
+      ];
+    }
+
+    function isValidCity(val) {
+      return val is string && val in ['Delhi', 'Mumbai', 'Bangalore', 'Kolkata', 'Other'];
+    }
+
+    function isValidWatchlistAssetKind(val) {
+      return val is string && val in ['Equity/ETF', 'Mutual Fund', 'Index', 'Commodity', 'Other'];
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val in ['INR', 'USD'];
+    }
+
+    function isValidBudgetsMap(budgets) {
+      return budgets is map
+        && budgets.size() <= 20
+        && budgets.keys().hasOnly([
+          'Housing',
+          'Food',
+          'Transportation',
+          'Healthcare',
+          'Entertainment',
+          'Shopping',
+          'Education',
+          'Bills/Utilities',
+          'Other',
+          'Food & Groceries',
+          'Rent/Housing',
+          'Travel',
+          'Eating Out',
+          'Health & Wellness'
+        ]);
+    }
+
+    function isValidInvestmentCategories(listVal) {
+      return listVal is list
+        && listVal.size() <= 30
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 64));
+    }
+
+    function isValidKycProfile(kyc) {
+      return kyc is map
+        && kyc.keys().hasAll([
+          'status',
+          'residencyCity',
+          'annualIncomeBracket',
+          'horizonYears',
+          'drawdownTolerance',
+          'riskScore',
+          'riskTier',
+          'acknowledgedDisclosures',
+          'updatedAt'
+        ])
+        && kyc.keys().hasOnly([
+          'status',
+          'panMasked',
+          'residencyCity',
+          'annualIncomeBracket',
+          'horizonYears',
+          'drawdownTolerance',
+          'riskScore',
+          'riskTier',
+          'acknowledgedDisclosures',
+          'linkedFormId',
+          'linkedFormUrl',
+          'updatedAt'
+        ])
+        && kyc.status in ['not_started', 'in_progress', 'verified_ready']
+        && (!('panMasked' in kyc) || (kyc.panMasked is string && kyc.panMasked.size() == 10 && kyc.panMasked.matches('^[A-Z]{3}\\*{3}[0-9]{3}[A-Z]$')))
+        && isValidCity(kyc.residencyCity)
+        && kyc.annualIncomeBracket in ['<5L', '5L-15L', '15L-30L', '30L+']
+        && kyc.horizonYears is number && kyc.horizonYears >= 1 && kyc.horizonYears <= 50
+        && kyc.drawdownTolerance in ['Low', 'Moderate', 'High']
+        && kyc.riskScore is number && kyc.riskScore >= 0 && kyc.riskScore <= 100
+        && kyc.riskTier in ['Conservative', 'Moderate', 'Moderately Aggressive', 'Aggressive']
+        && kyc.acknowledgedDisclosures is bool
+        && (!('linkedFormId' in kyc) || (kyc.linkedFormId is string && kyc.linkedFormId.size() <= 128))
+        && (!('linkedFormUrl' in kyc) || (kyc.linkedFormUrl is string && kyc.linkedFormUrl.size() <= 512))
+        && kyc.updatedAt is string && kyc.updatedAt.size() <= 64;
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'name',
+          'email',
+          'referralCode',
+          'incomeTaxRate',
+          'monthlyIncome',
+          'investmentCategories',
+          'budgets',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'picture',
+          'referralCode',
+          'incomeTaxRate',
+          'monthlyIncome',
+          'city',
+          'investmentCategories',
+          'budgets',
+          'kycProfile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && isValidEmailString(data.email)
+        && data.email == request.auth.token.email
+        && (!('picture' in data) || (data.picture is string && data.picture.size() <= 512))
+        && data.referralCode is string
+        && data.referralCode.size() >= 4
+        && data.referralCode.size() <= 32
+        && data.referralCode.matches('^[A-Z0-9_\\-]+$')
+        && data.incomeTaxRate is number
+        && data.incomeTaxRate >= 0
+        && data.incomeTaxRate <= 100
+        && data.monthlyIncome is number
+        && data.monthlyIncome >= 0
+        && data.monthlyIncome <= 1000000000
+        && (!('city' in data) || isValidCity(data.city))
+        && (!('kycProfile' in data) || isValidKycProfile(data.kycProfile))
+        && isValidInvestmentCategories(data.investmentCategories)
+        && isValidBudgetsMap(data.budgets)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data, userId, expenseId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'category',
+          'amount',
+          'date',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'category',
+          'amount',
+          'date',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == expenseId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidExpenseCategory(data.category)
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000000
+        && isValidDateString(data.date)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvestment(data, userId, investmentId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'type',
+          'quantity',
+          'purchasePrice',
+          'currentPrice',
+          'purchaseDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'type',
+          'symbol',
+          'quantity',
+          'purchasePrice',
+          'currentPrice',
+          'purchaseDate',
+          'lastRefreshed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == investmentId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 64
+        && (!('symbol' in data) || (data.symbol is string && data.symbol.size() <= 32))
+        && data.quantity is number && data.quantity >= 0 && data.quantity <= 1000000000
+        && data.purchasePrice is number && data.purchasePrice >= 0 && data.purchasePrice <= 1000000000
+        && data.currentPrice is number && data.currentPrice >= 0 && data.currentPrice <= 1000000000
+        && isValidDateString(data.purchaseDate)
+        && (!('lastRefreshed' in data) || (data.lastRefreshed is string && data.lastRefreshed.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data, userId, itemId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'symbol',
+          'assetKind',
+          'currency',
+          'priceSource',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'symbol',
+          'assetKind',
+          'schemeCode',
+          'currentPrice',
+          'targetPrice',
+          'currency',
+          'priceSource',
+          'lastUpdated',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == itemId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 32
+        && isValidWatchlistAssetKind(data.assetKind)
+        && (!('schemeCode' in data) || (data.schemeCode is string && data.schemeCode.size() <= 24))
+        && (!('currentPrice' in data) || data.currentPrice == null || (data.currentPrice is number && data.currentPrice >= 0 && data.currentPrice <= 1000000000))
+        && (!('targetPrice' in data) || data.targetPrice == null || (data.targetPrice is number && data.targetPrice >= 0 && data.targetPrice <= 1000000000))
+        && isValidCurrency(data.currency)
+        && data.priceSource is string && data.priceSource.size() >= 1 && data.priceSource.size() <= 64
+        && (!('lastUpdated' in data) || data.lastUpdated == null || (data.lastUpdated is string && data.lastUpdated.size() <= 64))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVerifiedPrice(data, userId, priceId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'symbol',
+          'date',
+          'closePrice',
+          'currency',
+          'source',
+          'importedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'symbol',
+          'date',
+          'closePrice',
+          'currency',
+          'source',
+          'importedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == priceId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 32
+        && isValidDateString(data.date)
+        && data.closePrice is number && data.closePrice > 0 && data.closePrice <= 1000000000
+        && isValidCurrency(data.currency)
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 80
+        && data.importedAt is string && data.importedAt.size() >= 1 && data.importedAt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidImportedInflation(data, userId, categoryKey) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'category',
+          'yoyRatePct',
+          'source',
+          'observationDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'category',
+          'yoyRatePct',
+          'source',
+          'observationDate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == categoryKey
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.yoyRatePct is number && data.yoyRatePct >= -50 && data.yoyRatePct <= 200
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 80
+        && isValidDateString(data.observationDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ---------- /users/{userId} ----------
+    match /users/{userId} {
+      // PII isolated strictly to the owner; no listing of user profiles.
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update profile settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'email',
+            'picture',
+            'incomeTaxRate',
+            'monthlyIncome',
+            'city',
+            'updatedAt'
+          ])
+          // Action: Update investment categories
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'investmentCategories',
+            'updatedAt'
+          ])
+          // Action: Update budgets
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'budgets',
+            'updatedAt'
+          ])
+          // Action: Update masked KYC profile & linked Google Form
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'kycProfile',
+            'city',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'kycProfile',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // ---------- /users/{userId}/expenses/{expenseId} ----------
+      match /expenses/{expenseId} {
+        allow get: if isValidId(userId) && isValidId(expenseId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(expenseId)
+          && isValidExpense(incoming(), userId, expenseId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(expenseId)
+          && isValidExpense(incoming(), userId, expenseId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'category',
+            'amount',
+            'date',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(expenseId) && isVerifiedOwner(userId);
+      }
+
+      // ---------- /users/{userId}/investments/{investmentId} ----------
+      match /investments/{investmentId} {
+        allow get: if isValidId(userId) && isValidId(investmentId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(investmentId)
+          && isValidInvestment(incoming(), userId, investmentId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(investmentId)
+          && isValidInvestment(incoming(), userId, investmentId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit investment holding details
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'type',
+              'symbol',
+              'quantity',
+              'purchasePrice',
+              'currentPrice',
+              'purchaseDate',
+              'lastRefreshed',
+              'updatedAt'
+            ])
+            // Action: Refresh market price only
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentPrice',
+              'lastRefreshed',
+              'updatedAt'
+            ])
+            // Action: Rename investment category type
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'type',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(investmentId) && isVerifiedOwner(userId);
+      }
+
+      // ---------- /users/{userId}/watchlists/{itemId} ----------
+      match /watchlists/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidWatchlistItem(incoming(), userId, itemId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(itemId)
+          && isValidWatchlistItem(incoming(), userId, itemId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'symbol',
+            'assetKind',
+            'schemeCode',
+            'currentPrice',
+            'targetPrice',
+            'currency',
+            'priceSource',
+            'lastUpdated',
+            'notes',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isVerifiedOwner(userId);
+      }
+
+      // ---------- /users/{userId}/verifiedPrices/{priceId} ----------
+      match /verifiedPrices/{priceId} {
+        allow get: if isValidId(userId) && isValidId(priceId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(priceId)
+          && isValidVerifiedPrice(incoming(), userId, priceId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(priceId)
+          && isValidVerifiedPrice(incoming(), userId, priceId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'closePrice',
+            'source',
+            'importedAt',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(priceId) && isVerifiedOwner(userId);
+      }
+
+      // ---------- /users/{userId}/importedInflation/{categoryKey} ----------
+      match /importedInflation/{categoryKey} {
+        allow get: if isValidId(userId) && isValidId(categoryKey) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(categoryKey)
+          && isValidImportedInflation(incoming(), userId, categoryKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(categoryKey)
+          && isValidImportedInflation(incoming(), userId, categoryKey)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'yoyRatePct',
+            'source',
+            'observationDate',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(categoryKey) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

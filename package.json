@@ -1,0 +1,43 @@
+{
+  "name": "finsight-spa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "start": "node dist/server.cjs",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@google/genai": "^3.0.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/three": "^0.187.0",
+    "autoprefixer": "^10.4.27",
+    "canvas-confetti": "^1.9.4",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.17.0",
+    "express": "^5.2.1",
+    "firebase": "^13.5.1",
+    "postcss": "^8.5.9",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "recharts": "^3.10.1",
+    "tailwindcss": "^4.2.2",
+    "three": "^0.187.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/express": "^5.0.6",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "esbuild": "^0.28.1",
+    "tsx": "^4.23.9",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.8"
+  }
+}

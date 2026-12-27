@@ -1,0 +1,10 @@
+{
+  "name": "Remix Finsight: Your Fin, Lens to the Future",
+  "description": "A web application to calculate personal inflation, analyze investments, and receive AI-powered financial insights. Your fin, lens to the future.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
