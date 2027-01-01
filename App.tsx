@@ -19,6 +19,23 @@ import VoiceAssistant from './components/VoiceAssistant';
 import PremiumLockPage from './components/PremiumLockPage';
 import Homepage from './components/Homepage';
 import WealthTrajectory3D from './components/WealthTrajectory3D';
+import ResearchOverview from './components/research/ResearchOverview';
+import FundUniverseView from './components/research/FundUniverseView';
+import FundDetailView from './components/research/FundDetailView';
+import ResearchMandatesView from './components/research/ResearchMandatesView';
+import ResearchCollectionsView from './components/research/ResearchCollectionsView';
+import ResearchDocumentsView from './components/research/ResearchDocumentsView';
+import ResearchDataQualityView from './components/research/ResearchDataQualityView';
+import ResearchSettingsView from './components/research/ResearchSettingsView';
+import ResearchShowcaseView from './components/research/ResearchShowcaseView';
+import QuantitativeScreenerView from './components/research/QuantitativeScreenerView';
+import ScreeningResultsView from './components/research/ScreeningResultsView';
+import SensitivityAnalysisView from './components/research/SensitivityAnalysisView';
+import ResearchShortlistView from './components/research/ResearchShortlistView';
+import FinancialMethodologyView from './components/research/FinancialMethodologyView';
+import AmfiAddModal from './components/research/AmfiAddModal';
+import ManualSecurityModal from './components/research/ManualSecurityModal';
+import ResearchImportModal, { applyImportBatchToState } from './components/research/ResearchImportModal';
 
 import type {
   Expense,
@@ -34,7 +51,41 @@ import type {
   VerifiedMarketState,
   WatchlistItem,
   KycProfile,
+  WorkspaceMode,
 } from './types';
+import type {
+  BenchmarkRecord,
+  ExchangeListing,
+  FreshnessPolicy,
+  FundShareClass,
+  FundStrategy,
+  HistoricalNavSeries,
+  InvestmentMandate,
+  ResearchCollection,
+  ResearchDocument,
+  ResearchFilterState,
+  ResearchPersistenceStatus,
+  ResearchPreferences,
+  ResearchShortlist,
+  ResearchWorkspaceState,
+  ScreeningMethodology,
+  ScreeningRunSnapshot,
+  StrategyScreeningResult,
+} from './types/research';
+import {
+  DEFAULT_RESEARCH_FILTERS,
+  createInitialResearchState,
+  createPublicCaseStudyDemoState,
+} from './data/researchSeed';
+import {
+  clearLocalResearchState,
+  loadLocalResearchState,
+  saveLocalResearchState,
+} from './services/researchStorage';
+import {
+  generateResearchId,
+} from './utils/researchEngine';
+import { computeResearchAudit } from './utils/research/researchQuality';
 import { ExpenseCategory } from './types';
 import { DEFAULT_INVESTMENT_TYPES, GUEST_DEFAULT_USER } from './constants';
 import {
@@ -101,7 +152,7 @@ function loadThemePreference(): ThemePreference {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  return 'light';
 }
 
 function buildDefaultKycProfile(user: User): KycProfile {
@@ -172,6 +223,23 @@ const App: React.FC = () => {
   );
   const [activePage, setActivePage] = useState<Page>(() => {
     try {
+      const hashRouteMap: Record<string, Page> = {
+        '#/research/showcase': 'researchShowcase',
+        '#/research/overview': 'researchOverview',
+        '#/research/universe': 'fundUniverse',
+        '#/research/screener': 'quantitativeScreener',
+        '#/research/results': 'screeningResults',
+        '#/research/shortlist': 'researchShortlist',
+        '#/research/sensitivity': 'sensitivityAnalysis',
+        '#/research/methodology': 'researchMethodology',
+        '#/research/mandates': 'researchMandates',
+        '#/research/collections': 'researchCollections',
+        '#/research/documents': 'researchDocuments',
+        '#/research/quality': 'researchDataQuality',
+        '#/research/settings': 'researchSettings',
+      };
+      const hash = window.location.hash.split('?')[0].toLowerCase();
+      if (hashRouteMap[hash]) return hashRouteMap[hash];
       const params = new URLSearchParams(window.location.search);
       if (params.get('autostart') === '1') return 'dashboard';
     } catch {
@@ -226,7 +294,573 @@ const App: React.FC = () => {
   const [amfiTelemetry, setAmfiTelemetry] = useState<ProviderTelemetry>(INITIAL_TELEMETRY);
   const [geminiTelemetry, setGeminiTelemetry] = useState<ProviderTelemetry>(INITIAL_TELEMETRY);
 
+  // Dual-Workspace & Isolated Research State (separate from Personal & Demo Sandbox)
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(() => {
+    try {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.startsWith('#/research/')) return 'research';
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('autostart') === '1') return 'personal';
+      const saved = localStorage.getItem('finsight_workspace_mode');
+      return saved === 'research' ? 'research' : 'personal';
+    } catch {
+      return 'personal';
+    }
+  });
+  const [isResearchDemoMode, setIsResearchDemoMode] = useState<boolean>(() => {
+    try {
+      return window.location.hash.toLowerCase().startsWith('#/research/showcase');
+    } catch {
+      return false;
+    }
+  });
+  const [localResearchState, setLocalResearchState] = useState<ResearchWorkspaceState>(() =>
+    createInitialResearchState()
+  );
+  const [demoResearchState, setDemoResearchState] = useState<ResearchWorkspaceState>(() =>
+    createPublicCaseStudyDemoState()
+  );
+  const [researchHydrated, setResearchHydrated] = useState(false);
+  const [researchPersistenceStatus, setResearchPersistenceStatus] =
+    useState<ResearchPersistenceStatus>('saved_local');
+  const [researchPersistenceBackend, setResearchPersistenceBackend] = useState<string>('indexeddb');
+  const [researchFilters, setResearchFilters] = useState<ResearchFilterState>({
+    ...DEFAULT_RESEARCH_FILTERS,
+  });
+  const [activeFundId, setActiveFundId] = useState<string | null>(null);
+  const [activeShareClassId, setActiveShareClassId] = useState<string | undefined>(undefined);
+  const [isAmfiModalOpen, setIsAmfiModalOpen] = useState(false);
+  const [isManualModalOpen, setIsManualModalOpen] = useState(false);
+  const [isResearchImportOpen, setIsResearchImportOpen] = useState(false);
+
   const isAuthenticated = Boolean(firebaseUser);
+
+  // Hydrate local Research workspace from IndexedDB (never touches Personal storage)
+  useEffect(() => {
+    let active = true;
+    void loadLocalResearchState().then((res) => {
+      if (!active) return;
+      setLocalResearchState(res.state);
+      setResearchPersistenceStatus(res.status);
+      setResearchPersistenceBackend(res.backend);
+      setResearchHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('finsight_workspace_mode', workspaceMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [workspaceMode]);
+
+  useEffect(() => {
+    if (!researchHydrated || isResearchDemoMode) return;
+    void saveLocalResearchState(localResearchState).then((res) => {
+      setResearchPersistenceStatus(res.status);
+      setResearchPersistenceBackend(res.backend);
+    });
+  }, [researchHydrated, isResearchDemoMode, localResearchState]);
+
+  const activeResearchState = isResearchDemoMode ? demoResearchState : localResearchState;
+  const setActiveResearchState = useCallback(
+    (updater: (prev: ResearchWorkspaceState) => ResearchWorkspaceState) => {
+      if (isResearchDemoMode) {
+        setDemoResearchState(updater);
+      } else {
+        setLocalResearchState(updater);
+      }
+    },
+    [isResearchDemoMode]
+  );
+
+  const researchAudit = useMemo(
+    () => computeResearchAudit(activeResearchState),
+    [activeResearchState]
+  );
+  const researchWarnings = researchAudit.legacyWarnings;
+
+  // Refresh-safe hash routing synchronization for deep-linked Research routes
+  useEffect(() => {
+    const pageToHash: Partial<Record<Page, string>> = {
+      researchShowcase: '#/research/showcase',
+      researchOverview: '#/research/overview',
+      fundUniverse: '#/research/universe',
+      quantitativeScreener: '#/research/screener',
+      screeningResults: '#/research/results',
+      researchShortlist: '#/research/shortlist',
+      sensitivityAnalysis: '#/research/sensitivity',
+      researchMethodology: '#/research/methodology',
+      researchMandates: '#/research/mandates',
+      researchCollections: '#/research/collections',
+      researchDocuments: '#/research/documents',
+      researchDataQuality: '#/research/quality',
+      researchSettings: '#/research/settings',
+    };
+    const nextHash = pageToHash[activePage];
+    if (nextHash && window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    } else if (!nextHash && window.location.hash.startsWith('#/research/')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [activePage]);
+
+  useEffect(() => {
+    const hashToPage: Record<string, Page> = {
+      '#/research/showcase': 'researchShowcase',
+      '#/research/overview': 'researchOverview',
+      '#/research/universe': 'fundUniverse',
+      '#/research/screener': 'quantitativeScreener',
+      '#/research/results': 'screeningResults',
+      '#/research/shortlist': 'researchShortlist',
+      '#/research/sensitivity': 'sensitivityAnalysis',
+      '#/research/methodology': 'researchMethodology',
+      '#/research/mandates': 'researchMandates',
+      '#/research/collections': 'researchCollections',
+      '#/research/documents': 'researchDocuments',
+      '#/research/quality': 'researchDataQuality',
+      '#/research/settings': 'researchSettings',
+    };
+    const onHashChange = () => {
+      const h = window.location.hash.split('?')[0].toLowerCase();
+      const target = hashToPage[h];
+      if (target) {
+        setWorkspaceMode('research');
+        if (target === 'researchShowcase') {
+          setIsResearchDemoMode(true);
+        }
+        setActivePage(target);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleSwitchWorkspace = useCallback((mode: WorkspaceMode) => {
+    setWorkspaceMode(mode);
+    if (mode === 'research') {
+      setActivePage('researchOverview');
+    } else {
+      setIsResearchDemoMode(false);
+      setActivePage('dashboard');
+    }
+  }, []);
+
+  const handleExploreResearchCaseStudy = useCallback(() => {
+    setWorkspaceMode('research');
+    setIsResearchDemoMode(true);
+    setDemoResearchState(createPublicCaseStudyDemoState());
+    setActivePage('researchShowcase');
+  }, []);
+
+  const handleCreatePrivateCopyFromShowcase = useCallback(() => {
+    const cloned = JSON.parse(JSON.stringify(activeResearchState)) as ResearchWorkspaceState;
+    cloned.lastRefreshedAt = new Date().toISOString();
+    setLocalResearchState(cloned);
+    setIsResearchDemoMode(false);
+    setWorkspaceMode('research');
+    setActivePage('researchOverview');
+    setStatusBanner(
+      'Created a private editable copy of the Public Research Showcase in your local Research Workspace (isolated from Personal Finance).'
+    );
+  }, [activeResearchState]);
+
+  const handleSaveAmfiInstrument = useCallback(
+    (params: {
+      strategy: FundStrategy;
+      shareClass: FundShareClass;
+      navSeries: HistoricalNavSeries;
+      isNewStrategy: boolean;
+    }) => {
+      setActiveResearchState((prev) => {
+        const nextStrategies = params.isNewStrategy
+          ? [params.strategy, ...prev.strategies]
+          : prev.strategies.map((s) =>
+              s.strategyId === params.strategy.strategyId ? params.strategy : s
+            );
+        const alreadyHasSc = prev.shareClasses.some(
+          (c) =>
+            c.amfiSchemeCode &&
+            params.shareClass.amfiSchemeCode &&
+            c.amfiSchemeCode === params.shareClass.amfiSchemeCode
+        );
+        const nextShareClasses = alreadyHasSc
+          ? prev.shareClasses.map((c) =>
+              c.amfiSchemeCode === params.shareClass.amfiSchemeCode ? params.shareClass : c
+            )
+          : [params.shareClass, ...prev.shareClasses];
+        return {
+          ...prev,
+          strategies: nextStrategies,
+          shareClasses: nextShareClasses,
+          navSeries: {
+            ...prev.navSeries,
+            [params.shareClass.shareClassId]: params.navSeries,
+          },
+          lastRefreshedAt: new Date().toISOString(),
+        };
+      });
+      setStatusBanner(
+        `Added ${params.shareClass.shareClassName} (AMFI:${params.shareClass.amfiSchemeCode}) to Research Universe with ${params.navSeries.observations.length} verified NAV observations.`
+      );
+    },
+    [setActiveResearchState]
+  );
+
+  const handleManualSecuritySave = useCallback(
+    (params: { strategy?: FundStrategy; shareClass?: FundShareClass; listing?: ExchangeListing }) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        strategies: params.strategy ? [params.strategy, ...prev.strategies] : prev.strategies,
+        shareClasses: params.shareClass ? [params.shareClass, ...prev.shareClasses] : prev.shareClasses,
+        listings: params.listing ? [params.listing, ...prev.listings] : prev.listings,
+        lastRefreshedAt: new Date().toISOString(),
+      }));
+      setStatusBanner('Saved instrument to Security Master.');
+    },
+    [setActiveResearchState]
+  );
+
+  const handleOpenFundDetail = useCallback((strategyId: string, shareClassId?: string) => {
+    setWorkspaceMode('research');
+    setActiveFundId(strategyId);
+    setActiveShareClassId(shareClassId);
+    setActivePage('fundDetail');
+  }, []);
+
+  const handleAddStrategyToCollection = useCallback(
+    (collectionId: string, strategyId: string, shareClassId?: string) => {
+      const nowIso = new Date().toISOString();
+      setActiveResearchState((prev) => ({
+        ...prev,
+        collections: prev.collections.map((c) => {
+          if (c.collectionId !== collectionId) return c;
+          if (c.instruments.some((i) => i.strategyId === strategyId)) return c;
+          return {
+            ...c,
+            instruments: [
+              ...c.instruments,
+              { strategyId, shareClassId, addedAt: nowIso, status: 'Included' },
+            ],
+            history: [
+              { timestamp: nowIso, action: 'added_fund', detail: `Added ${strategyId}` },
+              ...c.history,
+            ],
+            updatedAt: nowIso,
+          };
+        }),
+      }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleBulkAddToCollection = useCallback(
+    (collectionId: string, strategyIds: string[]) => {
+      strategyIds.forEach((sid) => handleAddStrategyToCollection(collectionId, sid));
+    },
+    [handleAddStrategyToCollection]
+  );
+
+  const handleLinkMandate = useCallback(
+    (mandateId: string, strategyId: string) => {
+      const nowIso = new Date().toISOString();
+      setActiveResearchState((prev) => ({
+        ...prev,
+        mandates: prev.mandates.map((m) =>
+          m.mandateId !== mandateId || m.linkedStrategyIds.includes(strategyId)
+            ? m
+            : { ...m, linkedStrategyIds: [...m.linkedStrategyIds, strategyId], updatedAt: nowIso }
+        ),
+      }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleAddResearchNote = useCallback(
+    (strategyId: string, shareClassId: string | undefined, content: string) => {
+      const nowIso = new Date().toISOString();
+      setActiveResearchState((prev) => ({
+        ...prev,
+        notes: [
+          {
+            noteId: generateResearchId('note'),
+            strategyId,
+            shareClassId,
+            author: 'Research Analyst',
+            content,
+            createdAt: nowIso,
+          },
+          ...prev.notes,
+        ],
+      }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveMandate = useCallback(
+    (m: InvestmentMandate) => {
+      setActiveResearchState((prev) => ({ ...prev, mandates: [m, ...prev.mandates] }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleUpdateMandate = useCallback(
+    (m: InvestmentMandate, changeSummary: string) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        mandates: prev.mandates.map((old) => {
+          if (old.mandateId !== m.mandateId) return old;
+          const nextVer = old.versions.length + 1;
+          const snap = { ...m } as Omit<InvestmentMandate, 'versions'> & { versions?: unknown };
+          delete snap.versions;
+          return {
+            ...m,
+            versions: [
+              ...old.versions,
+              {
+                version: nextVer,
+                createdAt: new Date().toISOString(),
+                changeSummary,
+                snapshot: snap,
+              },
+            ],
+          };
+        }),
+      }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveCollection = useCallback(
+    (col: ResearchCollection) => {
+      setActiveResearchState((prev) => {
+        const exists = prev.collections.some((c) => c.collectionId === col.collectionId);
+        return {
+          ...prev,
+          collections: exists
+            ? prev.collections.map((c) => (c.collectionId === col.collectionId ? col : c))
+            : [col, ...prev.collections],
+        };
+      });
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveDocument = useCallback(
+    (doc: ResearchDocument) => {
+      setActiveResearchState((prev) => {
+        const exists = prev.documents.some((d) => d.documentId === doc.documentId);
+        return {
+          ...prev,
+          documents: exists
+            ? prev.documents.map((d) => (d.documentId === doc.documentId ? doc : d))
+            : [doc, ...prev.documents],
+        };
+      });
+    },
+    [setActiveResearchState]
+  );
+
+  const handleUpdateResearchPreferences = useCallback(
+    (prefs: ResearchPreferences) => {
+      setActiveResearchState((prev) => ({ ...prev, preferences: prefs }));
+    },
+    [setActiveResearchState]
+  );
+
+  const handleUpdateRiskFreeRate = useCallback(
+    (ratePct: number | null, source: string) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        riskFreeRatePct: ratePct,
+        riskFreeRateSource: source,
+        lastRefreshedAt: new Date().toISOString(),
+      }));
+      setStatusBanner(
+        ratePct === null
+          ? 'Cleared Risk-Free Rate — Sharpe, Treynor, M-Squared, and Alpha will display N/A.'
+          : `Updated Risk-Free Rate to ${ratePct.toFixed(2)}% (${source || 'Manual'}).`
+      );
+    },
+    [setActiveResearchState]
+  );
+
+  const handleUpdateFreshnessPolicy = useCallback(
+    (policy: FreshnessPolicy) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        freshnessPolicy: policy,
+        lastRefreshedAt: new Date().toISOString(),
+      }));
+      setStatusBanner('Updated NAV freshness thresholds.');
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveBenchmark = useCallback(
+    (bm: BenchmarkRecord) => {
+      setActiveResearchState((prev) => {
+        const list = prev.benchmarks || [];
+        const exists = list.some((b) => b.benchmarkId === bm.benchmarkId);
+        return {
+          ...prev,
+          benchmarks: exists
+            ? list.map((b) => (b.benchmarkId === bm.benchmarkId ? bm : b))
+            : [bm, ...list],
+          lastRefreshedAt: new Date().toISOString(),
+        };
+      });
+      setStatusBanner(`Saved benchmark "${bm.name}".`);
+    },
+    [setActiveResearchState]
+  );
+
+  const handleDeleteBenchmark = useCallback(
+    (benchmarkId: string) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        benchmarks: (prev.benchmarks || []).filter((b) => b.benchmarkId !== benchmarkId),
+        lastRefreshedAt: new Date().toISOString(),
+      }));
+      setStatusBanner('Removed benchmark from registry.');
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveMethodology = useCallback(
+    (m: ScreeningMethodology) => {
+      setActiveResearchState((prev) => {
+        const list = prev.methodologies || [];
+        const exists = list.some((x) => x.methodologyId === m.methodologyId);
+        return {
+          ...prev,
+          methodologies: exists
+            ? list.map((x) => (x.methodologyId === m.methodologyId ? m : x))
+            : [m, ...list],
+          activeMethodologyId: m.methodologyId,
+          lastRefreshedAt: new Date().toISOString(),
+        };
+      });
+      setStatusBanner(`Saved screening methodology "${m.name}".`);
+    },
+    [setActiveResearchState]
+  );
+
+  const handleExecuteScreeningRun = useCallback(
+    (run: ScreeningRunSnapshot) => {
+      setActiveResearchState((prev) => ({
+        ...prev,
+        screeningRuns: [run, ...(prev.screeningRuns || [])],
+        activeRunId: run.runId,
+        lastRefreshedAt: new Date().toISOString(),
+      }));
+      setStatusBanner(
+        `Completed screening run ${run.runId}: ${run.passedCount} passed, ${run.excludedCount} excluded, ${run.insufficientDataCount} insufficient data.`
+      );
+    },
+    [setActiveResearchState]
+  );
+
+  const handleSaveShortlist = useCallback(
+    (sl: ResearchShortlist) => {
+      setActiveResearchState((prev) => {
+        const list = prev.shortlists || [];
+        const exists = list.some((x) => x.shortlistId === sl.shortlistId);
+        return {
+          ...prev,
+          shortlists: exists
+            ? list.map((x) => (x.shortlistId === sl.shortlistId ? sl : x))
+            : [sl, ...list],
+          lastRefreshedAt: new Date().toISOString(),
+        };
+      });
+    },
+    [setActiveResearchState]
+  );
+
+  const handleAddResultToShortlist = useCallback(
+    (result: StrategyScreeningResult) => {
+      const nowIso = new Date().toISOString();
+      setActiveResearchState((prev) => {
+        const existing = prev.shortlists || [];
+        let target: ResearchShortlist;
+        if (existing.length === 0) {
+          target = {
+            shortlistId: generateResearchId('sl'),
+            name: 'Primary Research Shortlist',
+            asOfDate: nowIso.slice(0, 10),
+            items: [],
+            snapshots: [],
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+        } else {
+          target = existing[0];
+        }
+        if (target.items.some((i) => i.strategyId === result.strategyId)) {
+          return prev;
+        }
+        const updatedTarget: ResearchShortlist = {
+          ...target,
+          updatedAt: nowIso,
+          items: [
+            ...target.items,
+            {
+              strategyId: result.strategyId,
+              shareClassId: result.selectedShareClassId ?? undefined,
+              addedAt: nowIso,
+              originalOutcome: result.outcome,
+              inclusionRationale: `Added from screening run ${prev.activeRunId || 'manual'}.`,
+              outstandingQuestions: '',
+              missingDocuments: '',
+              evidenceRequirements: '',
+              analystObservations: '',
+            },
+          ],
+        };
+        const nextList =
+          existing.length === 0
+            ? [updatedTarget]
+            : existing.map((s, idx) => (idx === 0 ? updatedTarget : s));
+        return { ...prev, shortlists: nextList, lastRefreshedAt: nowIso };
+      });
+      setStatusBanner(`Added "${result.officialName}" to Research Shortlist.`);
+    },
+    [setActiveResearchState]
+  );
+
+  const handleRollbackImportBatch = useCallback(
+    (batchId: string) => {
+      setActiveResearchState((prev) => {
+        const batch = prev.importBatches.find((b) => b.batchId === batchId);
+        if (!batch || !batch.rollbackData || batch.rolledBack) return prev;
+        const { addedStrategyIds, addedShareClassIds, addedListingIds, addedDocumentIds } =
+          batch.rollbackData;
+        return {
+          ...prev,
+          strategies: prev.strategies.filter((s) => !addedStrategyIds.includes(s.strategyId)),
+          shareClasses: prev.shareClasses.filter((c) => !addedShareClassIds.includes(c.shareClassId)),
+          listings: prev.listings.filter((l) => !addedListingIds.includes(l.listingId)),
+          documents: prev.documents.filter((d) => !addedDocumentIds.includes(d.documentId)),
+          importBatches: prev.importBatches.map((b) =>
+            b.batchId === batchId ? { ...b, rolledBack: true, canRollback: false } : b
+          ),
+        };
+      });
+      setStatusBanner(`Rolled back import batch ${batchId}.`);
+    },
+    [setActiveResearchState]
+  );
+
+  const handleResetLocalResearch = useCallback(() => {
+    void clearLocalResearchState();
+    setLocalResearchState(createInitialResearchState());
+    setStatusBanner('Cleared local FinSight Research workspace. Personal finance data is untouched.');
+  }, []);
 
   // Apply light/dark/system theme class on <html> and persist preference
   useEffect(() => {
@@ -1229,8 +1863,19 @@ const App: React.FC = () => {
         return (
           <Homepage
             setActivePage={setActivePage}
-            onStartDemoSandbox={() => setIsDemoSandbox(true)}
+            onStartDemoSandbox={() => {
+              setWorkspaceMode('personal');
+              setIsDemoSandbox(true);
+            }}
             onExitDemoSandbox={() => setIsDemoSandbox(false)}
+            onExploreResearch={() => {
+              setIsResearchDemoMode(false);
+              setWorkspaceMode('research');
+              setActivePage('researchOverview');
+            }}
+            onExploreResearchCaseStudy={handleExploreResearchCaseStudy}
+            fxUsdToInr={marketState.fxUsdToInr}
+            watchlistCount={watchlist.length}
           />
         );
       case 'dashboard':
@@ -1407,30 +2052,255 @@ const App: React.FC = () => {
             isGoogleFormsConnected={Boolean(workspaceAccessToken)}
           />
         );
+      case 'researchOverview':
+        return (
+          <ResearchOverview
+            state={activeResearchState}
+            warnings={researchWarnings}
+            persistenceStatus={isResearchDemoMode ? 'read_only_demo' : researchPersistenceStatus}
+            persistenceBackend={researchPersistenceBackend}
+            isDemoMode={isResearchDemoMode}
+            onOpenFilteredUniverse={(preset) => {
+              setResearchFilters({ ...DEFAULT_RESEARCH_FILTERS, ...preset });
+              setActivePage('fundUniverse');
+            }}
+            onOpenAmfiAdd={() => setIsAmfiModalOpen(true)}
+            onOpenImport={() => setIsResearchImportOpen(true)}
+            onGoMandates={() => setActivePage('researchMandates')}
+            onGoCollections={() => setActivePage('researchCollections')}
+            onGoDataQuality={() => setActivePage('researchDataQuality')}
+            onRefreshResearch={() => {
+              setActiveResearchState((prev) => ({ ...prev, lastRefreshedAt: new Date().toISOString() }));
+              setStatusBanner('Refreshed Research Workspace metrics and data quality checks.');
+            }}
+          />
+        );
+      case 'fundUniverse':
+        return (
+          <FundUniverseView
+            state={activeResearchState}
+            filters={researchFilters}
+            onChangeFilters={setResearchFilters}
+            onSaveFilterConfig={(cfg) =>
+              handleUpdateResearchPreferences({
+                ...activeResearchState.preferences,
+                savedFilters: [cfg, ...activeResearchState.preferences.savedFilters],
+              })
+            }
+            onRenameFilterConfig={(id, name) =>
+              handleUpdateResearchPreferences({
+                ...activeResearchState.preferences,
+                savedFilters: activeResearchState.preferences.savedFilters.map((f) =>
+                  f.id === id ? { ...f, name } : f
+                ),
+              })
+            }
+            onSaveTableLayout={(layout) =>
+              handleUpdateResearchPreferences({
+                ...activeResearchState.preferences,
+                savedTableLayouts: [layout, ...activeResearchState.preferences.savedTableLayouts],
+              })
+            }
+            onOpenFundDetail={handleOpenFundDetail}
+            onOpenAmfiAdd={() => setIsAmfiModalOpen(true)}
+            onOpenManualAdd={() => setIsManualModalOpen(true)}
+            onOpenImport={() => setIsResearchImportOpen(true)}
+            onBulkAddToCollection={handleBulkAddToCollection}
+          />
+        );
+      case 'fundDetail':
+        return (
+          <FundDetailView
+            strategyId={activeFundId || activeResearchState.strategies[0]?.strategyId || ''}
+            initialShareClassId={activeShareClassId}
+            state={activeResearchState}
+            onBack={() => setActivePage('fundUniverse')}
+            onAddToCollection={handleAddStrategyToCollection}
+            onLinkMandate={handleLinkMandate}
+            onAddNote={handleAddResearchNote}
+            onGoDocuments={() => setActivePage('researchDocuments')}
+          />
+        );
+      case 'researchMandates':
+        return (
+          <ResearchMandatesView
+            state={activeResearchState}
+            onCreateMandate={handleSaveMandate}
+            onUpdateMandate={handleUpdateMandate}
+            onOpenFundDetail={handleOpenFundDetail}
+          />
+        );
+      case 'researchCollections':
+        return (
+          <ResearchCollectionsView
+            state={activeResearchState}
+            onSaveCollection={handleSaveCollection}
+            onOpenFundDetail={handleOpenFundDetail}
+          />
+        );
+      case 'researchDocuments':
+        return (
+          <ResearchDocumentsView
+            state={activeResearchState}
+            onSaveDocument={handleSaveDocument}
+          />
+        );
+      case 'researchDataQuality':
+        return (
+          <ResearchDataQualityView
+            state={activeResearchState}
+            warnings={researchWarnings}
+            onOpenFundDetail={handleOpenFundDetail}
+            onGoCentralDataQuality={() => setActivePage('dataQuality')}
+          />
+        );
+      case 'researchSettings':
+        return (
+          <ResearchSettingsView
+            state={activeResearchState}
+            persistenceStatus={isResearchDemoMode ? 'read_only_demo' : researchPersistenceStatus}
+            persistenceBackend={researchPersistenceBackend}
+            isDemoMode={isResearchDemoMode}
+            onUpdatePreferences={handleUpdateResearchPreferences}
+            onUpdateRiskFreeRate={handleUpdateRiskFreeRate}
+            onUpdateFreshnessPolicy={handleUpdateFreshnessPolicy}
+            onSaveBenchmark={handleSaveBenchmark}
+            onDeleteBenchmark={handleDeleteBenchmark}
+            onResetLocalResearch={handleResetLocalResearch}
+          />
+        );
+      case 'researchShowcase':
+        return (
+          <ResearchShowcaseView
+            state={activeResearchState}
+            isDemoMode={isResearchDemoMode}
+            onCreatePrivateCopy={handleCreatePrivateCopyFromShowcase}
+            onOpenScreener={() => setActivePage('quantitativeScreener')}
+            onOpenResults={() => setActivePage('screeningResults')}
+            onOpenUniverse={() => setActivePage('fundUniverse')}
+            onOpenMethodology={() => setActivePage('researchMethodology')}
+          />
+        );
+      case 'quantitativeScreener': {
+        const activeRun =
+          (activeResearchState.screeningRuns || []).find(
+            (r) => r.runId === activeResearchState.activeRunId
+          ) ||
+          (activeResearchState.screeningRuns && activeResearchState.screeningRuns[0]) ||
+          null;
+        return (
+          <QuantitativeScreenerView
+            state={activeResearchState}
+            activeRun={activeRun}
+            onSaveMethodology={handleSaveMethodology}
+            onExecuteRun={handleExecuteScreeningRun}
+            onOpenResults={() => setActivePage('screeningResults')}
+            onOpenSensitivity={() => setActivePage('sensitivityAnalysis')}
+            onOpenDataQuality={() => setActivePage('researchDataQuality')}
+          />
+        );
+      }
+      case 'screeningResults': {
+        const activeRun =
+          (activeResearchState.screeningRuns || []).find(
+            (r) => r.runId === activeResearchState.activeRunId
+          ) ||
+          (activeResearchState.screeningRuns && activeResearchState.screeningRuns[0]) ||
+          null;
+        return (
+          <ScreeningResultsView
+            state={activeResearchState}
+            activeRun={activeRun}
+            onSelectRun={(runId) =>
+              setActiveResearchState((prev) => ({ ...prev, activeRunId: runId }))
+            }
+            onOpenFundDetail={handleOpenFundDetail}
+            onAddToShortlist={handleAddResultToShortlist}
+            onOpenScreener={() => setActivePage('quantitativeScreener')}
+            onOpenSensitivity={() => setActivePage('sensitivityAnalysis')}
+          />
+        );
+      }
+      case 'sensitivityAnalysis': {
+        const activeRun =
+          (activeResearchState.screeningRuns || []).find(
+            (r) => r.runId === activeResearchState.activeRunId
+          ) ||
+          (activeResearchState.screeningRuns && activeResearchState.screeningRuns[0]) ||
+          null;
+        return (
+          <SensitivityAnalysisView
+            state={activeResearchState}
+            activeRun={activeRun}
+            onOpenScreener={() => setActivePage('quantitativeScreener')}
+          />
+        );
+      }
+      case 'researchShortlist':
+        return (
+          <ResearchShortlistView
+            state={activeResearchState}
+            onSaveShortlist={handleSaveShortlist}
+            onOpenFundDetail={handleOpenFundDetail}
+          />
+        );
+      case 'researchMethodology':
+        return <FinancialMethodologyView state={activeResearchState} />;
       default:
         return (
           <Homepage
             setActivePage={setActivePage}
-            onStartDemoSandbox={() => setIsDemoSandbox(true)}
+            onStartDemoSandbox={() => {
+              setWorkspaceMode('personal');
+              setIsDemoSandbox(true);
+            }}
             onExitDemoSandbox={() => setIsDemoSandbox(false)}
+            onExploreResearch={() => {
+              setIsResearchDemoMode(false);
+              setWorkspaceMode('research');
+              setActivePage('researchOverview');
+            }}
+            onExploreResearchCaseStudy={handleExploreResearchCaseStudy}
+            fxUsdToInr={marketState.fxUsdToInr}
+            watchlistCount={watchlist.length}
           />
         );
     }
   };
 
   const isHomepage = activePage === 'homepage';
+  const isResearchPage =
+    activePage === 'researchShowcase' ||
+    activePage === 'researchOverview' ||
+    activePage === 'fundUniverse' ||
+    activePage === 'fundDetail' ||
+    activePage === 'quantitativeScreener' ||
+    activePage === 'screeningResults' ||
+    activePage === 'sensitivityAnalysis' ||
+    activePage === 'researchShortlist' ||
+    activePage === 'researchMethodology' ||
+    activePage === 'researchMandates' ||
+    activePage === 'researchCollections' ||
+    activePage === 'researchDocuments' ||
+    activePage === 'researchDataQuality' ||
+    activePage === 'researchSettings';
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#080F1C] font-sans text-[#111827] dark:text-[#F8FAFC] transition-colors">
+    <div className="min-h-screen bg-[#F7F5F0] dark:bg-[#141416] font-sans text-[#1C1D1F] dark:text-[#F3EFE6] transition-colors lg:border-[10px] lg:border-[#ECE7DD] dark:lg:border-[#0E0E10]">
       <div className="flex min-h-screen">
         {!isHomepage && (
           <Sidebar
             activePage={activePage}
             setActivePage={setActivePage}
+            workspaceMode={workspaceMode}
+            onSwitchWorkspace={handleSwitchWorkspace}
             collapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
             isDemoSandbox={isDemoSandbox}
+            isResearchDemoMode={isResearchDemoMode}
             watchlistCount={watchlist.length}
+            researchStrategyCount={activeResearchState.strategies.length}
+            fxUsdToInr={marketState.fxUsdToInr}
           />
         )}
 
@@ -1438,11 +2308,14 @@ const App: React.FC = () => {
           <Header
             activePage={activePage}
             setActivePage={setActivePage}
+            workspaceMode={workspaceMode}
+            onSwitchWorkspace={handleSwitchWorkspace}
             user={activeUser}
             toggleCurrency={() => {
               void toggleCurrency();
             }}
             currency={currency}
+            researchCurrency={activeResearchState.preferences.defaultCurrency}
             fxUsdToInr={marketState.fxUsdToInr}
             isDemoSandbox={isDemoSandbox}
             theme={theme}
@@ -1453,16 +2326,38 @@ const App: React.FC = () => {
             showSidebarChrome={!isHomepage}
           />
 
+          {isResearchDemoMode && !isHomepage && (
+            <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#0D9488] bg-teal-50 dark:bg-teal-950/35 px-4 py-2.5 text-xs text-teal-950 dark:text-teal-200">
+                <span>
+                  <strong className="font-mono uppercase tracking-wider">Public Case Study Demo (Research in Progress):</strong>{' '}
+                  Read-only educational demonstration. Zero personal data, zero fabricated fund prices, and completely isolated from your local Research and Personal workspaces.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsResearchDemoMode(false);
+                    setActivePage('researchOverview');
+                  }}
+                  className="rounded-none border border-[#0D9488] bg-[#0D9488] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white hover:bg-teal-800"
+                >
+                  Exit Case Study
+                </button>
+              </div>
+            </div>
+          )}
+
           {isDemoSandbox && !isHomepage && (
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#B45309] dark:border-amber-500/60 bg-[#FFF7ED] dark:bg-amber-950/35 px-4 py-2.5 text-xs text-[#7C2D12] dark:text-amber-200">
                 <span>
-                  <strong>Isolated Demo Sandbox Active:</strong> Viewing isolated sample portfolio &amp; price history (<code>data/demoSandbox.ts</code>). Real workspace &amp; Firestore data are untouched.
+                  <strong className="font-mono uppercase tracking-wider">Isolated Demo Sandbox:</strong>{' '}
+                  Viewing isolated sample portfolio &amp; price history (<code>data/demoSandbox.ts</code>). Real workspace &amp; Firestore data are untouched.
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsDemoSandbox(false)}
-                  className="rounded bg-amber-600 dark:bg-amber-500 px-2.5 py-1 font-bold text-white dark:text-slate-950 hover:bg-amber-700 dark:hover:bg-amber-400"
+                  className="rounded-none border border-[#9A3412] bg-[#9A3412] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white hover:bg-[#7C2D12]"
                 >
                   Exit Sandbox
                 </button>
@@ -1472,12 +2367,12 @@ const App: React.FC = () => {
 
           {statusBanner && (
             <div role="status" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-blue-200 dark:border-sky-500/40 bg-blue-50 dark:bg-sky-950/50 px-4 py-2.5 text-xs text-blue-900 dark:text-sky-200">
+              <div className="flex items-center justify-between gap-4 rounded-none border border-[#1C1D1F] dark:border-[#F3EFE6]/50 bg-white dark:bg-[#1C1D20] px-4 py-2.5 text-xs text-[#1C1D1F] dark:text-[#F3EFE6]">
                 <span>{statusBanner}</span>
                 <button
                   type="button"
                   onClick={() => setStatusBanner(null)}
-                  className="rounded px-2 py-1 font-semibold hover:bg-blue-100 dark:hover:bg-sky-900/60"
+                  className="font-mono text-[10px] uppercase tracking-wider px-2 py-1 border border-[#1C1D1F]/30 dark:border-[#F3EFE6]/30 hover:bg-[#1C1D1F] hover:text-[#F7F5F0] dark:hover:bg-[#F3EFE6] dark:hover:text-[#141416]"
                 >
                   Dismiss
                 </button>
@@ -1487,12 +2382,12 @@ const App: React.FC = () => {
 
           {syncError && (
             <div role="alert" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-red-200 dark:border-red-500/40 bg-red-50 dark:bg-red-950/60 px-4 py-3 text-sm text-red-900 dark:text-red-200">
+              <div className="flex items-center justify-between gap-4 rounded-none border border-[#B91C1C] dark:border-red-500/60 bg-red-50 dark:bg-red-950/45 px-4 py-3 text-sm text-[#991B1B] dark:text-red-200">
                 <span>{syncError}</span>
                 <button
                   type="button"
                   onClick={() => setSyncError(null)}
-                  className="rounded px-2 py-1 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-900/60"
+                  className="font-mono text-[10px] uppercase tracking-wider px-2 py-1 border border-[#B91C1C]/40 hover:bg-[#B91C1C] hover:text-white"
                 >
                   Dismiss
                 </button>
@@ -1515,9 +2410,13 @@ const App: React.FC = () => {
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         setActivePage={setActivePage}
+        onSwitchWorkspace={handleSwitchWorkspace}
+        onOpenFundDetail={handleOpenFundDetail}
         investments={activeInvestments}
         watchlist={watchlist}
         expenses={activeExpenses}
+        researchState={activeResearchState}
+        isResearchDemoMode={isResearchDemoMode}
         currency={currency}
         onToggleCurrency={() => {
           void toggleCurrency();
@@ -1529,23 +2428,54 @@ const App: React.FC = () => {
         }}
       />
 
-      <Chatbot data={personalFinanceData} geminiMeta={geminiMeta} />
-      <VoiceAssistant
-        expenses={activeExpenses}
-        onAddExpense={addExpense}
-        onAddInvestment={(inv) =>
-          addInvestment({
-            ...inv,
-            currentPrice: inv.purchasePrice,
-            purchaseDate: new Date().toISOString().split('T')[0],
-          })
-        }
-        onUpdateIncome={(amount) => updateCurrentUser({ monthlyIncome: amount })}
-        onUpdateBudget={updateBudget}
-        onRemoveExpense={deleteExpense}
-        onUpdateExpense={updateExpense}
-        onNavigate={setActivePage}
+      <AmfiAddModal
+        isOpen={isAmfiModalOpen}
+        onClose={() => setIsAmfiModalOpen(false)}
+        existingStrategies={activeResearchState.strategies}
+        onSaveInstrument={handleSaveAmfiInstrument}
+        readOnly={isResearchDemoMode}
       />
+
+      <ManualSecurityModal
+        isOpen={isManualModalOpen}
+        onClose={() => setIsManualModalOpen(false)}
+        existingStrategies={activeResearchState.strategies}
+        onSave={handleManualSecuritySave}
+      />
+
+      <ResearchImportModal
+        isOpen={isResearchImportOpen}
+        onClose={() => setIsResearchImportOpen(false)}
+        state={activeResearchState}
+        onCommitImport={(params) => {
+          const { nextState, batch } = applyImportBatchToState(activeResearchState, params);
+          setActiveResearchState(() => nextState);
+          return batch;
+        }}
+        onRollbackBatch={handleRollbackImportBatch}
+      />
+
+      {!isResearchPage && (
+        <>
+          <Chatbot data={personalFinanceData} geminiMeta={geminiMeta} />
+          <VoiceAssistant
+            expenses={activeExpenses}
+            onAddExpense={addExpense}
+            onAddInvestment={(inv) =>
+              addInvestment({
+                ...inv,
+                currentPrice: inv.purchasePrice,
+                purchaseDate: new Date().toISOString().split('T')[0],
+              })
+            }
+            onUpdateIncome={(amount) => updateCurrentUser({ monthlyIncome: amount })}
+            onUpdateBudget={updateBudget}
+            onRemoveExpense={deleteExpense}
+            onUpdateExpense={updateExpense}
+            onNavigate={setActivePage}
+          />
+        </>
+      )}
     </div>
   );
 };

@@ -1,9 +1,11 @@
-
 import React, { useState } from 'react';
-import Card from './Card';
 import { logEvent } from '../services/loggingService';
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  onVisitDashboard?: () => void;
+}
+
+const Footer: React.FC<FooterProps> = ({ onVisitDashboard }) => {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,69 +35,101 @@ const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-slate-100/70 dark:bg-[#0B1426] py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <Card className="p-8 md:p-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-8">
-            {/* Contact Information */}
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Contact Information</h3>
-              <p className="mt-2 text-slate-600 dark:text-slate-400">
-                Have questions or feedback? Reach out to us.
-              </p>
-              <a
-                href="mailto:khushwantrajpurohit18@gmail.com"
-                className="mt-4 text-[#2563EB] dark:text-[#3B82F6] hover:underline transition-colors duration-200 underline-offset-4"
-              >
-                khushwantrajpurohit18@gmail.com
-              </a>
-            </div>
-
-            {/* Email Submission Form */}
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Get the Pro Version for Free</h3>
-              <p className="mt-2 text-slate-600 dark:text-slate-400">
-                Submit your email to join the waitlist.
-              </p>
-              <form onSubmit={handleSubmit} className="mt-4 flex flex-col sm:flex-row gap-3 w-full max-w-md">
-                <label htmlFor="email-address" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="email-address"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="form-input flex-auto rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1426] px-3.5 py-2 text-slate-900 dark:text-white shadow-sm focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6"
-                  placeholder="Enter your email"
-                  disabled={isSubmitting}
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-none rounded-md bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? 'Submitting...' : 'Submit'}
-                </button>
-              </form>
-              {submitStatus && (
-                <p
-                  role="status"
-                  className={`mt-3 text-xs font-medium ${
-                    submitStatus.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'
-                  }`}
-                >
-                  {submitStatus.text}
-                </p>
-              )}
-            </div>
+    <section
+      aria-label="Workspace access and waitlist"
+      className="bg-white dark:bg-[#1C1D20] border border-[#1C1D1F] dark:border-[#F3EFE6]/60 p-6 sm:p-8 lg:p-9"
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-5 flex flex-col justify-between gap-4 lg:border-r lg:border-[#1C1D1F]/15 lg:dark:border-[#F3EFE6]/15 lg:pr-8">
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A3412] dark:text-[#EA580C] mb-2">
+              Dispatch &amp; Access
+            </p>
+            <h2 className="font-serif text-3xl sm:text-[2.1rem] font-bold leading-[1.08] text-[#1C1D1F] dark:text-[#F3EFE6]">
+              Ready to see your financial future in motion?
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#5A5D64] dark:text-[#A8A29E]">
+              Take the next step — open your personalized institutional dashboard with deterministic calculations and live AMFI tracking.
+            </p>
           </div>
-        </Card>
+          {onVisitDashboard && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onVisitDashboard}
+                className="editorial-btn-accent px-5 py-2.5"
+              >
+                Visit Dashboard →
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 space-y-5">
+          <div>
+            <h3 className="font-serif text-2xl font-bold leading-tight text-[#1C1D1F] dark:text-[#F3EFE6]">
+              Get the Pro Version for Free
+            </h3>
+            <p className="mt-1.5 text-sm text-[#5A5D64] dark:text-[#A8A29E]">
+              Submit your email to join the early access waitlist.
+            </p>
+            <form onSubmit={handleSubmit} className="mt-3.5 flex flex-col sm:flex-row gap-2.5">
+              <label htmlFor="email-address" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="email-address"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="form-input flex-1 font-mono text-xs py-2.5"
+                placeholder="Enter your email address"
+                disabled={isSubmitting}
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="editorial-btn-solid px-6 py-2.5 shrink-0"
+              >
+                {isSubmitting ? 'Submitting…' : 'Submit'}
+              </button>
+            </form>
+            {submitStatus && (
+              <p
+                role="status"
+                className={`mt-2.5 font-mono text-[11px] ${
+                  submitStatus.ok
+                    ? 'text-[#059669] dark:text-emerald-400'
+                    : 'text-[#B91C1C] dark:text-red-400'
+                }`}
+              >
+                {submitStatus.text}
+              </p>
+            )}
+          </div>
+
+          <div className="pt-4 border-t border-[#1C1D1F]/12 dark:border-[#F3EFE6]/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5A5D64] dark:text-[#A8A29E]">
+                Contact Information
+              </p>
+              <p className="text-xs text-[#5A5D64] dark:text-[#A8A29E]">
+                Questions, feedback, or research correspondence:
+              </p>
+            </div>
+            <a
+              href="mailto:khushwantrajpurohit18@gmail.com"
+              className="font-mono text-xs text-[#9A3412] dark:text-[#F97316] underline underline-offset-4 hover:text-[#7C2D12] dark:hover:text-[#FDBA74] transition-colors"
+            >
+              khushwantrajpurohit18@gmail.com
+            </a>
+          </div>
+        </div>
       </div>
-    </footer>
+    </section>
   );
 };
 

@@ -59,7 +59,7 @@ const MetricCard: React.FC<{
 }> = ({ title, value, icon, tooltip, onClick }) => (
   <Card
     className={`relative flex flex-col justify-between p-5 ${
-      onClick ? 'cursor-pointer hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/50' : ''
+      onClick ? 'cursor-pointer hover:border-[#9A3412]/50 dark:hover:border-[#EA580C]/50' : ''
     } transition-colors`}
     onClick={onClick}
   >
@@ -70,7 +70,7 @@ const MetricCard: React.FC<{
         </p>
         {tooltip}
       </div>
-      <div className="rounded-lg bg-blue-50 dark:bg-blue-950/60 p-2 text-[#2563EB] dark:text-[#3B82F6]">
+      <div className="rounded-none bg-[#FFF7ED] dark:bg-[#EA580C]/15 p-2 text-[#9A3412] dark:text-[#EA580C]">
         {icon}
       </div>
     </div>
@@ -257,14 +257,14 @@ const Dashboard: React.FC<DashboardProps> = ({
         angle: 60,
         spread: 55,
         origin: { x: 0 },
-        colors: ['#2563EB', '#059669', '#D97706'],
+        colors: ['#9A3412', '#059669', '#D97706'],
       });
       confetti({
         particleCount: 4,
         angle: 120,
         spread: 55,
         origin: { x: 1 },
-        colors: ['#2563EB', '#059669', '#D97706'],
+        colors: ['#9A3412', '#059669', '#D97706'],
       });
       if (Date.now() < end) requestAnimationFrame(frame);
     };
@@ -355,7 +355,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: '#0B1426',
+              backgroundColor: '#1C1D1F',
               borderColor: '#1E293B',
               color: '#F8FAFC',
               borderRadius: '8px',
@@ -387,75 +387,78 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="space-y-6 pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[#1C1D1F] dark:border-[#F3EFE6]/70 pb-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A3412] dark:text-[#EA580C] mb-1">
+            Overview // Ledger
+          </p>
+          <h2 className="font-serif text-4xl sm:text-[2.6rem] font-bold leading-none text-[#1C1D1F] dark:text-[#F3EFE6]">
             Executive Dashboard
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#5A5D64] dark:text-[#A8A29E] mt-1.5">
             Real-time purchasing power, savings discipline, and verified portfolio telemetry.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0 print:hidden">
           <button
             type="button"
             onClick={() => setActivePage('watchlist')}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="editorial-btn py-2 px-2.5 text-[10px] whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[16px]">visibility</span>
+            <span className="material-symbols-outlined text-[15px]">visibility</span>
             Watchlists
           </button>
           <button
             type="button"
             onClick={() => setActivePage('trajectory3d')}
-            className="flex items-center gap-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+            className="editorial-btn-accent py-2 px-3 text-[10px] whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[16px]">3d_rotation</span>
-            3D Wealth Terrain
+            <span className="material-symbols-outlined text-[15px]">3d_rotation</span>
+            3D Terrain
           </button>
           <button
             type="button"
             onClick={downloadFinancialReport}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="editorial-btn py-2 px-2.5 text-[10px] whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[16px]">download</span>
+            <span className="material-symbols-outlined text-[15px]">download</span>
             Export CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="editorial-btn py-2 px-2.5 text-[10px] whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[16px]">print</span>
+            <span className="material-symbols-outlined text-[15px]">print</span>
             Print / PDF
           </button>
         </div>
       </div>
 
       {/* Mandatory 3-Question Institutional Analyst Briefing */}
-      <Card className="p-4 sm:p-5 border-l-4 border-l-[#2563EB]">
+      <Card className="p-4 sm:p-5 border-l-4 border-l-[#9A3412] dark:border-l-[#EA580C]">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
           <div>
-            <p className="font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#3B82F6]">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#9A3412] dark:text-[#EA580C]">
               1. What Happened
             </p>
-            <p className="mt-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="mt-1.5 text-[#1C1D1F] dark:text-[#E7E5E0] leading-relaxed">
               {briefing.happened}
             </p>
           </div>
-          <div className="lg:border-l lg:border-slate-200 lg:dark:border-slate-800 lg:pl-4">
-            <p className="font-semibold uppercase tracking-wider text-[#059669] dark:text-emerald-400">
+          <div className="lg:border-l lg:border-[#1C1D1F]/15 lg:dark:border-[#F3EFE6]/15 lg:pl-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#059669] dark:text-emerald-400">
               2. Why It Matters
             </p>
-            <p className="mt-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="mt-1.5 text-[#1C1D1F] dark:text-[#E7E5E0] leading-relaxed">
               {briefing.matters}
             </p>
           </div>
-          <div className="lg:border-l lg:border-slate-200 lg:dark:border-slate-800 lg:pl-4">
-            <p className="font-semibold uppercase tracking-wider text-[#D97706] dark:text-amber-400">
+          <div className="lg:border-l lg:border-[#1C1D1F]/15 lg:dark:border-[#F3EFE6]/15 lg:pl-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#B45309] dark:text-amber-400">
               3. Investigate Next
             </p>
-            <p className="mt-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="mt-1.5 text-[#1C1D1F] dark:text-[#E7E5E0] leading-relaxed">
               {briefing.investigateNext}
             </p>
           </div>
@@ -467,9 +470,9 @@ const Dashboard: React.FC<DashboardProps> = ({
           {spendingSuggestions.map((sug, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-900 dark:border-blue-500/30 dark:bg-blue-950/30 dark:text-blue-200"
+              className="flex items-start gap-3 rounded-none border border-[#FDBA74] bg-[#FFF7ED] p-4 text-[#7C2D12] dark:border-[#EA580C]/40 dark:bg-[#EA580C]/10 dark:text-[#FDBA74]"
             >
-              <span className="material-symbols-outlined shrink-0 mt-0.5 text-[#2563EB] dark:text-blue-400">
+              <span className="material-symbols-outlined shrink-0 mt-0.5 text-[#9A3412] dark:text-[#EA580C]">
                 lightbulb
               </span>
               <div>
@@ -486,7 +489,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           {budgetAlerts.map((alert) => (
             <div
               key={alert.category}
-              className={`flex items-start gap-3 rounded-lg border p-4 ${
+              className={`flex items-start gap-3 rounded-none border p-4 ${
                 alert.percentage >= 100
                   ? 'border-red-200 bg-red-50 text-red-900 dark:border-red-500/40 dark:bg-red-950/30 dark:text-red-200'
                   : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-200'
@@ -593,7 +596,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1426] p-1">
+            <div className="flex items-center gap-1 rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-slate-50 dark:bg-[#141416] p-1">
               {(['1M', '3M', '6M', '1Y'] as DateRangePreset[]).map((preset) => (
                 <button
                   key={preset}
@@ -601,7 +604,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   onClick={() => setDateRange(preset)}
                   className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
                     dateRange === preset
-                      ? 'bg-[#2563EB] text-white'
+                      ? 'bg-[#9A3412] text-white'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
@@ -614,7 +617,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               onClick={() => setIsChartFullscreen(true)}
               aria-label="Expand Income vs Expenses chart to fullscreen"
               title="Fullscreen Chart Mode"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <span className="material-symbols-outlined text-[18px]">open_in_full</span>
             </button>
@@ -629,7 +632,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           <div className="space-y-4">
             <form
               onSubmit={handleAddGoal}
-              className="flex flex-wrap gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] p-3"
+              className="flex flex-wrap gap-2 rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] p-3"
             >
               <input
                 type="text"
@@ -658,7 +661,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="submit"
                 aria-label="Add savings goal"
-                className="flex items-center justify-center rounded-lg bg-[#2563EB] hover:bg-blue-700 p-2 text-white min-w-[40px]"
+                className="flex items-center justify-center rounded-none bg-[#9A3412] hover:bg-[#7C2D12] p-2 text-white min-w-[40px]"
               >
                 <PlusIcon className="w-5 h-5" />
               </button>
@@ -681,7 +684,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   return (
                     <div
                       key={goal.id}
-                      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] p-4 space-y-3"
+                      className="rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] p-4 space-y-3"
                     >
                       <div className="flex justify-between items-start">
                         <div>
@@ -727,7 +730,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         </div>
                         <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
                           <div
-                            className={`h-2 rounded-full ${progress >= 100 ? 'bg-[#059669]' : 'bg-[#2563EB]'}`}
+                            className={`h-2 rounded-full ${progress >= 100 ? 'bg-[#059669]' : 'bg-[#9A3412]'}`}
                             style={{ width: `${progress}%` }}
                           />
                         </div>
@@ -760,14 +763,14 @@ const Dashboard: React.FC<DashboardProps> = ({
                               setAdjustingGoalId(null);
                             }
                           }}
-                          className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                          className="rounded border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
                         >
                           Add Funds
                         </button>
                       </div>
 
                       {addingFundsId === goal.id && (
-                        <div className="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <div className="flex gap-2 pt-2 border-t border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15">
                           <input
                             type="number"
                             className="form-input text-xs py-1 flex-1 tabular-nums"
@@ -778,7 +781,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAddFunds(goal.id)}
-                            className="rounded bg-[#2563EB] hover:bg-blue-700 px-3 py-1 text-xs font-semibold text-white"
+                            className="rounded bg-[#9A3412] hover:bg-[#7C2D12] px-3 py-1 text-xs font-semibold text-white"
                           >
                             Save
                           </button>
@@ -786,7 +789,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                       )}
 
                       {adjustingGoalId === goal.id && (
-                        <div className="flex flex-col gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <div className="flex flex-col gap-2 pt-2 border-t border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15">
                           <div className="flex gap-2">
                             <input
                               type="number"
@@ -804,7 +807,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAdjustGoal(goal.id)}
-                            className="rounded bg-[#2563EB] hover:bg-blue-700 py-1 text-xs font-semibold text-white"
+                            className="rounded bg-[#9A3412] hover:bg-[#7C2D12] py-1 text-xs font-semibold text-white"
                           >
                             Update Goal
                           </button>
@@ -845,7 +848,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
                     <div
-                      className="bg-[#2563EB] h-2 rounded-full"
+                      className="bg-[#9A3412] h-2 rounded-full"
                       style={{ width: `${Math.min(Math.abs(inflation) * 5, 100)}%` }}
                     />
                   </div>

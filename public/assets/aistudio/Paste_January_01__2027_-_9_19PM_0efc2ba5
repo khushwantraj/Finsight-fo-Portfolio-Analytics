@@ -1,0 +1,2838 @@
+PROJECT: FINSIGHT — INVESTMENT RESEARCH & PORTFOLIO INTELLIGENCE PLATFORM
+
+DEVELOPMENT PHASE: 1.5 + 2
+
+MODULES:
+1. Existing Research Infrastructure Corrections
+2. Public Investment Research Showcase
+3. Research Persistence and Data Architecture
+4. Advanced Quantitative Fund Screener
+5. Financial Analytics Integration
+6. Screening Methodology Builder
+7. Automated Fund Shortlisting
+8. Screening Sensitivity Analysis
+9. Research Data Governance
+10. Excel and Research Exports
+11. Functional Verification and Financial Testing
+
+============================================================
+SECTION 1 — ROLE AND DEVELOPMENT OBJECTIVE
+============================================================
+
+Act as a senior full-stack financial technology engineer,
+quantitative investment researcher, institutional fund
+selection analyst, financial data architect and product
+designer.
+
+You are working on an EXISTING financial research application
+called FinSight.
+
+Do not recreate the application from scratch.
+
+Inspect the existing repository, components, application
+architecture, financial calculations, database structures,
+imports, APIs, navigation, design system and testing
+infrastructure before implementing changes.
+
+The purpose of this development stage is to transform
+FinSight's existing Fund Universe into a functional,
+transparent and reproducible quantitative fund research
+and screening platform.
+
+The platform is being developed as an independent investment
+research project demonstrating the skills relevant to
+institutional asset management and fund selection.
+
+The application should support the following research process:
+
+1. Define an investment mandate.
+2. Identify an investment universe.
+3. Establish fund eligibility requirements.
+4. Collect and validate financial information.
+5. Design quantitative screening criteria.
+6. Calculate investment performance and risk metrics.
+7. Apply multiple screening conditions.
+8. Identify unsuitable investments.
+9. Document exclusion reasons.
+10. Produce a research shortlist.
+11. Evaluate the sensitivity of the screening methodology.
+12. Export the complete research methodology and results.
+
+The implementation should reflect professional investment
+research practices, transparent financial calculations,
+reproducibility, evidence-based analysis and analyst judgement.
+
+This is an independent educational research application.
+
+Do not imply sponsorship, endorsement, affiliation,
+employment or partnership with TAM Asset Management or any
+other financial institution.
+
+============================================================
+SECTION 2 — NON-NEGOTIABLE DEVELOPMENT RULES
+============================================================
+
+Before making changes:
+
+1. Inspect the complete existing codebase.
+2. Identify existing reusable components.
+3. Identify already implemented financial functions.
+4. Identify incomplete and disconnected functionality.
+5. Document the existing data flow.
+6. Identify potential regression risks.
+7. Preserve all existing user data.
+
+Maintain the existing technology stack wherever practical.
+
+Preserve:
+
+- FinSight Personal workspace.
+- FinSight Research workspace.
+- Existing personal portfolio functionality.
+- Existing inflation calculations.
+- Existing financial calculators.
+- Existing investment mandates.
+- Existing Fund Universe.
+- Existing Security Master.
+- Existing AMFI/MFAPI integration.
+- Existing document registry.
+- Existing research collections.
+- Existing research notes.
+- Existing historical NAV records.
+- Existing design language.
+- Existing authentication functionality.
+- Existing working financial analytics.
+- Existing data quality controls.
+
+Do not delete working features to simplify development.
+
+Do not replace working functionality with mock interfaces.
+
+Do not implement decorative buttons, inactive controls,
+placeholder charts or fabricated financial information.
+
+Do not create duplicated financial calculation engines.
+
+Inspect and reuse existing modules such as:
+
+- src/lib/finance.ts
+- src/lib/analytics.ts
+- Existing research data services.
+- Existing data source adapters.
+- Existing ChartCard components.
+- Existing methodology documentation.
+- Existing import and export utilities.
+
+Adapt file names and architecture to the actual repository.
+
+All financial calculations must be deterministic,
+independently testable and documented.
+
+Generative AI must never be responsible for producing
+financial calculations, historical return series,
+risk statistics, fund rankings or invented investment facts.
+
+Use deterministic application code for these operations.
+
+============================================================
+SECTION 3 — PHASE 1.5: CORRECT EXISTING FUNCTIONAL ISSUES
+============================================================
+
+The following issues were observed during external testing
+of the deployed application.
+
+Investigate each issue, reproduce it where possible,
+implement a correction and add regression coverage.
+
+------------------------------------------------------------
+3.1 FUND UNIVERSE TABLE
+------------------------------------------------------------
+
+At a desktop viewport of 1280 × 551, the sticky table header
+overlaps the first visible investment strategy row.
+
+This prevents reliable interaction with:
+
+- Fund name buttons.
+- Share-class expansion buttons.
+- Selection checkboxes.
+- First-row actions.
+
+Correct the table implementation.
+
+Requirements:
+
+- Sticky headers must remain within the table container.
+- Header rows must not cover data rows.
+- Correct z-index hierarchy.
+- Correct top offsets.
+- Proper minimum viewport height.
+- Horizontal scrolling within the table where required.
+- Vertical scrolling without obscuring content.
+- Frozen columns must align with data columns.
+- All first-row controls must be accessible.
+- Add an explicit View Fund action.
+- Support keyboard navigation.
+- Support visible focus states.
+- Support Enter and Space where appropriate.
+- Prevent floating components from covering controls.
+
+Test with:
+
+- 1280 × 551
+- 1366 × 768
+- 1440 × 900
+- 1920 × 1080
+- 1024 × 768
+- 768 × 1024
+- 390 × 844
+- 360 × 800
+
+On mobile, provide an accessible alternative to extremely
+wide financial tables using responsive cards, column
+selection or horizontal scrolling.
+
+------------------------------------------------------------
+3.2 DATA QUALITY COUNT RECONCILIATION
+------------------------------------------------------------
+
+The Research Overview currently displays a different
+warning count from the Research Data Quality Centre.
+
+An observed example showed:
+
+Research Overview: 8 warnings
+Research Data Quality Centre: 6 warnings
+Methodological notes: 2
+Critical errors: 0
+
+Create a single centralised data-quality audit service.
+
+The following must be calculated separately:
+
+- Critical errors
+- Warnings
+- Informational notices
+- Methodological limitations
+- Missing information
+- Stale data
+- Unverified classifications
+- Conflicting information
+
+Use the same underlying audit result across:
+
+- Research Overview.
+- Fund Universe.
+- Individual Fund Details.
+- Research Data Quality.
+- Screening workspace.
+- Screening results.
+- Research exports.
+
+If an aggregate count is required, explicitly label it
+Total Findings.
+
+Every finding must have:
+
+- Unique finding ID.
+- Severity.
+- Affected entity.
+- Affected field.
+- Description.
+- Reason.
+- Financial consequence.
+- Suggested resolution.
+- Detection date.
+- Resolution status.
+
+Avoid duplicate counting.
+
+------------------------------------------------------------
+3.3 FINANCIAL DATA FRESHNESS
+------------------------------------------------------------
+
+Separate the following dates throughout the application:
+
+- Research as-of date.
+- Data retrieval timestamp.
+- Latest NAV observation date.
+- Latest benchmark observation date.
+- Latest FX observation date.
+- Document publication date.
+- Document reporting period.
+- Last analyst verification date.
+- Last successful synchronisation date.
+
+Never display the current system date as the latest
+available market observation unless actual market data
+exists for that date.
+
+Introduce configurable freshness classifications:
+
+- Current
+- Delayed
+- Stale
+- Severely stale
+- Unknown
+
+Account for:
+
+- Business days.
+- Weekends.
+- Exchange holidays where available.
+- Fund valuation frequency.
+- Monthly or quarterly reporting schedules.
+- Different international market calendars.
+
+Display the age of the underlying data.
+
+If the necessary holiday calendar is unavailable,
+disclose the simplified business-day assumption.
+
+Add tooltips explaining why information is considered stale.
+
+------------------------------------------------------------
+3.4 RESEARCH COLLECTION FUNCTIONALITY
+------------------------------------------------------------
+
+Investigate the Add to Collection action available inside
+individual fund profiles.
+
+It must reliably:
+
+1. Allow the selection of a collection.
+2. Display the selected strategy and share class.
+3. Accept an inclusion rationale.
+4. Validate the selected record.
+5. Prevent accidental duplicate additions.
+6. Save the record.
+7. Confirm successful addition.
+8. Update the collection immediately.
+9. Update Research Overview counts.
+10. Survive navigation and refresh.
+
+Provide meaningful error messages if any operation fails.
+
+Support:
+
+- Add to collection.
+- Remove from collection.
+- Move between collections.
+- Copy to another collection.
+- Bulk addition.
+- Bulk removal.
+- Collection-level notes.
+- Inclusion rationale editing.
+- Snapshot creation.
+- Snapshot comparison.
+
+Preserve existing research collection data.
+
+------------------------------------------------------------
+3.5 FUND IDENTIFICATION AND CLASSIFICATION
+------------------------------------------------------------
+
+Review all automatically generated fund classifications.
+
+A provider returning NAV data does not necessarily establish:
+
+- Fund investment style.
+- Domicile.
+- Legal structure.
+- Hedging status.
+- Investment eligibility.
+- Benchmark.
+- Fund manager.
+- Regulatory classification.
+- Distribution status.
+
+Distinguish between:
+
+1. Officially documented.
+2. Provider-supplied.
+3. Analyst verified.
+4. Derived from calculation.
+5. Inferred from fund name.
+6. Estimated.
+7. Missing.
+8. Conflicting.
+
+For example, a fund containing the words "Index Fund"
+may be provisionally identified as passive.
+
+The classification must be labelled inferred unless verified
+through appropriate supporting evidence.
+
+Support analyst corrections with source references.
+
+Never automatically classify an instrument as unhedged
+simply because hedging information is unavailable.
+
+Use Unknown where appropriate.
+
+============================================================
+SECTION 4 — PUBLIC INVESTMENT RESEARCH SHOWCASE
+============================================================
+
+Create a publicly accessible Research Showcase module.
+
+This is essential because the application currently stores
+research information locally in IndexedDB.
+
+A recruiter visiting from a separate device must be able
+to inspect an intentionally published research project.
+
+Create three independent access modes.
+
+------------------------------------------------------------
+4.1 PUBLIC RESEARCH SHOWCASE
+------------------------------------------------------------
+
+Purpose:
+
+Allow visitors to review completed independent investment
+research without signing in, entering personal information,
+completing KYC or importing financial data.
+
+The public showcase must be:
+
+- Read-only.
+- Accessible through a direct URL.
+- Accessible from the landing page.
+- Independent from personal user data.
+- Independent from visitor IndexedDB.
+- Available after a clean browser launch.
+- Available without authentication.
+- Responsive across devices.
+
+Provide the following sections:
+
+- Featured investment research.
+- Research objective.
+- Research question.
+- Investment universe.
+- Research methodology.
+- Data sources.
+- Quantitative screening.
+- Screening results.
+- Investment shortlist.
+- Research findings.
+- Supporting documents.
+- Research limitations.
+- Analyst biography.
+- Research publication date.
+- Research version.
+- Downloadable research materials when available.
+
+Flagship research project:
+
+"India Equity Fund Selection for UK Investors"
+
+Subtitle:
+
+"An independent assessment of Indian equity investment
+strategies for potential inclusion in a GBP-denominated
+multi-asset portfolio."
+
+Author:
+
+Khushwant Rajpurohit
+
+Display an independent educational research disclaimer.
+
+Do not display institutional logos or suggest any official
+relationship with an employer.
+
+Support project statuses:
+
+- Research in Preparation.
+- Data Collection.
+- Quantitative Screening.
+- Qualitative Research.
+- Under Review.
+- Published.
+- Archived.
+
+Until genuine research has been completed, display the
+accurate status and available evidence.
+
+Never fabricate completed research, performance results,
+shortlists, recommendations or research documents.
+
+------------------------------------------------------------
+4.2 RESEARCH SANDBOX
+------------------------------------------------------------
+
+Visitors should be able to independently explore the
+research capabilities without altering published projects.
+
+Support:
+
+- Exploring genuine public data.
+- Creating temporary mandates.
+- Running fund screens.
+- Comparing screening conditions.
+- Creating temporary collections.
+- Exporting their own screening results.
+- Resetting their sandbox.
+
+Temporary sandbox records must remain isolated from
+published and private research records.
+
+Provide an optional action:
+
+"Create a Private Copy of This Research Project"
+
+This should create an independent copy only after the
+visitor explicitly requests it.
+
+------------------------------------------------------------
+4.3 PRIVATE ANALYST WORKSPACE
+------------------------------------------------------------
+
+Maintain an editable private workspace for the analyst.
+
+Support:
+
+- Create research.
+- Edit research.
+- Import evidence.
+- Manage investment universes.
+- Create screening methodologies.
+- Save screening runs.
+- Manage collections.
+- Add research notes.
+- Review data-quality issues.
+- Prepare publication snapshots.
+- Preview published research.
+- Export publication packages.
+
+If an authenticated backend exists and can securely
+support these features, implement owner-restricted storage.
+
+If secure cloud persistence is unavailable, implement a
+versioned static publication package.
+
+The publication package must:
+
+- Contain only explicitly selected research.
+- Exclude personal portfolio information.
+- Exclude private notes unless explicitly selected.
+- Exclude authentication information.
+- Exclude user credentials.
+- Exclude API secrets.
+- Exclude personal KYC information.
+- Respect third-party data redistribution permissions.
+- Include a schema version.
+- Include publication and research dates.
+- Include source and methodology references.
+
+Require an explicit user action before publishing anything
+to a public location.
+
+Never automatically publish private research.
+
+Do not claim cloud synchronisation if only local storage
+is implemented.
+
+============================================================
+SECTION 5 — RESEARCH WORKSPACE NAVIGATION
+============================================================
+
+Extend the existing Research navigation.
+
+Suggested structure:
+
+RESEARCH WORKSPACE
+
+Overview
+- Research Overview
+- Public Research Showcase
+
+Investment Research
+- Investment Mandates
+- Fund Universe
+- Quantitative Screener
+- Screening Results
+- Research Shortlist
+- Research Collections
+
+Evidence and Governance
+- Research Documents
+- Data Quality Centre
+- Financial Methodology
+- Data Providers
+- Research Settings
+
+Maintain existing navigation functionality.
+
+Do not create incomplete future modules with empty
+placeholder pages.
+
+Only expose functional navigation destinations.
+
+Implement:
+
+- Direct route support.
+- Browser back and forward navigation.
+- Refresh-safe routes.
+- Shareable public research URLs.
+- Breadcrumbs.
+- Global search integration.
+- Ctrl+K command palette integration.
+- Mobile workspace navigation.
+- Clear distinction between Personal and Research.
+
+Opening a Research URL should not unexpectedly redirect
+the visitor to the Personal Dashboard.
+
+============================================================
+SECTION 6 — PHASE 2: ADVANCED QUANTITATIVE FUND SCREENER
+============================================================
+
+Create a dedicated module named:
+
+QUANTITATIVE FUND SCREENER
+
+Purpose:
+
+Enable an analyst to design, execute, save, explain and
+reproduce quantitative fund selection methodologies.
+
+The screener must operate on genuine records stored within
+the existing Research Security Master.
+
+It must support three analytical levels:
+
+1. Investment Strategy.
+2. Fund Share Class.
+3. Exchange Listing.
+
+Default to strategy-level screening with explicit
+representative share-class selection.
+
+Prevent double-counting multiple share classes of the same
+underlying investment strategy.
+
+------------------------------------------------------------
+6.1 MAIN SCREENING WORKSPACE
+------------------------------------------------------------
+
+Create a professional research workspace containing:
+
+A. Screening header.
+B. Investment mandate selector.
+C. Investment universe selector.
+D. Research as-of date.
+E. Reporting currency.
+F. Benchmark selector.
+G. Analysis frequency.
+H. Screening methodology panel.
+I. Data completeness summary.
+J. Active screening filters.
+K. Screening funnel.
+L. Screening results table.
+M. Exclusion analysis.
+N. Sensitivity analysis.
+O. Research shortlist.
+P. Export and save actions.
+
+Primary actions:
+
+- New Screen.
+- Load Screen.
+- Save Screen.
+- Duplicate Screen.
+- Run Screen.
+- Reset Criteria.
+- Compare Runs.
+- Freeze Snapshot.
+- Export Results.
+- Add to Research Shortlist.
+
+Every action must be functional.
+
+Provide clear descriptions for users who are unfamiliar
+with institutional fund screening.
+
+------------------------------------------------------------
+6.2 SCREENING SUMMARY CARDS
+------------------------------------------------------------
+
+Display dynamically calculated cards for:
+
+- Initial investment strategies.
+- Available share classes.
+- Eligible strategies.
+- Excluded strategies.
+- Insufficient-data strategies.
+- Manually reviewed strategies.
+- Shortlisted strategies.
+- Screening pass rate.
+- Average data completeness.
+- Available benchmark coverage.
+- Historical FX coverage.
+- Latest screening date.
+
+Each card must be clickable and filter the underlying
+results or explain its calculation.
+
+The counts must reconcile.
+
+For a screen where manual review is a separate outcome:
+
+Initial universe =
+Passed + Excluded + Insufficient Data + Pending Review
+
+Calculate this using mutually exclusive final outcomes.
+
+Keep overlapping rule failures separate from final
+outcome counts.
+
+============================================================
+SECTION 7 — ADVANCED SCREENING CRITERIA
+============================================================
+
+Build a configurable financial screening engine.
+
+Do not hardcode the entire screening methodology.
+
+Each criterion must support:
+
+- Metric selection.
+- Operator selection.
+- Numerical or categorical value.
+- Measurement period.
+- Calculation frequency.
+- Currency basis.
+- Data source.
+- Missing-data treatment.
+- Inclusion rationale.
+- Mandatory or optional status.
+- Effective date.
+- Enabled or disabled status.
+
+Support operators:
+
+- Greater than.
+- Greater than or equal to.
+- Less than.
+- Less than or equal to.
+- Equal to.
+- Not equal to.
+- Between.
+- Outside range.
+- Is available.
+- Is missing.
+- Is verified.
+- Is not verified.
+- In selected categories.
+- Not in selected categories.
+- Above peer median.
+- Below peer median.
+- Top percentile.
+- Bottom percentile.
+- Above benchmark.
+- Below benchmark.
+
+Support AND and OR groups.
+
+Provide nested logical conditions using a clear visual
+rule builder.
+
+Require explicit grouping and deterministic evaluation.
+
+------------------------------------------------------------
+7.1 FUND ELIGIBILITY FILTERS
+------------------------------------------------------------
+
+Implement filters for:
+
+- Asset class.
+- Investment category.
+- Investment geography.
+- Investment sector.
+- Fund domicile.
+- Legal structure.
+- Fund provider.
+- Asset management company.
+- Fund manager.
+- Active management.
+- Passive management.
+- ETF.
+- Mutual fund.
+- UCITS fund.
+- OEIC.
+- Unit trust.
+- Investment trust.
+- Fund of funds.
+- Open-ended structure.
+- Closed-ended structure.
+- Accumulation share class.
+- Distribution share class.
+- Hedged share class.
+- Unhedged share class.
+- Fund currency.
+- Share-class currency.
+- Exchange listing currency.
+- Fund inception date.
+- Share-class inception date.
+- Fund age.
+- Operational status.
+- Dealing frequency.
+- Minimum investment.
+- Available share classes.
+- Benchmark availability.
+- Factsheet availability.
+- Holdings disclosure availability.
+- Historical observation coverage.
+- Data completeness.
+- Document freshness.
+- Investor accessibility.
+
+Investor accessibility must support:
+
+- Verified accessible.
+- Verified restricted.
+- Eligibility conditional.
+- Under review.
+- Unknown.
+
+Every verified accessibility classification must have
+dated supporting evidence.
+
+Never infer UK investor accessibility solely from:
+
+- Fund domicile.
+- UCITS designation.
+- GBP currency.
+- London Stock Exchange listing.
+- Fund provider name.
+
+------------------------------------------------------------
+7.2 PERFORMANCE SCREENING
+------------------------------------------------------------
+
+Implement:
+
+- 1-month return.
+- 3-month return.
+- 6-month return.
+- Year-to-date return.
+- 1-year return.
+- 3-year annualised return.
+- 5-year annualised return.
+- 10-year annualised return.
+- Since-inception annualised return.
+- Calendar-year return.
+- Configurable financial-year return.
+- Cumulative return.
+- Annualised geometric return.
+- Rolling 1-year return.
+- Rolling 3-year return.
+- Rolling 5-year return.
+- Best rolling return.
+- Worst rolling return.
+- Median rolling return.
+- Percentage of positive months.
+- Percentage of positive calendar years.
+- Benchmark outperformance frequency.
+- Percentage of rolling periods outperforming benchmark.
+- Average excess return.
+- Peer-group percentile.
+- Peer-group quartile.
+
+Calculate each metric using genuine available history.
+
+Do not extrapolate a 3-year or 5-year performance figure
+from insufficient data.
+
+If a fund only has 18 months of data, longer historical
+metrics must show N/A with a reason.
+
+------------------------------------------------------------
+7.3 RISK SCREENING
+------------------------------------------------------------
+
+Implement:
+
+- Annualised volatility.
+- Downside deviation.
+- Semi-variance.
+- Maximum drawdown.
+- Average defined drawdown.
+- Current drawdown.
+- Peak date.
+- Trough date.
+- Recovery date.
+- Maximum recovery duration.
+- Time underwater.
+- Beta.
+- Correlation with benchmark.
+- Tracking error.
+- Historical VaR at 95%.
+- Historical VaR at 99%.
+- Historical CVaR at 95%.
+- Historical CVaR at 99%.
+- Skewness.
+- Excess kurtosis.
+- Worst monthly return.
+- Worst quarterly return.
+- Worst calendar-year return.
+- Downside capture ratio.
+- Upside capture ratio.
+
+Clearly distinguish:
+
+- Calendar days.
+- Trading days.
+- Monthly observations.
+- Historical risk.
+- Annualised risk.
+- Risk estimates.
+
+Do not display historical VaR as a guaranteed maximum loss.
+
+------------------------------------------------------------
+7.4 RISK-ADJUSTED PERFORMANCE SCREENING
+------------------------------------------------------------
+
+Implement:
+
+- Sharpe ratio.
+- Sortino ratio.
+- Information ratio.
+- Calmar ratio.
+- Treynor ratio.
+- Jensen's Alpha.
+- Modigliani–Modigliani M².
+- Omega ratio.
+- Upside/downside capture spread.
+
+Allow configurable periods:
+
+- 1 year.
+- 3 years.
+- 5 years.
+- 10 years.
+- Custom period.
+
+Where a required risk-free rate or benchmark is unavailable,
+return N/A.
+
+Never silently assume a zero risk-free rate.
+
+Never classify simple benchmark outperformance as
+Jensen's Alpha.
+
+------------------------------------------------------------
+7.5 COST AND EXPENSE SCREENING
+------------------------------------------------------------
+
+Implement:
+
+- Ongoing Charges Figure.
+- Total Expense Ratio.
+- Annual management fee.
+- Performance fee.
+- Transaction costs.
+- Entry charges.
+- Exit charges.
+- Platform fees where relevant.
+- Minimum investment.
+- Historical fee changes.
+- Estimated implementation costs.
+
+Avoid double-counting overlapping fee components.
+
+For example, an annual management charge may already be
+included within the OCF.
+
+Explicitly distinguish:
+
+- Costs already reflected in historical NAV.
+- Additional investor-level charges.
+- One-off costs.
+- Annual recurring costs.
+- Performance-dependent costs.
+
+Historical net NAV returns must never have ongoing charges
+deducted a second time.
+
+------------------------------------------------------------
+7.6 MANAGEMENT QUALITY FILTERS
+------------------------------------------------------------
+
+Support evidence-backed fields for:
+
+- Lead fund manager.
+- Fund manager tenure.
+- Team tenure.
+- Number of portfolio managers.
+- Manager start date.
+- Number of manager changes.
+- Investment team size.
+- Documented management experience.
+- Investment process availability.
+- Management commentary availability.
+- Latest annual report.
+- Latest factsheet.
+- Manager change history.
+
+Avoid assigning unsupported qualitative scores.
+
+Do not automatically convert missing manager information
+into poor management quality.
+
+------------------------------------------------------------
+7.7 PORTFOLIO CONSTRUCTION FILTERS
+------------------------------------------------------------
+
+Support:
+
+- Number of holdings.
+- Largest holding weight.
+- Top five holdings concentration.
+- Top ten holdings concentration.
+- Sector concentration.
+- Geographic concentration.
+- Cash allocation.
+- Large-cap allocation.
+- Mid-cap allocation.
+- Small-cap allocation.
+- Portfolio turnover.
+- Weighted average market capitalisation.
+- Price-to-earnings ratio.
+- Price-to-book ratio.
+- Dividend yield.
+- Herfindahl-Hirschman Index.
+- Effective number of holdings.
+
+Where holdings disclosures are incomplete:
+
+- Display percentage coverage.
+- Identify missing portfolio weight.
+- Avoid treating the reported top ten as the full portfolio.
+- Do not normalise incomplete holdings without disclosure.
+- Do not report full-portfolio concentration as exact when
+  only partial holdings are available.
+
+============================================================
+SECTION 8 — FINANCIAL MATHEMATICS AND METHODOLOGY
+============================================================
+
+All calculations must use documented and consistent
+financial conventions.
+
+Reuse existing verified analytics functions wherever
+available.
+
+------------------------------------------------------------
+8.1 RETURNS
+------------------------------------------------------------
+
+Simple periodic return:
+
+R(t) = V(t) / V(t-1) - 1
+
+Use a properly adjusted total-return series where available.
+
+For unadjusted NAV data, explicitly indicate that
+distributions may be excluded.
+
+Do not describe price-only returns as total returns.
+
+Cumulative return:
+
+Product of (1 + periodic return) minus 1.
+
+Annualised geometric return:
+
+(Ending Value / Beginning Value)^(1 / elapsed years) - 1
+
+Document the elapsed-year day-count convention.
+
+For complete monthly data covering exactly N years:
+
+(Ending Value / Beginning Value)^(1 / N) - 1
+
+YTD return must use the previous calendar year-end
+observation as the starting anchor.
+
+------------------------------------------------------------
+8.2 VOLATILITY
+------------------------------------------------------------
+
+Use sample standard deviation of periodic returns.
+
+Annualisation factors:
+
+- Daily: configurable, default 252.
+- Weekly: 52.
+- Monthly: 12.
+- Quarterly: 4.
+
+Annualised volatility:
+
+Sample standard deviation × square root of annualisation
+factor.
+
+Do not annualise irregularly spaced returns as though they
+were regular monthly observations.
+
+------------------------------------------------------------
+8.3 SHARPE RATIO
+------------------------------------------------------------
+
+Use periodic excess returns.
+
+Sharpe ratio =
+
+Mean periodic excess return /
+Sample standard deviation of periodic excess returns
+× square root of annualisation factor.
+
+Convert annual risk-free assumptions to matching periodic
+rates using the documented compounding convention.
+
+If the risk-free rate is unavailable:
+
+Return N/A and explain the missing requirement.
+
+------------------------------------------------------------
+8.4 SORTINO RATIO
+------------------------------------------------------------
+
+Support a configurable minimum acceptable return.
+
+Calculate downside deviation using all observations under
+the documented target-shortfall convention.
+
+Disclose the denominator and target used.
+
+Handle no-downside scenarios explicitly.
+
+Avoid infinite scores being treated as ordinary numbers
+within rankings.
+
+------------------------------------------------------------
+8.5 MAXIMUM DRAWDOWN
+------------------------------------------------------------
+
+Running Peak(t) = Maximum historical portfolio value
+observed through time t.
+
+Drawdown(t) = Current Value / Running Peak - 1.
+
+Maximum Drawdown = Minimum Drawdown(t).
+
+Track:
+
+- Peak.
+- Trough.
+- Recovery.
+- Time underwater.
+- Unrecovered status.
+
+Display percentage drawdowns consistently.
+
+For screening, make the distinction clear between a
+signed drawdown of -20% and a drawdown magnitude of 20%.
+
+------------------------------------------------------------
+8.6 BENCHMARK METRICS
+------------------------------------------------------------
+
+Beta:
+
+Covariance of fund and benchmark returns /
+Variance of benchmark returns.
+
+Tracking error:
+
+Sample standard deviation of active periodic returns ×
+square root of annualisation factor.
+
+Information ratio:
+
+Mean periodic active return /
+Sample standard deviation of active returns
+× square root of annualisation factor.
+
+Jensen's Alpha:
+
+Implement consistently using a documented excess-return
+regression or explicitly documented CAPM methodology.
+
+Use matching periodic risk-free rates.
+
+Distinguish regression alpha from arithmetic excess return.
+
+All benchmark calculations must use:
+
+- Identical comparison dates.
+- Identical return periods.
+- Consistent currency basis.
+- Consistent frequency.
+- Appropriate benchmark.
+- Date-aligned return pairs.
+
+Avoid calculating paired metrics from two independently
+truncated series of equal length.
+
+------------------------------------------------------------
+8.7 HISTORICAL VAR AND CVAR
+------------------------------------------------------------
+
+Implement a consistent loss convention.
+
+Display:
+
+- Confidence level.
+- Observation frequency.
+- Historical window.
+- Quantile methodology.
+- Observation count.
+- Tail observation count.
+
+Use minimum sample requirements.
+
+Where observations are insufficient for a meaningful
+estimate, display insufficient history.
+
+Do not present a 99% risk estimate based on a handful of
+monthly observations as statistically reliable.
+
+------------------------------------------------------------
+8.8 ROLLING ANALYSIS
+------------------------------------------------------------
+
+All rolling calculations must be strictly trailing.
+
+For monthly observations:
+
+- 1-year return requires 13 valuation points.
+- 3-year return requires 37 valuation points.
+- 5-year return requires 61 valuation points.
+- 10-year return requires 121 valuation points.
+
+These must represent the required elapsed periods.
+
+The presence of 37 irregularly spaced valuations alone
+does not establish three years of usable monthly data.
+
+Do not use future observations.
+
+Do not silently replace missing months with zero returns.
+
+Expose the number of valid rolling windows.
+
+------------------------------------------------------------
+8.9 UNDEFINED RESULTS
+------------------------------------------------------------
+
+Handle:
+
+- Zero denominators.
+- Missing history.
+- Incomplete benchmark data.
+- Missing FX.
+- Missing risk-free rates.
+- Negative or invalid valuations.
+- Duplicate dates.
+- Inconsistent frequencies.
+- Non-finite numerical results.
+
+Never show NaN, Infinity, undefined or misleading 0.00%.
+
+Display N/A with a human-readable explanation.
+
+============================================================
+SECTION 9 — HISTORICAL CURRENCY CONVERSION
+============================================================
+
+Reporting currency is a critical requirement for the
+flagship UK investor research project.
+
+Implement or connect the existing historical FX import
+infrastructure.
+
+Support at minimum:
+
+- INR.
+- GBP.
+- USD.
+- EUR.
+- Other currencies already supported by the application.
+
+Store:
+
+- Base currency.
+- Quote currency.
+- Rate.
+- Rate date.
+- Source.
+- Retrieval timestamp.
+- Frequency.
+- Verification status.
+
+Define the FX quotation convention explicitly.
+
+Example:
+
+If INR per GBP is 100:
+
+A portfolio worth ₹10,000 equals £100.
+
+If INR per GBP later changes to 110:
+
+A portfolio worth ₹11,000 equals £100.
+
+The domestic investment return is 10%.
+
+The GBP investment return is 0%.
+
+This example must be included in automated tests.
+
+Requirements:
+
+- Align NAV dates to historical FX observations.
+- Never use future FX observations.
+- Define a limited previous-available-rate policy for
+  mismatched holidays.
+- Document the maximum acceptable rate age.
+- Flag stale FX.
+- Flag unavailable currency pairs.
+- Support reciprocal quotations correctly.
+- Prevent double conversion.
+- Prevent applied FX conversion to already compatible data.
+- Account for actual share-class denomination.
+- Distinguish share-class currency from hedging policy.
+
+Never apply today's exchange rate uniformly across
+historical observations.
+
+If verified historical FX is unavailable:
+
+- Display domestic-currency analytics where appropriate.
+- Disable affected GBP metrics.
+- Display the specific missing dependency.
+- Provide a link to the FX import workflow.
+
+============================================================
+SECTION 10 — BENCHMARK MANAGEMENT
+============================================================
+
+Create a Benchmark Registry or extend the existing one.
+
+Support benchmark types:
+
+- Official total-return index.
+- Net total-return index.
+- Gross total-return index.
+- Price-return index.
+- Custom documented benchmark.
+- Peer-group benchmark.
+- Fund-based benchmark proxy.
+
+Each benchmark must include:
+
+- Name.
+- Identifier.
+- Provider.
+- Currency.
+- Return type.
+- Historical start and end date.
+- Frequency.
+- Source reference.
+- Data availability.
+- Verification status.
+- Licensing limitations.
+- Methodological notes.
+
+The flagship India equity research mandate may consider
+appropriate MSCI India or Nifty-based benchmarks.
+
+Do not fabricate these index series.
+
+Do not label a UTI Nifty 50 Index Fund NAV series as the
+official Nifty 50 index.
+
+If a fund is used as a proxy, explicitly label it a proxy
+and disclose fees, tracking differences and limitations.
+
+Support:
+
+- Primary benchmark.
+- Secondary benchmark.
+- Alternative comparison benchmark.
+- Benchmark suitability rationale.
+
+Allow domestic benchmark analysis and reporting-currency
+analysis without mixing incompatible return series.
+
+============================================================
+SECTION 11 — PEER GROUP ANALYSIS
+============================================================
+
+Implement transparent peer-group analysis.
+
+Allow peer groups based on:
+
+- Investment category.
+- Geography.
+- Investment style.
+- Active or passive management.
+- Fund structure.
+- Market capitalisation exposure.
+- Eligible investor universe.
+- Analyst-defined categories.
+
+Calculate:
+
+- Peer count.
+- Median.
+- Mean.
+- Minimum.
+- Maximum.
+- Standard deviation.
+- 25th percentile.
+- 75th percentile.
+- Individual fund percentile.
+- Individual fund quartile.
+
+Requirements:
+
+- Exclude missing values from numerical calculations.
+- Display excluded observation counts.
+- Document percentile methodology.
+- Treat tied values consistently.
+- Provide explicit metric direction.
+
+Examples:
+
+Higher is generally preferred for:
+
+- Risk-adjusted return.
+- Information ratio.
+- Return consistency.
+
+Lower is generally preferred for:
+
+- Costs.
+- Drawdown magnitude.
+- Downside deviation.
+
+Do not assume universally that higher volatility or lower
+volatility automatically results in a superior fund.
+
+Set configurable minimum peer-group sizes.
+
+If fewer than five comparable strategies are available,
+display a small-sample warning and suppress misleading
+precise percentile classifications by default.
+
+Prevent future screening stages from silently changing
+the peer population used for earlier rules.
+
+Define and record the reference population for every
+peer-relative criterion.
+
+Prevent survivorship bias and look-ahead bias wherever
+historical records permit.
+
+If historical universe membership is unavailable, clearly
+state that the analysis uses the currently available
+universe and cannot be treated as an unbiased backtest.
+
+============================================================
+SECTION 12 — SCREENING METHODOLOGY BUILDER
+============================================================
+
+Create a visual screening methodology builder.
+
+An analyst should be able to define a methodology without
+writing code.
+
+Support:
+
+- Add criterion.
+- Remove criterion.
+- Edit criterion.
+- Enable or disable criterion.
+- Reorder criterion.
+- Duplicate criterion.
+- Group conditions.
+- AND logic.
+- OR logic.
+- Mandatory rules.
+- Optional review flags.
+- Rule descriptions.
+- Rule justification.
+- Missing-data policy.
+- Measurement period selection.
+- Metric source selection.
+
+Each criterion must display:
+
+- Metric name.
+- Formula or definition.
+- Unit.
+- Selected threshold.
+- Direction.
+- Time horizon.
+- Required source data.
+- Available fund count.
+- Missing data count.
+- Estimated impact on eligible universe.
+
+Display a live or explicitly recalculated preview.
+
+Prevent invalid rules, including:
+
+- Lower bound greater than upper bound.
+- Invalid percentage values.
+- Unsupported metric and frequency combinations.
+- Incompatible reporting currencies.
+- Unavailable historical periods.
+- Invalid dates.
+
+Support saving reusable versioned methodologies.
+
+Each saved methodology must include:
+
+- Unique ID.
+- Name.
+- Description.
+- Linked investment mandate.
+- Universe definition.
+- Research question.
+- Screening conditions.
+- Creation date.
+- Modification date.
+- Version.
+- Analyst.
+- Assumptions.
+- Limitations.
+
+============================================================
+SECTION 13 — SCREENING TEMPLATES
+============================================================
+
+Provide editable, illustrative research templates.
+
+Do not present templates as investment advice or universally
+validated investment methodologies.
+
+Template 1:
+India Equity Fund Selection for UK Investors.
+
+Template 2:
+Low-Cost Passive Equity Funds.
+
+Template 3:
+Risk-Adjusted Active Equity Funds.
+
+Template 4:
+Downside Protection and Capital Preservation Research.
+
+Template 5:
+Long-Term Consistent Outperformance.
+
+Template 6:
+Emerging Market Equity Research.
+
+Template 7:
+Global Multi-Asset Fund Research.
+
+For the flagship template, provide optional illustrative
+criteria such as:
+
+- Indian equity exposure.
+- Verified UK investor accessibility.
+- Appropriate share class.
+- At least five years of historical coverage.
+- Verified fee information.
+- Fund AUM above a configurable threshold.
+- OCF below a configurable threshold.
+- Five-year annualised return above peer median.
+- Three-year Sharpe ratio above peer median.
+- Drawdown within a configurable risk limit.
+- Sufficient management history for active strategies.
+
+Allow every threshold to be edited.
+
+Clearly state which criteria are analyst assumptions.
+
+Do not automatically run a template against fabricated
+investment records.
+
+Do not force a predetermined number of shortlisted funds.
+
+A legitimate screening outcome may be zero qualifying
+funds.
+
+============================================================
+SECTION 14 — SCREENING RESULTS AND EXCLUSION ANALYSIS
+============================================================
+
+Create a dedicated Screening Results workspace.
+
+------------------------------------------------------------
+14.1 SCREENING FUNNEL
+------------------------------------------------------------
+
+Display a dynamic screening funnel:
+
+Initial Universe
+↓
+Eligibility Assessment
+↓
+Historical Data Coverage
+↓
+Cost Screening
+↓
+Performance Screening
+↓
+Risk Screening
+↓
+Quantitative Shortlist
+↓
+Analyst Review
+
+For each stage display:
+
+- Entering funds.
+- Passing funds.
+- Excluded funds.
+- Insufficient-data funds.
+- Remaining funds.
+- Stage pass percentage.
+- Cumulative retention rate.
+- Applied rules.
+
+Allow each funnel stage to be inspected.
+
+Never hardcode funnel counts.
+
+------------------------------------------------------------
+14.2 RESULTS TABLE
+------------------------------------------------------------
+
+Provide a professional, configurable financial table with:
+
+- Fund name.
+- Fund provider.
+- Strategy ID.
+- Selected share class.
+- Investment category.
+- Active/passive status.
+- Currency.
+- AUM.
+- OCF.
+- Fund age.
+- 1-year return.
+- 3-year annualised return.
+- 5-year annualised return.
+- Annualised volatility.
+- Maximum drawdown.
+- Sharpe ratio.
+- Sortino ratio.
+- Information ratio.
+- Tracking error.
+- Downside capture.
+- Data completeness.
+- Screening status.
+- Passed rules.
+- Failed rules.
+- Missing requirements.
+- Last observation date.
+- Research action.
+
+Support:
+
+- Multi-column sorting.
+- Search.
+- Filters.
+- Column selection.
+- Column reordering.
+- Column pinning.
+- Fullscreen.
+- Compact and comfortable layouts.
+- CSV export.
+- Excel export.
+- Copy selected rows.
+- Bulk selection.
+- Add to collection.
+- Add to shortlist.
+- Open fund profile.
+
+Use meaningful formatting for percentages, ratios,
+currencies and missing information.
+
+------------------------------------------------------------
+14.3 SCREENING OUTCOMES
+------------------------------------------------------------
+
+Support independent final statuses:
+
+- Passed.
+- Excluded.
+- Insufficient Data.
+- Pending Analyst Review.
+
+Also support supplementary flags:
+
+- Stale Data.
+- Missing Evidence.
+- Conflicting Information.
+- Proxy Benchmark.
+- Short Historical Coverage.
+- Incomplete Currency Conversion.
+- Small Peer Sample.
+
+Provide a detailed rule-by-rule explanation for each fund.
+
+Example, using illustrative test data only:
+
+Criterion:
+Maximum OCF of 1.50%.
+
+Observed:
+1.72%.
+
+Outcome:
+Failed.
+
+Difference:
+0.22 percentage points above the permitted threshold.
+
+Evidence:
+Official fund factsheet, reporting date and source link.
+
+Do not classify absent charges as zero.
+
+------------------------------------------------------------
+14.4 EXCLUSION ANALYSIS
+------------------------------------------------------------
+
+Create the following visualisations:
+
+- Exclusions by criterion.
+- Exclusions by investment category.
+- Exclusions by fund provider.
+- Missing information by field.
+- Unique exclusion reasons.
+- Overlapping rule failures.
+- Funds passing all mandatory requirements.
+- Funds requiring additional evidence.
+
+Distinguish first-failure attribution from all-rule failure
+analysis.
+
+The same fund may fail multiple rules.
+
+Never sum overlapping failures and describe the result as
+the number of unique excluded funds.
+
+============================================================
+SECTION 15 — SCREENING SENSITIVITY ANALYSIS
+============================================================
+
+Create a functional sensitivity analysis module.
+
+Purpose:
+
+Evaluate how dependent screening results are on subjective
+analyst assumptions.
+
+Allow an analyst to adjust:
+
+- Maximum ongoing charges.
+- Minimum AUM.
+- Minimum fund age.
+- Minimum historical coverage.
+- Minimum Sharpe ratio.
+- Maximum volatility.
+- Maximum drawdown magnitude.
+- Minimum return.
+- Minimum benchmark outperformance.
+- Peer-group percentile requirements.
+
+Display:
+
+- Original screening threshold.
+- Alternative threshold.
+- Original qualifying count.
+- Alternative qualifying count.
+- Newly included funds.
+- Newly excluded funds.
+- Unchanged funds.
+- Change in shortlist composition.
+- Change in median financial characteristics.
+
+Provide:
+
+- Single-variable sensitivity.
+- Two-variable sensitivity.
+- Threshold-versus-count line chart.
+- Two-variable heatmap.
+- Side-by-side scenario comparison.
+- Shortlist stability percentage.
+- Jaccard similarity between qualifying sets.
+
+Define Jaccard similarity as:
+
+Size of intersection / Size of union.
+
+Handle two empty sets explicitly.
+
+Support scenario names:
+
+- Base Case.
+- Conservative.
+- Relaxed.
+- Custom.
+
+These are screening assumption scenarios.
+
+Do not present them as predictive market forecasts.
+
+Ensure sensitivity results are calculated dynamically
+from the actual underlying research records.
+
+============================================================
+SECTION 16 — RESEARCH SHORTLIST
+============================================================
+
+Create a dedicated Research Shortlist module.
+
+The shortlist is the output of quantitative screening
+and the starting point for subsequent qualitative research.
+
+Each shortlist must include:
+
+- Name.
+- Research mandate.
+- Original universe.
+- Screening methodology.
+- Screening version.
+- Screening date.
+- Research as-of date.
+- Selected strategies.
+- Selected share classes.
+- Inclusion rationale.
+- Outstanding questions.
+- Missing documents.
+- Evidence requirements.
+- Analyst observations.
+- Next review date.
+
+Support:
+
+- Add passed fund.
+- Add multiple passed funds.
+- Remove fund.
+- Move to watchlist.
+- Request further research.
+- Create research note.
+- Add supporting evidence.
+- Compare selected funds using existing functionality.
+- Export shortlist.
+- Freeze shortlist snapshot.
+
+Allow analyst overrides where appropriate.
+
+Every override must record:
+
+- Original quantitative outcome.
+- Failed or missing criteria.
+- Analyst justification.
+- Supporting evidence.
+- Date.
+- Analyst identity when available.
+
+Keep the original quantitative result unchanged.
+
+An override must not silently convert a failed rule into a
+passed rule.
+
+A shortlisted fund is a research candidate.
+
+Do not automatically present it as a recommended investment.
+
+============================================================
+SECTION 17 — SCREENING SNAPSHOTS AND AUDIT TRAIL
+============================================================
+
+Every completed screening run should support an immutable
+versioned snapshot.
+
+Store:
+
+- Screening run ID.
+- Methodology ID and version.
+- Investment mandate ID.
+- Universe membership.
+- Relevant data version.
+- Input financial metrics.
+- Research as-of date.
+- Calculation assumptions.
+- Currency basis.
+- Benchmark information.
+- Risk-free rate assumptions.
+- Rule definitions.
+- Rule-by-rule outcomes.
+- Final classifications.
+- Missing data reasons.
+- Quality warnings.
+- Analyst overrides.
+- Execution timestamp.
+- Calculation engine version.
+
+A historical screening snapshot must not silently change
+after fresh market data is retrieved.
+
+Provide an explicit Re-run With Latest Data action.
+
+Create a comparison view for historical screening runs.
+
+Show:
+
+- Added strategies.
+- Removed strategies.
+- Changed classifications.
+- Changes in financial metrics.
+- Changes in methodology.
+- Changes resulting from updated market information.
+- New missing-data warnings.
+- Resolved data quality issues.
+
+Where a historical replay is impossible because the source
+dataset was not retained, explain the limitation.
+
+============================================================
+SECTION 18 — DATA SOURCES AND PROVENANCE
+============================================================
+
+Preserve existing working data providers.
+
+Extend the provider abstraction so future integrations can
+be added cleanly.
+
+Support structured ingestion of:
+
+- Official fund factsheets.
+- Official fund annual reports.
+- KID and KIID documents.
+- Fund prospectuses.
+- NAV histories.
+- Historical benchmark data.
+- Historical exchange rates.
+- Fund holdings.
+- Management information.
+- Cost disclosures.
+- Investor accessibility evidence.
+- Risk-free rate series.
+
+For each field record:
+
+- Source name.
+- Source URL when available.
+- Provider identifier.
+- Retrieval date.
+- Observation date.
+- Publication date when available.
+- Effective date.
+- Document page where applicable.
+- Currency.
+- Unit.
+- Verification status.
+- Analyst notes.
+
+Support layered data precedence.
+
+Example:
+
+A verified official cost disclosure should normally take
+precedence over an inferred cost field.
+
+Conflicting sources must be flagged for analyst review.
+
+Do not silently overwrite higher-quality information with
+less reliable provider data.
+
+Do not claim an API is connected unless a genuine request
+has succeeded.
+
+Provider statuses:
+
+- Connected and verified.
+- Connected with limitations.
+- Temporarily unavailable.
+- Authentication required.
+- Not configured.
+- Unsupported.
+- Manual import only.
+
+Never embed API credentials in frontend code.
+
+Do not scrape restricted financial databases or bypass
+provider licensing or authentication controls.
+
+============================================================
+SECTION 19 — IMPORT VALIDATION
+============================================================
+
+Review and extend the existing research import wizard.
+
+Support genuine:
+
+- CSV.
+- XLSX.
+- JSON.
+
+Implement:
+
+1. Dataset type selection.
+2. Template download.
+3. File upload.
+4. File structure validation.
+5. Column mapping.
+6. Date format selection.
+7. Currency and unit verification.
+8. Instrument matching.
+9. Duplicate detection.
+10. Financial data validation.
+11. Import preview.
+12. Explicit confirmation.
+13. Import summary.
+14. Error file export.
+15. Import history.
+
+Validate:
+
+- Unsupported currencies.
+- Invalid ISIN formats.
+- Missing strategy identifiers.
+- Duplicate share classes.
+- Duplicate historical dates.
+- Negative NAVs.
+- Zero NAVs where invalid.
+- Invalid fund inception dates.
+- Future observations.
+- Ambiguous dates.
+- Percentage-unit mismatches.
+- Inconsistent AUM scales.
+- Incorrect FX quotations.
+- Unlinked fund records.
+- Invalid holdings weights.
+- Incompatible benchmark data.
+
+Recognise that:
+
+1.5% = 0.015 as a decimal.
+
+Avoid interpreting 1.5 as 150% unless the input units
+explicitly require it.
+
+Handle GBP, INR, USD, millions, billions, lakh and crore
+with documented conversions.
+
+Import data atomically where possible.
+
+Avoid leaving a partially corrupted database after failed
+imports.
+
+============================================================
+SECTION 20 — INSTITUTIONAL EXCEL EXPORT
+============================================================
+
+Build a genuine multi-sheet XLSX research export using
+the existing available spreadsheet library or a suitable
+compatible library.
+
+The workbook should include:
+
+01_Read_Me
+02_Investment_Mandate
+03_Research_Universe
+04_Share_Classes
+05_Screening_Criteria
+06_Performance
+07_Risk_Analytics
+08_Risk_Adjusted_Returns
+09_Fees_and_Costs
+10_Benchmark_Analysis
+11_Screening_Results
+12_Exclusion_Reasons
+13_Research_Shortlist
+14_Sensitivity_Analysis
+15_Data_Quality
+16_Data_Sources
+17_Methodology
+
+Include sheets only where the relevant data exists.
+
+Provide:
+
+- Professional financial formatting.
+- Clearly labelled assumptions.
+- Currency formatting.
+- Percentage formatting.
+- Consistent decimal places.
+- Frozen headers.
+- Autofilters.
+- Appropriate column widths.
+- Alternating row shading.
+- Clear section headings.
+- Research dates.
+- Source information.
+- Methodological limitations.
+- Explicit N/A handling.
+- Formula cells where appropriate and supported.
+- Documented calculated values where formulas are unavailable.
+
+Support an independent analyst reviewing how the research
+results were produced.
+
+Do not create a CSV file renamed with an XLSX extension.
+
+Prevent spreadsheet formula injection from imported text.
+
+Verify workbook contents by reopening the generated file
+using an appropriate spreadsheet parser.
+
+Ensure exported results reconcile with application results.
+
+============================================================
+SECTION 21 — VISUAL DESIGN AND USER EXPERIENCE
+============================================================
+
+Maintain FinSight's existing premium financial editorial
+design language.
+
+The Research workspace should feel appropriate for
+professional investment analysis.
+
+Use:
+
+- Restrained typography.
+- High-density financial tables.
+- Clear numerical hierarchy.
+- Consistent spacing.
+- Subtle borders.
+- Professional financial charts.
+- Consistent date formats.
+- Tabular numerals.
+- Accessible colour contrast.
+- Clear active filter labels.
+- Concise financial terminology.
+- Contextual methodology tooltips.
+
+Avoid:
+
+- Excessive gradients.
+- Decorative glass effects.
+- Unnecessary animations.
+- Oversized cards consuming the viewport.
+- Excessive whitespace.
+- Oversized financial numbers.
+- Decorative stock images.
+- Generic AI-generated marketing language.
+- Excessive badges.
+- Fake real-time indicators.
+- Confetti and gamified investment outcomes.
+
+Use positive and negative colours appropriately.
+
+Do not rely exclusively on red and green for meaning.
+
+Ensure financial values remain readable in both light and
+dark themes.
+
+------------------------------------------------------------
+21.1 REQUIRED VISUALISATIONS
+------------------------------------------------------------
+
+Implement:
+
+- Screening funnel.
+- Performance distribution.
+- Risk-return scatter plot.
+- Cost-versus-return scatter plot.
+- Maximum drawdown comparison.
+- Peer percentile distribution.
+- Rolling performance consistency chart.
+- Exclusion reasons chart.
+- Data availability heatmap.
+- Sensitivity analysis heatmap.
+- Screening run comparison.
+
+For charts involving market or fund performance:
+
+- Use actual computed data.
+- Display units.
+- Display currency.
+- Display relevant period.
+- Display source.
+- Display observation count.
+- Display calculation basis.
+- Display data limitations.
+- Provide table alternative.
+- Provide fullscreen.
+- Provide CSV download.
+- Provide PNG download where supported.
+- Provide methodology access.
+
+Reuse the existing ChartCard architecture if available.
+
+Do not render misleading charts with insufficient data.
+
+============================================================
+SECTION 22 — EMPTY STATES AND ERROR HANDLING
+============================================================
+
+Do not display a broken or meaningless interface when
+market data is unavailable.
+
+If no funds exist:
+
+Display:
+
+"No investment strategies are currently available for
+screening."
+
+Provide functioning actions:
+
+- Open Fund Universe.
+- Retrieve Indian Mutual Funds.
+- Import Research Dataset.
+- View Investment Mandate.
+- Open Published Research when available.
+
+If no strategies pass a screen:
+
+Display:
+
+"No strategies currently satisfy all selected criteria."
+
+Provide:
+
+- Inspect exclusion reasons.
+- Review missing information.
+- Adjust criteria.
+- Run sensitivity analysis.
+- Save screening result.
+
+If historical FX is unavailable:
+
+Explain which calculations are affected.
+
+If a benchmark is missing:
+
+Allow valid standalone metrics while disabling benchmark-
+dependent metrics.
+
+If a provider fails:
+
+Preserve existing valid data and show a retrieval error.
+
+Never replace existing valid financial information with
+zero or empty values after failed requests.
+
+============================================================
+SECTION 23 — PERFORMANCE AND ARCHITECTURE
+============================================================
+
+Use modular architecture.
+
+Suggested separation:
+
+src/lib/research/
+    screeningEngine.ts
+    screeningRules.ts
+    screeningTypes.ts
+    screeningTemplates.ts
+    peerAnalysis.ts
+    sensitivityAnalysis.ts
+    benchmarkService.ts
+    historicalFx.ts
+    financialMetrics.ts
+    researchSnapshots.ts
+    researchQuality.ts
+    researchPublication.ts
+    researchExports.ts
+
+src/components/research/
+    QuantitativeScreener.tsx
+    ScreeningRuleBuilder.tsx
+    ScreeningResults.tsx
+    ScreeningFunnel.tsx
+    ExclusionAnalysis.tsx
+    SensitivityAnalysis.tsx
+    ResearchShortlist.tsx
+    ResearchShowcase.tsx
+    ResearchMetricCard.tsx
+    ResearchDataTable.tsx
+
+Use existing application conventions if they differ.
+
+Requirements:
+
+- Strong TypeScript typing.
+- No unnecessary use of any.
+- Pure financial calculation functions.
+- Separate presentation from calculations.
+- Shared metric definitions.
+- Shared data-quality service.
+- Shared formatting utilities.
+- Validated persistence schemas.
+- Versioned data migrations.
+- Stable unique identifiers.
+- Memoised expensive calculations.
+- Efficient historical series processing.
+- Pagination or virtualisation where needed.
+- Avoid repeated API calls on every render.
+- Cache retrieved data with visible timestamps.
+- Support cancellation of long-running calculations.
+- Avoid freezing the interface during large imports.
+
+Check dependencies before installing new libraries.
+
+Avoid adding unnecessary dependencies.
+
+============================================================
+SECTION 24 — SECURITY AND PRIVACY
+============================================================
+
+Maintain strict separation between:
+
+- Personal financial information.
+- Private research data.
+- Publicly published research.
+- Visitor sandbox data.
+- Synthetic automated test fixtures.
+
+The Research Showcase must never expose:
+
+- Personal holdings.
+- Personal income.
+- Personal expenses.
+- KYC records.
+- Private account information.
+- Email addresses without approval.
+- Personal financial snapshots.
+- Private research drafts.
+- API secrets.
+- Authentication tokens.
+
+Apply appropriate access controls to private research.
+
+Do not weaken existing Firebase or Firestore security rules.
+
+Do not require credentials for publicly published research.
+
+If Gemini functionality is present:
+
+- Send only the minimum necessary authorised context.
+- Preserve Personal and Research isolation.
+- Never leak synthetic identifiers into personal reports.
+- Never send personal financial data into public research.
+- Clearly distinguish AI-generated commentary from
+  calculated financial results.
+
+No external data publication or account modifications
+without explicit user action.
+
+============================================================
+SECTION 25 — FINANCIAL ACCEPTANCE TESTS
+============================================================
+
+Implement automated deterministic unit tests.
+
+Synthetic values may be used only within isolated test
+fixtures.
+
+They must never appear as genuine investment research.
+
+Required test cases include:
+
+TEST 1 — Compound annual growth
+
+Beginning value: 100
+Ending value: 121
+Exact elapsed period: 2 years
+
+Expected CAGR: 10%.
+
+TEST 2 — Maximum drawdown
+
+Historical valuation series:
+
+100, 120, 90, 110, 125
+
+Expected maximum drawdown: -25%.
+
+Peak: 120.
+Trough: 90.
+Recovery: 125.
+
+TEST 3 — Currency conversion
+
+Initial NAV: ₹10,000.
+Final NAV: ₹11,000.
+
+Initial INR per GBP: 100.
+Final INR per GBP: 110.
+
+Expected domestic return: 10%.
+Expected GBP return: 0%.
+
+TEST 4 — Missing risk-free rate
+
+Valid fund returns.
+Risk-free rate unavailable.
+
+Expected Sharpe ratio: N/A.
+
+TEST 5 — Missing expense ratio
+
+Fund has no available OCF.
+Maximum allowed OCF: 1.50%.
+
+Expected default outcome: Insufficient Data.
+
+Never interpret missing OCF as zero.
+
+TEST 6 — Fee double counting
+
+Historical return calculated from a net NAV series: 10%.
+OCF: 1%.
+
+Expected historical NAV return: 10%.
+
+Do not deduct the fee twice.
+
+TEST 7 — Date alignment
+
+Fund and benchmark contain different observation dates.
+
+Expected behaviour:
+
+Use only valid matched return periods.
+Display paired observation count.
+
+TEST 8 — Insufficient trailing history
+
+Fund contains 24 monthly valuations.
+
+Expected 3-year annualised return: N/A.
+
+TEST 9 — Survivorship disclosure
+
+Universe contains only currently active funds.
+
+Expected behaviour:
+
+Display survivorship limitation for historical peer
+evaluation.
+
+TEST 10 — Duplicate share classes
+
+One underlying strategy has three share classes.
+
+Expected strategy-level universe count: 1.
+
+Expected share-class count: 3.
+
+TEST 11 — Multiple exclusions
+
+One fund fails three rules.
+
+Expected unique excluded strategies: 1.
+
+Expected individual rule failures: 3.
+
+TEST 12 — Missing historical FX
+
+INR fund and GBP reporting currency.
+
+Historical FX unavailable.
+
+Expected GBP return: N/A.
+
+Domestic return remains available.
+
+TEST 13 — Invalid benchmark
+
+Benchmark has zero variance.
+
+Expected beta: N/A.
+
+TEST 14 — Screening reconciliation
+
+Initial strategies: 10.
+
+Passed: 4.
+Excluded: 3.
+Insufficient data: 2.
+Pending review: 1.
+
+Expected final reconciled count: 10.
+
+TEST 15 — Snapshot immutability
+
+Save a screening run.
+Update the underlying NAV history.
+
+Expected historical screening snapshot remains unchanged.
+
+TEST 16 — Eligibility evidence
+
+A GBP-denominated share class has no verified UK
+accessibility evidence.
+
+Expected UK accessibility status: Unknown.
+
+TEST 17 — Look-ahead prevention
+
+Research date precedes a later document publication date.
+
+Expected later document excluded from as-of calculations
+unless explicitly labelled as retrospective evidence.
+
+TEST 18 — Sensitivity analysis
+
+Loosen a single maximum fee threshold with all other
+criteria fixed.
+
+Expected qualifying population cannot decrease when the
+rule is a simple mandatory upper bound and no peer
+population is recalculated.
+
+TEST 19 — Personal and research isolation
+
+Create a research fund.
+
+Expected personal portfolio holdings remain unchanged.
+
+TEST 20 — Public showcase privacy
+
+Open published research from a new visitor context.
+
+Expected only deliberately published information is
+accessible.
+
+Implement additional tests for:
+
+- Peer ranking.
+- Tied percentiles.
+- Annualisation.
+- Missing periods.
+- Historical FX inversion.
+- Invalid imports.
+- Data-quality reconciliation.
+- Screening logic groups.
+- Duplicate fund identification.
+- Data persistence.
+- Excel export validation.
+- Sensitivity scenario comparisons.
+
+============================================================
+SECTION 26 — END-TO-END BROWSER TESTING
+============================================================
+
+Use Playwright or equivalent available browser testing tools.
+
+Test the actual rendered application.
+
+Required workflow:
+
+1. Open the landing page.
+2. Enter Research without signing in.
+3. Open the flagship investment mandate.
+4. Open Fund Universe.
+5. Retrieve a genuine fund through the existing AMFI
+   provider where available.
+6. Confirm the retrieved NAV date and observation count.
+7. Open the first fund row using a mouse click.
+8. Expand share classes.
+9. Open the fund profile.
+10. Link the fund to the investment mandate.
+11. Add the fund to a collection.
+12. Confirm persistence.
+13. Open the quantitative screener.
+14. Create a screening methodology.
+15. Add multiple financial rules.
+16. Run the screen.
+17. Inspect insufficient-data outcomes.
+18. Inspect the exclusion reasons.
+19. Save the methodology.
+20. Reload the application.
+21. Reopen the saved methodology.
+22. Run sensitivity analysis.
+23. Create a shortlist where valid candidates exist.
+24. Save a screening snapshot.
+25. Export screening results.
+26. Verify exported file contents where supported.
+27. Open the public showcase route.
+28. Verify public/private data separation.
+29. Switch back to Personal.
+30. Confirm existing personal functionality still works.
+
+Test:
+
+- Light mode.
+- Dark mode.
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+- Empty universe.
+- Single-fund universe.
+- Multiple-fund universe.
+- Incomplete data.
+- Provider unavailable.
+- Missing historical FX.
+- Missing benchmark.
+- Missing management information.
+
+Inspect:
+
+- Browser console errors.
+- Unexpected warnings.
+- Failed network requests.
+- Horizontal overflow.
+- Overlapping elements.
+- Broken buttons.
+- Inaccessible dialogs.
+- Sticky table behaviour.
+- Screen reader labels.
+- Keyboard navigation.
+- Unhandled promise rejections.
+- Incorrect financial formatting.
+
+Do not claim a browser test has passed unless it has
+actually been executed.
+
+============================================================
+SECTION 27 — FINAL QUALITY GATES
+============================================================
+
+Before declaring this phase complete:
+
+1. Run all existing unit tests.
+2. Run all newly implemented tests.
+3. Run TypeScript validation.
+4. Run production build.
+5. Run available linting checks.
+6. Run browser interaction tests.
+7. Verify financial acceptance examples.
+8. Verify research persistence.
+9. Verify existing Personal workspace functionality.
+10. Verify Research workspace separation.
+11. Verify no duplicate financial calculations.
+12. Verify all relevant dates.
+13. Verify screening result reconciliation.
+14. Verify missing data handling.
+15. Verify no fabricated financial data.
+16. Verify XLSX workbook structure.
+17. Verify responsive layouts.
+18. Verify publication privacy.
+19. Verify all visible controls.
+20. Verify documentation reflects actual functionality.
+
+Use the project's actual scripts.
+
+Where compatible, run commands such as:
+
+npx tsc --noEmit
+
+npm run build
+
+npm run test
+
+npx --yes tsx --test src/lib/finance.test.ts
+
+Run additional research test files as required.
+
+Do not remove failing tests simply to report success.
+
+Resolve regressions introduced by these changes.
+
+============================================================
+SECTION 28 — DOCUMENTATION
+============================================================
+
+Create or update:
+
+- FEATURE_STATUS.md
+- ARCHITECTURE.md
+- FINANCIAL_METHODOLOGY.md
+- RESEARCH_METHODOLOGY.md
+- SCREENING_ENGINE.md
+- DATA_SOURCES.md
+- RESEARCH_PUBLICATION.md
+- DATA_QUALITY.md
+- TESTING.md
+- CHANGELOG.md
+
+Document:
+
+- Implemented functionality.
+- Financial formulas.
+- Annualisation conventions.
+- Risk-free rate treatment.
+- Benchmark conventions.
+- Historical FX treatment.
+- Missing-data policies.
+- Screening rules.
+- Peer-group methodologies.
+- Sensitivity calculations.
+- Historical limitations.
+- Publication architecture.
+- Data persistence.
+- Required credentials.
+- Remaining limitations.
+- Unverified functionality.
+
+============================================================
+SECTION 29 — EXECUTION ORDER
+============================================================
+
+Implement the work in the following order.
+
+Milestone A:
+Existing application audit, regression baseline and
+critical functional corrections.
+
+Milestone B:
+Public showcase infrastructure, research storage and
+workspace isolation.
+
+Milestone C:
+Financial metric integration, historical FX and
+benchmark infrastructure.
+
+Milestone D:
+Quantitative screening engine and methodology builder.
+
+Milestone E:
+Screening results, exclusion analysis and visualisations.
+
+Milestone F:
+Research shortlist, sensitivity analysis and snapshots.
+
+Milestone G:
+Excel exports, responsive corrections and documentation.
+
+Milestone H:
+Complete regression testing, browser verification and
+financial acceptance testing.
+
+Work sequentially.
+
+Maintain an internal implementation checklist.
+
+Complete and verify each milestone before proceeding to
+the next one.
+
+Where the environment allows, continue through all
+milestones without waiting for unnecessary confirmation.
+
+If execution limits prevent completing everything in one
+response, finish the current milestone cleanly and preserve
+the implementation state.
+
+Provide an exact continuation point.
+
+Do not substitute a development plan for actual
+implementation.
+
+============================================================
+SECTION 30 — FINAL COMPLETION REPORT
+============================================================
+
+After implementation, provide a structured report containing:
+
+1. Executive development summary.
+2. Existing issues reproduced.
+3. Existing issues corrected.
+4. New functionality completed.
+5. Existing functionality reused.
+6. New files created.
+7. Existing files modified.
+8. Database schema changes.
+9. Financial formulas implemented.
+10. Available data sources.
+11. Data sources requiring credentials.
+12. Financial validation results.
+13. Unit test results.
+14. TypeScript results.
+15. Production build results.
+16. Browser verification results.
+17. Desktop responsiveness.
+18. Mobile responsiveness.
+19. Security and privacy verification.
+20. Regression testing results.
+21. Remaining known limitations.
+22. Unverified features.
+23. Exact outstanding implementation checklist.
+24. Recommended next development phase.
+
+Classify every deliverable using:
+
+COMPLETED AND VERIFIED
+
+IMPLEMENTED BUT UNVERIFIED
+
+PARTIALLY IMPLEMENTED
+
+REQUIRES CONFIGURATION
+
+BLOCKED BY EXTERNAL DATA
+
+NOT IMPLEMENTED
+
+Never describe an incomplete feature as complete.
+
+Do not claim a financial provider is active simply because
+an adapter has been written.
+
+Do not claim financial information is verified unless
+appropriate evidence exists.
+
+Do not fabricate performance figures, financial histories,
+investment returns, rankings, research outcomes or completed
+test counts.
+
+============================================================
+FINAL DEVELOPMENT INSTRUCTION
+============================================================
+
+Begin by inspecting the existing FinSight repository and
+identifying reusable infrastructure.
+
+Then implement Phase 1.5 and Phase 2 directly inside the
+existing application.
+
+Preserve the current design identity and all working
+functionality.
+
+Prioritise financial accuracy, functional completeness,
+investment research usefulness, transparency and reliable
+user interaction.
+
+The finished application should allow an independent
+investment analyst to build an investment universe, validate
+financial information, design a quantitative methodology,
+run a defensible screening process, investigate exclusion
+reasons and produce a reproducible shortlist for further
+due diligence.
+
+Do not begin Phase 3 investment scoring, advanced
+qualitative due diligence or final investment recommendation
+development until this phase is implemented and verified.
+
+START IMPLEMENTATION NOW.

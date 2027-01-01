@@ -53,3 +53,9 @@
    - `server.ts` enforces `store: false`, prepends `baseResearchBoundary` system instruction prohibiting fabricated numbers, invokes `ai.interactions.create({ model: 'gemini-helium', ... })`, and returns `{ text, sources }` extracted from `url_citation` annotations.
 4. **KYC & Google Forms Security**:
    - Raw PAN strings are validated and masked client-side (`ABCDE****F`) and stripped again in `lib/firestoreValidation.ts` (`sanitizeKycProfile`) before Firestore writes. Google Workspace OAuth access tokens remain strictly in memory (never written to `localStorage`/`sessionStorage`).
+
+
+---
+
+## Phase 1 Extension: Dual-Workspace Research Architecture (2026-12-28)
+Added `workspaceMode: 'personal' | 'research'` and 8 Research routes (`researchOverview`, `fundUniverse`, `fundDetail`, `researchMandates`, `researchCollections`, `researchDocuments`, `researchDataQuality`, `researchSettings`). Research state lives in `services/researchStorage.ts` (IndexedDB + `localStorage` fallback) and is rendered via modular components under `components/research/`. See `RESEARCH_ARCHITECTURE.md`.

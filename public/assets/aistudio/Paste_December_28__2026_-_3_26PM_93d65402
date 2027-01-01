@@ -1,0 +1,2122 @@
+PROJECT: FinSight
+DEVELOPMENT PHASE: Phase 1
+MODULE: Investment Research Workspace and Fund Universe
+APPLICATION TYPE: Financial Research and Portfolio Intelligence Platform
+
+You are continuing the development of an existing application
+called FinSight.
+
+Act as a senior asset management technology architect,
+investment research analyst, financial data engineer,
+quantitative developer, full-stack software engineer and
+financial product designer.
+
+Your responsibility is to implement the first phase of a
+comprehensive investment research platform within the
+existing FinSight application.
+
+The primary objective is to enable professional investment
+research, fund discovery, investment universe construction,
+research mandate creation and financial data organisation.
+
+The long-term application should demonstrate the capabilities
+expected from an investment analyst working within a
+discretionary asset management company.
+
+This development phase is specifically designed around
+the following investment research responsibilities:
+
+- Selecting an investment sector or asset class.
+- Defining investment objectives.
+- Constructing an investible universe.
+- Identifying comparable investment funds.
+- Collecting reliable financial information.
+- Organising fund research.
+- Establishing the foundation for quantitative screening.
+- Preparing for investment manager due diligence.
+- Supporting evidence-based investment recommendations.
+
+============================================================
+1. CRITICAL DEVELOPMENT INSTRUCTIONS
+============================================================
+
+This is an existing application.
+
+DO NOT rebuild FinSight from scratch.
+
+DO NOT create a separate unrelated application.
+
+DO NOT delete any existing working functionality.
+
+DO NOT unnecessarily redesign existing pages.
+
+DO NOT replace existing validated financial calculations.
+
+DO NOT introduce fabricated financial data.
+
+DO NOT create non-functional buttons or decorative controls.
+
+DO NOT use synthetic financial data inside real research
+workspaces.
+
+DO NOT claim successful integrations without executing
+and verifying them.
+
+DO NOT expose confidential API credentials.
+
+DO NOT deploy changes publicly without explicit approval.
+
+Preserve the existing:
+
+- Executive Dashboard.
+- Investment Portfolio.
+- Watchlists.
+- Investment Reality Check.
+- Wealth Trajectory.
+- FinSight AI.
+- Inflation and Budgets.
+- Financial Tools.
+- Data Quality Centre.
+- KYC and Google Forms.
+- Account Management.
+- Firebase integration.
+- Existing financial calculation engine.
+- Existing data provider architecture.
+- Existing security mechanisms.
+- Existing demo sandbox.
+- Existing theme and styling conventions.
+
+Develop the Investment Research Workspace as an extension
+of the current application.
+
+Prioritise newly missing functionality.
+
+Existing financial calculation corrections and broader
+visual refinements will be handled in subsequent phases.
+
+However, do not reuse a known incorrect financial calculation
+inside newly developed research features.
+
+============================================================
+2. MANDATORY EXISTING CODEBASE AUDIT
+============================================================
+
+An external review of the currently deployed application
+identified a discrepancy between previous development
+completion reports and the publicly accessible application.
+
+Some previously reported features could not be located
+in the deployed version.
+
+These include:
+
+- Advanced Fund Comparison with five analytical tabs.
+- Rolling volatility.
+- Rolling Sharpe ratios.
+- Rolling beta.
+- Rolling investment returns.
+- Advanced quantitative methodology library.
+- Ten-currency selection.
+- Historical currency conversion infrastructure.
+- Fee drag comparison.
+- Advanced financial data provider configuration.
+
+Before implementing Phase 1:
+
+Inspect the entire existing codebase.
+
+Identify:
+
+1. Existing application structure.
+2. Existing navigation architecture.
+3. Existing routing mechanism.
+4. Existing database schemas.
+5. Existing financial calculations.
+6. Existing financial data providers.
+7. Existing reusable components.
+8. Existing API endpoints.
+9. Existing application state management.
+10. Existing authentication mechanisms.
+11. Existing research-related components.
+12. Components that exist but are not connected to navigation.
+13. Components that are no longer present.
+14. Components hidden behind feature flags.
+15. Components restricted to authenticated users.
+16. Differences between existing documentation and code.
+
+Specifically search for any existing implementations named
+or related to:
+
+- FundComparisonView
+- FundUniverse
+- FundResearch
+- SecurityMaster
+- ResearchScore
+- InvestmentResearch
+- ResearchWorkspace
+- ResearchProjects
+- FundScreener
+- Analytics
+- FinancialMethodology
+- ChartCard
+- DataConnections
+- HistoricalFX
+
+Classify every relevant feature as:
+
+- Existing and accessible.
+- Existing but disconnected.
+- Existing but incomplete.
+- Existing but restricted.
+- Missing.
+- Unable to verify.
+
+Reuse suitable existing features.
+
+Restore navigation to genuine working features where
+appropriate.
+
+Do not create duplicate implementations of previously
+developed modules.
+
+If the deployed version cannot be inspected directly from
+the development environment, clearly disclose this.
+
+Create a document named:
+
+PHASE_1_CODEBASE_AUDIT.md
+
+Document the findings before proceeding.
+
+After completing the audit, continue with actual
+implementation.
+
+Do not stop after providing an implementation plan.
+
+============================================================
+3. APPLICATION INFORMATION ARCHITECTURE
+============================================================
+
+Reorganise the application into two interconnected primary
+workspaces.
+
+WORKSPACE A: FinSight Personal
+
+This workspace contains the existing personal finance and
+wealth management features.
+
+- Personal Dashboard.
+- Personal Portfolio.
+- Watchlists.
+- Inflation and Budgets.
+- Investment Reality Check.
+- Wealth Trajectory.
+- Financial Calculators.
+- Personal Financial Insights.
+
+WORKSPACE B: FinSight Research
+
+This is the new investment research environment.
+
+Phase 1 should introduce the following functional modules:
+
+- Research Overview.
+- Fund Universe.
+- Investment Mandates.
+- Research Collections.
+- Research Documents.
+- Research Data Quality.
+- Research Settings.
+
+Reuse the existing central Data Quality Centre where
+appropriate.
+
+Create a professional workspace switcher allowing users
+to move between FinSight Personal and FinSight Research.
+
+The workspace switcher should be accessible through:
+
+- Sidebar.
+- Top navigation.
+- Landing page.
+- Mobile navigation.
+- Global command palette.
+
+Preserve the user's last selected workspace when appropriate.
+
+Do not mix personal financial information with the research
+workspace.
+
+A research analyst should be able to conduct research without
+providing personal income, household expenditure, investment
+holdings or KYC information.
+
+Future research modules will include:
+
+- Advanced Fund Screener.
+- Fund Comparison.
+- Fund Manager Due Diligence.
+- Research Scoring.
+- Investment Research Projects.
+- Investment Committee.
+- Research Reports.
+- Decision Journal.
+
+Prepare an extensible architecture for these future modules.
+
+Do not display non-functional navigation items for features
+that have not yet been implemented.
+
+============================================================
+4. RESEARCH LANDING PAGE AND REVIEWER ACCESS
+============================================================
+
+Create a dedicated public-facing entry point for
+FinSight Research.
+
+The existing landing page should offer two clear options:
+
+1. Explore Investment Research.
+2. Explore Personal Finance.
+
+Introduce an additional prominent action:
+
+Explore Investment Research Case Study
+
+This should open an independent, read-only research
+demonstration workspace.
+
+The reviewer must be able to:
+
+- Open the research environment.
+- Explore investment funds.
+- Review a research mandate.
+- Inspect investment information.
+- Review source documentation.
+- Explore available fund data.
+- Understand the methodology.
+
+All without:
+
+- Creating an account.
+- Entering personal financial details.
+- Entering a PAN number.
+- Completing KYC.
+- Providing an email address.
+- Importing personal investments.
+- Agreeing to load a personal financial snapshot.
+
+Explain clearly that this is a public educational research
+demonstration.
+
+Research demonstrations should use verified public financial
+information wherever available and permitted.
+
+Where illustrative records are needed for UI testing,
+create a separate clearly labelled synthetic demonstration
+dataset.
+
+Do not mix synthetic and verified fund records.
+
+Do not present the flagship research case study as complete
+until all research stages have actually been completed.
+
+If the case study is still being developed, label it:
+
+Research in Progress
+
+Public reviewer access must never expose private research,
+personal financial data, private notes or confidential files.
+
+============================================================
+5. INVESTMENT RESEARCH DASHBOARD
+============================================================
+
+Create a professional Research Overview Dashboard.
+
+The dashboard should help an investment analyst understand
+the current state of their research activity.
+
+Use a clean, compact, data-rich financial interface.
+
+DASHBOARD HEADER
+
+Include:
+
+- Investment Research heading.
+- Current research workspace.
+- Selected investment universe.
+- Research reporting currency.
+- Data as-of date.
+- Last successful data refresh.
+- Research data quality status.
+- Global instrument search.
+- Import data.
+- Create mandate.
+- Create collection.
+
+SUMMARY METRICS
+
+Display dynamic and genuinely calculated metrics:
+
+1. Total investment strategies.
+2. Total fund share classes.
+3. Active funds.
+4. Inactive or closed funds where known.
+5. Funds with verified historical data.
+6. Funds with verified factsheets.
+7. Funds with complete expense information.
+8. Funds with missing information.
+9. Available investment categories.
+10. Active research mandates.
+11. Research collections.
+12. Data quality warnings.
+
+Do not hardcode numerical values.
+
+Provide a clear empty state when data is unavailable.
+
+Allow users to click each summary metric to open the
+corresponding filtered Fund Universe.
+
+DASHBOARD VISUALISATIONS
+
+Implement meaningful interactive charts:
+
+- Investment universe by asset class.
+- Investment universe by category.
+- Active versus passive fund distribution.
+- Fund distribution by domicile.
+- Fund distribution by base currency.
+- Fund size distribution.
+- Expense ratio distribution.
+- Historical data coverage distribution.
+- Fund age distribution.
+- Data completeness by category.
+
+Only generate charts when the underlying information exists.
+
+Clearly label missing data and sample size.
+
+Every chart should have:
+
+- Interactive tooltips.
+- Source information.
+- Observation date.
+- Number of included instruments.
+- Number of excluded instruments.
+- Expandable view.
+- Accessible table alternative.
+- CSV export where relevant.
+
+Avoid unnecessary decorative visualisations.
+
+============================================================
+6. FUND UNIVERSE
+============================================================
+
+Build a dedicated Fund Universe module.
+
+The Fund Universe must function independently from the
+existing Personal Portfolio.
+
+Users should be able to research an investment fund without
+owning it or entering a purchase transaction.
+
+Create a central searchable financial instrument database.
+
+The interface should support domestic and international
+investment products.
+
+SUPPORTED ASSET CLASSES
+
+EQUITY
+
+- Large Cap Equity.
+- Mid Cap Equity.
+- Small Cap Equity.
+- Multi Cap Equity.
+- Flexi Cap Equity.
+- Value Equity.
+- Growth Equity.
+- Dividend Equity.
+- Global Equity.
+- Emerging Market Equity.
+- Developed Market Equity.
+- Sector Equity.
+- Thematic Equity.
+
+FIXED INCOME
+
+- Government Bonds.
+- Corporate Bonds.
+- Short Duration.
+- Medium Duration.
+- Long Duration.
+- Money Market.
+- Liquid Funds.
+- Investment Grade Credit.
+- High Yield Credit.
+- Global Fixed Income.
+- Inflation-Linked Bonds.
+
+MULTI-ASSET
+
+- Conservative Allocation.
+- Balanced Allocation.
+- Aggressive Allocation.
+- Dynamic Asset Allocation.
+- Global Multi-Asset.
+
+ALTERNATIVES AND SPECIALIST INVESTMENTS
+
+- Gold.
+- Commodities.
+- Real Estate.
+- Infrastructure.
+- Alternative Strategies.
+- Sustainable Investment.
+- Sharia-Compliant Investment.
+
+SUPPORTED INVESTMENT STRUCTURES
+
+- Mutual Funds.
+- Exchange-Traded Funds.
+- UCITS Funds.
+- OEICs.
+- Unit Trusts.
+- Investment Trusts.
+- Funds of Funds.
+- Closed-End Funds.
+- Other documented investment structures.
+
+Keep asset class, investment strategy, legal structure,
+regulatory framework and investment wrapper as separate
+attributes.
+
+Do not treat every fund as directly comparable.
+
+============================================================
+7. FINANCIAL SECURITY MASTER
+============================================================
+
+Implement a centralised Security Master.
+
+The database must distinguish between:
+
+LEVEL 1 — FUND STRATEGY
+
+The underlying investment strategy and management process.
+
+LEVEL 2 — FUND SHARE CLASS
+
+The investible share class with specific fees, currency
+and distribution characteristics.
+
+LEVEL 3 — EXCHANGE LISTING
+
+The exchange-specific trading line of a listed instrument.
+
+Example:
+
+One investment strategy may have multiple share classes.
+
+A single ETF share class may have multiple exchange listings
+and trading currencies.
+
+Do not count these as separate investment strategies
+when constructing a peer group.
+
+Create suitable unique internal identifiers.
+
+FUND STRATEGY FIELDS
+
+- Internal strategy ID.
+- Official fund name.
+- Legal fund name.
+- Investment management company.
+- Parent organisation.
+- Investment manager.
+- Investment team.
+- Investment objective.
+- Investment philosophy.
+- Investment strategy.
+- Asset class.
+- Investment category.
+- Investment subcategory.
+- Geographic exposure.
+- Sector exposure.
+- Investment style.
+- Active or passive classification.
+- Fund domicile.
+- Legal structure.
+- Regulatory framework.
+- Fund inception date.
+- Closure date.
+- Merger information.
+- Fund status.
+- Benchmark.
+- Benchmark type.
+- Alternative benchmark.
+- Total fund AUM.
+- AUM currency.
+- AUM observation date.
+- Official fund website.
+
+SHARE CLASS FIELDS
+
+- Internal share class ID.
+- Parent strategy ID.
+- Share class name.
+- ISIN.
+- SEDOL where available.
+- AMFI scheme code where applicable.
+- Share class inception date.
+- Base currency.
+- Share class currency.
+- Currency hedging status.
+- Accumulation or distribution.
+- Distribution frequency.
+- Direct or regular plan.
+- Growth or IDCW option.
+- Retail or institutional classification.
+- Minimum initial investment.
+- Minimum additional investment.
+- Minimum recurring investment.
+- Ongoing Charges Figure.
+- Total Expense Ratio.
+- Annual management charge.
+- Transaction costs.
+- Performance fee.
+- Entry charge.
+- Exit charge.
+- Exit load.
+- Share class AUM.
+- Latest NAV.
+- NAV date.
+- NAV currency.
+- Dealing frequency.
+- Settlement information.
+- Availability status.
+
+EXCHANGE LISTING FIELDS
+
+- Listing ID.
+- Parent share class ID.
+- Exchange.
+- Ticker symbol.
+- Trading currency.
+- Quote unit.
+- Trading status.
+- Market price.
+- Market price observation date.
+- Bid price where available.
+- Ask price where available.
+- Bid-ask spread where available.
+- Average trading volume where available.
+
+Distinguish GBX pence quotations from GBP pound values.
+
+Do not confuse trading currency with economic currency
+exposure.
+
+Do not assume that a GBP share class is currency hedged.
+
+RESEARCH AND EVIDENCE FIELDS
+
+- Source provider.
+- Source URL.
+- Original document.
+- Source document page.
+- Observation date.
+- Publication date.
+- Retrieval timestamp.
+- Verification status.
+- Verification notes.
+- Missing data.
+- Data limitations.
+- Last successful update.
+- Last unsuccessful update.
+
+Support field-level provenance.
+
+Allow different fields of the same fund to originate
+from different documented sources.
+
+============================================================
+8. REAL FINANCIAL DATA INTEGRATION
+============================================================
+
+The research workspace must be designed around real,
+traceable financial information.
+
+Reuse existing provider adapters when available.
+
+INDIAN MUTUAL FUND DATA
+
+Evaluate and integrate permitted data from:
+
+- AMFI.
+- Existing MFapi.in integration.
+- Official asset management company disclosures.
+- Official fund factsheets.
+- Official NAV publications.
+- User-imported historical NAV files.
+
+Use the existing working Indian scheme search as the
+starting point.
+
+Extend its capabilities so a user can:
+
+1. Search for an investment fund.
+2. Review the matching investment schemes.
+3. Select a share class.
+4. Inspect available metadata.
+5. Retrieve historical NAV observations.
+6. Validate the retrieved information.
+7. Add the instrument to the Research Universe.
+8. Inspect the data source.
+9. Save the instrument without purchasing it.
+
+Do not require a personal portfolio holding.
+
+INTERNATIONAL FUND DATA
+
+Support verified information from:
+
+- Official asset manager websites.
+- Official investment fund factsheets.
+- Key Information Documents.
+- Prospectuses.
+- Annual fund reports.
+- Licensed financial data providers.
+- User-uploaded investment documents.
+- Approved structured datasets.
+
+Potential fund management organisations for research
+coverage include:
+
+- BlackRock.
+- iShares.
+- Vanguard.
+- Fidelity International.
+- JPMorgan Asset Management.
+- HSBC Asset Management.
+- Schroders.
+- Invesco.
+- abrdn.
+- Franklin Templeton.
+- Goldman Sachs Asset Management.
+- Morgan Stanley Investment Management.
+- Amundi.
+- Legal & General Investment Management.
+- State Street Investment Management.
+- Jupiter Asset Management.
+- M&G Investments.
+- Ninety One.
+- Baillie Gifford.
+
+These are potential research sources.
+
+Do not fabricate fund records associated with these firms.
+
+Do not assume each provider supplies a free API.
+
+Do not claim integration with a provider unless a real
+request has successfully retrieved usable financial data.
+
+Do not bypass licensing, authentication, rate limits or
+website access restrictions.
+
+When automatic retrieval is unavailable, provide a
+fully functional manual data import and verification
+workflow.
+
+============================================================
+9. FUND UNIVERSE TABLE
+============================================================
+
+Develop an institutional-style interactive financial
+research table.
+
+The default view should display the most important
+research fields without overwhelming the user.
+
+DEFAULT COLUMNS
+
+- Fund name.
+- Fund manager or AMC.
+- Investment category.
+- Active / Passive.
+- Share class.
+- Currency.
+- Fund AUM.
+- Ongoing charges.
+- Fund age.
+- Benchmark.
+- Historical data coverage.
+- Data quality.
+- Research status.
+- Last updated.
+
+ADDITIONAL OPTIONAL COLUMNS
+
+- ISIN.
+- Ticker.
+- Domicile.
+- Investment structure.
+- Distribution policy.
+- Hedging status.
+- Minimum investment.
+- Latest NAV.
+- NAV date.
+- Performance fee.
+- Exit charges.
+- Investment manager tenure.
+- Historical start date.
+- Historical end date.
+- Number of verified observations.
+- Source provider.
+- Document availability.
+- Research collection.
+
+Allow financial performance columns to be enabled when
+validated underlying data and calculation functions
+already exist.
+
+Do not fabricate financial metrics for missing datasets.
+
+TABLE FUNCTIONALITY
+
+Implement:
+
+- Global search.
+- Column-specific search.
+- Multi-column sorting.
+- Column visibility controls.
+- Column reordering.
+- Resizable columns.
+- Frozen fund name column.
+- Sticky table headers.
+- Row selection.
+- Multi-row selection.
+- Pagination.
+- Efficient virtualisation for large datasets.
+- Saved table configurations.
+- Reset table layout.
+- Fullscreen table mode.
+- Export selected rows.
+- Export current filtered universe.
+- Copy selected data to clipboard.
+- Add selected funds to a collection.
+
+Allow the user to switch between:
+
+- Strategy-level view.
+- Share-class-level view.
+- Exchange-listing-level view.
+
+Clearly display the current view and record count.
+
+Show an expandable fund row to inspect its underlying
+share classes.
+
+Keep the table readable on desktops, laptops, tablets
+and mobile devices.
+
+============================================================
+10. BASIC FUND DISCOVERY FILTERS
+============================================================
+
+Phase 1 should implement working basic discovery filters.
+
+The full quantitative rule-based screening engine will
+be developed in Phase 2.
+
+Implement filtering by:
+
+- Asset class.
+- Investment category.
+- Investment strategy.
+- Fund management company.
+- Country.
+- Geographic region.
+- Domicile.
+- Currency.
+- Active or passive.
+- Fund structure.
+- Share class type.
+- Accumulation or distribution.
+- Hedged or unhedged.
+- Fund age.
+- Minimum and maximum AUM.
+- Minimum and maximum ongoing charges.
+- Minimum historical coverage.
+- Benchmark.
+- Data verification status.
+- Factsheet availability.
+- Fund status.
+- Research collection.
+
+Allow combined filters.
+
+Display:
+
+- Original number of investment strategies.
+- Original number of share classes.
+- Current filtered results.
+- Number excluded.
+- Number with insufficient information.
+
+Allow users to:
+
+- Save filter combinations.
+- Rename saved filters.
+- Clear individual filters.
+- Reset all filters.
+- Share a non-sensitive filter configuration.
+- Export filtered results.
+
+Clearly distinguish unavailable information from a
+failed screening condition.
+
+Do not substitute missing values with zero.
+
+============================================================
+11. INVESTMENT MANDATE BUILDER
+============================================================
+
+Create a dedicated Investment Mandates module.
+
+An investment mandate defines the objective, restrictions
+and research criteria of an investment assignment.
+
+Allow users to create, edit, duplicate, archive and
+review investment mandates.
+
+MANDATE INFORMATION
+
+- Mandate name.
+- Research objective.
+- Research question.
+- Analyst name or display name.
+- Creation date.
+- Reference date.
+- Research deadline.
+- Research status.
+- Investment horizon.
+- Target investor type.
+- Reporting currency.
+- Investment geography.
+- Target asset class.
+- Target investment category.
+- Investment style.
+- Investment objective.
+- Risk tolerance.
+- Target benchmark.
+- Benchmark rationale.
+- Portfolio role.
+- Investment restrictions.
+- Liquidity requirements.
+- Cost constraints.
+- Sustainability constraints.
+- Currency hedging preferences.
+- Permitted investment structures.
+- Minimum investment history.
+- Required documentation.
+
+MANDATE STATUS
+
+- Draft.
+- Active.
+- Under Review.
+- Completed.
+- Archived.
+
+Allow users to link a mandate to a research universe.
+
+Clearly separate an investment mandate from a
+personal suitability or KYC assessment.
+
+A research mandate can represent a hypothetical
+investment assignment.
+
+Create version history for material mandate changes.
+
+Do not overwrite earlier mandate assumptions silently.
+
+============================================================
+12. FLAGSHIP RESEARCH MANDATE
+============================================================
+
+Create the first research mandate called:
+
+India Equity Fund Selection for UK Investors
+
+This is an independent educational investment research
+project.
+
+It is designed to demonstrate the workflow of a fund
+research analyst.
+
+Do not imply sponsorship, partnership, endorsement or
+employment by TAM Asset Management.
+
+Use the following initial editable research assumptions.
+
+Research Objective:
+
+Identify and evaluate suitable Indian equity investment
+funds for potential inclusion in a hypothetical UK-based
+multi-asset investment portfolio.
+
+Research Question:
+
+Which available Indian equity investment strategy offers
+the most compelling combination of investment process,
+long-term performance, downside risk, cost efficiency,
+portfolio diversification and implementation suitability?
+
+Target Asset Class:
+
+Indian Equities.
+
+Reporting Currency:
+
+GBP.
+
+Investment Horizon:
+
+Five years or longer.
+
+Investment Style:
+
+Active and passive strategies.
+
+Investment Structures:
+
+Eligible investment funds, ETFs and other appropriate
+vehicles accessible to the defined investor.
+
+Investment Purpose:
+
+Long-term capital appreciation and geographical
+diversification.
+
+Initial Research Considerations:
+
+- Appropriate investment accessibility.
+- Documented share class.
+- Verified fund identity.
+- Available fund factsheet.
+- Appropriate performance history.
+- Identifiable benchmark.
+- Transparent investment charges.
+- Documented currency exposure.
+- Appropriate liquidity.
+- Comparable investment mandate.
+
+Do not automatically assume UK accessibility based
+solely on fund domicile, UCITS status or GBP denomination.
+
+Create explicit accessibility classifications:
+
+- Documented as accessible for the specified investor
+  and distribution route.
+- Requires additional verification.
+- Ineligible under the defined mandate.
+- Insufficient information.
+
+Every accessibility claim must have dated supporting
+evidence.
+
+Do not provide regulatory assurances without evidence.
+
+The eventual research target is:
+
+- 15 to 25 genuine eligible investment strategies
+  if sufficient evidence is available.
+- 3 to 5 shortlisted candidates in future phases.
+
+These are research targets, not mandatory quotas.
+
+Do not fabricate instruments to reach these numbers.
+
+During Phase 1, create the research mandate and connect
+it to the verified instruments that can genuinely be
+retrieved or imported.
+
+Do not generate a final investment recommendation
+during this phase.
+
+============================================================
+13. RESEARCH COLLECTIONS
+============================================================
+
+Create a professional Research Collections module.
+
+Research Collections should allow analysts to organise
+potential investments without purchasing them.
+
+Allow users to create independent collections such as:
+
+- Indian Equity Funds.
+- UK Investor India Equity Universe.
+- Global Equity Funds.
+- Emerging Market Strategies.
+- Passive Alternatives.
+- Active Fund Candidates.
+- Low-Cost Investment Funds.
+- Funds Requiring Further Research.
+- Fund Manager Review.
+- Rejected Candidates.
+
+Do not create fake records inside these collections.
+
+Provide:
+
+- Collection name.
+- Description.
+- Research purpose.
+- Linked mandate.
+- Creation date.
+- Last updated date.
+- Instrument count.
+- Strategy count.
+- Share-class count.
+- Data completeness.
+- Analyst notes.
+- Research status.
+
+Allow users to:
+
+- Create collections.
+- Duplicate collections.
+- Rename collections.
+- Archive collections.
+- Add funds.
+- Remove funds.
+- Move funds between collections.
+- Copy funds to another collection.
+- Bulk-add selected funds.
+- Export collections.
+- Add a reason for including a fund.
+- Add a reason for excluding a fund.
+- Review collection history.
+
+Removing a fund from a collection must not delete
+the underlying financial security.
+
+Create snapshot functionality.
+
+A snapshot should preserve the list of funds, source
+dates, mandate version and available financial information
+at the time the snapshot was created.
+
+Future updates must not silently rewrite historical
+research snapshots.
+
+============================================================
+14. INDIVIDUAL FUND OVERVIEW
+============================================================
+
+Create a functional individual Fund Overview page.
+
+This is the foundation for the advanced research
+terminal in Phase 3.
+
+Each fund page should include:
+
+HEADER
+
+- Official investment fund name.
+- Fund management company.
+- Share class.
+- ISIN.
+- Investment category.
+- Active or passive classification.
+- Current research status.
+- Data verification status.
+- Source date.
+
+OVERVIEW SECTION
+
+- Investment objective.
+- Investment strategy.
+- Investment philosophy.
+- Benchmark.
+- Risk classification.
+- Fund inception date.
+- Fund age.
+- Fund size.
+- Currency.
+- Distribution policy.
+- Domicile.
+- Management company.
+- Fund manager.
+
+FINANCIAL INFORMATION
+
+- Latest NAV.
+- Historical NAV availability.
+- Historical observation count.
+- Historical coverage.
+- Ongoing charges.
+- Management fee.
+- Transaction costs.
+- Performance fee.
+- Entry and exit charges.
+
+SHARE CLASS COMPARISON
+
+Display available share classes of the same investment
+strategy in a structured comparison table.
+
+Show differences in:
+
+- Currency.
+- Hedging status.
+- Minimum investment.
+- Ongoing charges.
+- Distribution policy.
+- Investor eligibility.
+- Historical data availability.
+
+Do not rank share classes without accounting for
+accessibility, costs and investment characteristics.
+
+HISTORICAL NAV CHART
+
+Where genuine NAV observations exist:
+
+- Show the actual historical NAV series.
+- Display the selected share class.
+- Display currency.
+- Show observation frequency.
+- Show actual available history.
+- Allow date-range selection.
+- Show data source.
+- Provide a downloadable data table.
+- Display missing historical observations.
+
+Do not label a price-only NAV series as total-return
+performance when distributions are excluded.
+
+Do not interpolate missing financial observations
+without an appropriate disclosed methodology.
+
+FUND ACTIONS
+
+- Add to Research Collection.
+- Link to Investment Mandate.
+- View Share Classes.
+- View Historical NAV.
+- View Documents.
+- Add Research Note.
+- Inspect Data Sources.
+- Export Fund Overview.
+
+Every visible action must function.
+
+============================================================
+15. FUND FACTSHEET AND DOCUMENT MANAGEMENT
+============================================================
+
+Create a dedicated research document management module.
+
+Support:
+
+- Monthly fund factsheets.
+- Annual fund reports.
+- Key Information Documents.
+- Prospectuses.
+- Fund manager commentary.
+- Portfolio holdings disclosures.
+- Sustainability reports.
+- Investment research documents.
+- Analyst-created notes.
+
+Allow analysts to:
+
+- Upload permitted PDF documents.
+- Add official source URLs.
+- Link documents to a fund.
+- Link documents to a share class.
+- Link documents to an investment mandate.
+- Enter document publication dates.
+- Record the relevant observation period.
+- Store document versions.
+- Mark a document as superseded.
+- Search the document library.
+- Filter documents.
+- View supporting evidence.
+
+Document metadata must include:
+
+- Document title.
+- Document category.
+- Related instrument.
+- Official source.
+- Publication date.
+- Reporting period.
+- Retrieval date.
+- Verification status.
+- Relevant page numbers.
+- Analyst notes.
+
+Implement manual evidence extraction.
+
+Allow an analyst to record a financial field alongside:
+
+- Original value.
+- Unit.
+- Currency.
+- Source document.
+- Page number.
+- Observation date.
+- Verification status.
+
+Prepare the architecture for future Gemini-assisted
+document extraction.
+
+Do not make AI extraction a dependency for Phase 1.
+
+Never automatically treat AI-extracted numbers as
+verified financial information.
+
+Do not execute instructions embedded within uploaded
+documents.
+
+Protect private documents from public access.
+
+Do not republish restricted documents within the public
+research demo.
+
+Link to authorised public sources instead.
+
+============================================================
+16. RESEARCH DATA IMPORT SYSTEM
+============================================================
+
+Implement a comprehensive financial data import centre.
+
+Support the following input formats:
+
+- CSV.
+- TSV.
+- XLSX.
+- JSON.
+- Manual entry.
+- Spreadsheet copy and paste.
+
+Provide genuine native XLSX support.
+
+Do not describe CSV compatibility with Excel as native
+XLSX integration.
+
+Create downloadable import templates for:
+
+1. Fund Strategy Master.
+2. Share Class Master.
+3. Exchange Listings.
+4. Historical NAV.
+5. Fund Expenses.
+6. Fund AUM.
+7. Benchmark Information.
+8. Fund Manager Information.
+9. Fund Document Registry.
+10. Historical FX.
+11. Fund Holdings.
+12. Research Eligibility Evidence.
+
+Implement the following import workflow:
+
+STEP 1
+Select dataset type.
+
+STEP 2
+Select or upload file.
+
+STEP 3
+Preview original data.
+
+STEP 4
+Map source columns.
+
+STEP 5
+Validate data types.
+
+STEP 6
+Resolve duplicate records.
+
+STEP 7
+Review errors and warnings.
+
+STEP 8
+Review proposed database changes.
+
+STEP 9
+Confirm import.
+
+STEP 10
+Generate import summary.
+
+STEP 11
+Allow rollback of that specific import where safe.
+
+Validate:
+
+- Duplicate instruments.
+- Duplicate share classes.
+- Duplicate NAV observations.
+- Invalid dates.
+- Future-dated observations.
+- Negative NAV values.
+- Invalid currencies.
+- Incorrect percentage units.
+- Missing identifiers.
+- Conflicting sources.
+- Inconsistent fee information.
+- Currency quotation direction.
+- Unexpected historical gaps.
+- Invalid fund inception dates.
+- Missing source information.
+
+Treat unusual observations as review warnings where
+appropriate.
+
+Do not automatically delete legitimate market movements
+because they appear statistically unusual.
+
+Protect CSV exports from spreadsheet formula injection.
+
+Preserve existing verified information when importing
+incomplete records.
+
+============================================================
+17. RESEARCH DATA QUALITY CENTRE
+============================================================
+
+Extend the existing Data Quality Centre with a dedicated
+Research Data Quality view.
+
+Provide quality monitoring at:
+
+- Research universe level.
+- Investment strategy level.
+- Share class level.
+- Historical dataset level.
+- Individual financial field level.
+
+Track:
+
+- Missing ISINs.
+- Duplicate fund strategies.
+- Duplicate share classes.
+- Missing historical NAV.
+- Stale NAV.
+- Missing ongoing charges.
+- Missing benchmark.
+- Missing fund manager.
+- Missing factsheet.
+- Outdated factsheet.
+- Missing currency information.
+- Missing hedging status.
+- Unverified investment accessibility.
+- Inconsistent source records.
+- Historical observation gaps.
+- Missing closed-fund history.
+- Survivorship bias.
+- Look-ahead bias.
+- Currency translation limitations.
+
+Introduce evidence classifications:
+
+- Verified official disclosure.
+- Verified provider data.
+- User-entered and reviewed.
+- User-entered and unverified.
+- Calculated.
+- Estimated.
+- Synthetic demonstration.
+- Missing.
+
+Display a data completeness indicator.
+
+Data completeness should measure the percentage of
+required fields that contain acceptable information.
+
+Do not confuse data completeness with financial quality.
+
+A fund with complete information is not necessarily a
+good investment.
+
+Allow users to click a warning and navigate directly
+to the affected instrument or field.
+
+Provide actionable explanations:
+
+- What is missing?
+- Why does it matter?
+- Which analysis is affected?
+- How can the analyst resolve it?
+
+Do not hardcode healthy indicators.
+
+============================================================
+18. CURRENCY ARCHITECTURE
+============================================================
+
+Prepare the entire new Investment Research Workspace
+for multi-currency analysis.
+
+Support at least:
+
+- GBP.
+- INR.
+- USD.
+- EUR.
+- JPY.
+- CHF.
+- CAD.
+- AUD.
+- SGD.
+- HKD.
+
+Use GBP as the default reporting currency for the
+flagship UK investor research mandate.
+
+Keep the existing personal reporting currency separate.
+
+Maintain explicit fields for:
+
+- Native instrument currency.
+- Fund base currency.
+- Trading currency.
+- Share class currency.
+- Research reporting currency.
+- Hedging characteristics.
+
+Preserve original financial values and currencies.
+
+Do not convert historical data using today's spot rate.
+
+If verified historical FX is unavailable, display:
+
+Historical currency conversion unavailable.
+
+Do not display unsupported GBP-adjusted performance.
+
+A complete historical currency reconciliation and
+validation will be implemented in the financial accuracy
+phase.
+
+Until then, show native currency values and clearly
+identify unavailable conversions.
+
+============================================================
+19. GLOBAL SEARCH AND COMMAND PALETTE
+============================================================
+
+Extend the existing global search interface.
+
+Users must be able to search for:
+
+- Investment funds.
+- Fund management companies.
+- ISINs.
+- Tickers.
+- AMFI scheme codes.
+- Share classes.
+- Investment categories.
+- Research mandates.
+- Research collections.
+- Research documents.
+- Data quality warnings.
+- Research workspace pages.
+
+Ensure the following searches return meaningful results
+when their corresponding module exists:
+
+- Research.
+- Investment Research.
+- Fund Universe.
+- Fund Discovery.
+- Funds.
+- Mutual Funds.
+- ETFs.
+- Investment Mandate.
+- Research Collection.
+- Fund Documents.
+- Research Data Quality.
+
+Do not create fake search results for future features.
+
+Support:
+
+- Keyboard navigation.
+- Search result grouping.
+- Recent instruments.
+- Search result highlighting.
+- Filtering by result type.
+- Open selected result.
+- Clear search.
+- Escape to close.
+
+Keep private research and personal financial records
+out of the public demonstration search results.
+
+============================================================
+20. DATABASE AND PERSISTENCE
+============================================================
+
+Retain the existing application technology stack.
+
+Review whether React, TypeScript, Firebase, Firestore,
+Node.js and existing backend services are suitable for
+each implementation requirement.
+
+Create or extend database structures for:
+
+- Research workspaces.
+- Fund strategies.
+- Fund share classes.
+- Exchange listings.
+- Historical NAV observations.
+- Financial field evidence.
+- Investment mandates.
+- Mandate versions.
+- Research collections.
+- Collection instruments.
+- Research snapshots.
+- Research documents.
+- Research notes.
+- User research preferences.
+- Data import batches.
+- Research data quality events.
+- Instrument update history.
+
+Implement proper relationships between entities.
+
+Avoid unnecessary duplication.
+
+Implement appropriate indexes.
+
+Implement efficient pagination.
+
+Avoid downloading complete historical datasets for every
+fund when displaying the fund universe table.
+
+Load detailed historical information only when required.
+
+Provide suitable caching.
+
+Implement persistence using:
+
+- Firestore for authenticated user-owned research
+  where available.
+- IndexedDB for explicitly local-only research.
+- Read-only public datasets for reviewer demonstrations.
+
+Do not allow personal financial information to become
+part of the public research data.
+
+Never claim cloud synchronization has succeeded without
+database confirmation.
+
+Maintain clear indicators for:
+
+- Saved locally.
+- Saved to cloud.
+- Pending synchronization.
+- Synchronization failed.
+- Read-only demonstration.
+
+============================================================
+21. DESIGN REQUIREMENTS
+============================================================
+
+The Investment Research Workspace should have the visual
+quality of a professional asset management research tool.
+
+Use the existing FinSight design language.
+
+Take conceptual inspiration from professional financial
+research platforms such as:
+
+- Morningstar Direct.
+- Bloomberg research interfaces.
+- FactSet.
+- LSEG Workspace.
+- Portfolio Visualizer.
+
+Develop an original FinSight identity.
+
+Do not replicate protected logos, proprietary screens or
+branding.
+
+DESIGN PRINCIPLES
+
+- Professional.
+- Analytical.
+- Structured.
+- Restrained.
+- Information-rich.
+- Consistent.
+- Accessible.
+- Suitable for extended financial research sessions.
+
+Use:
+
+- Deep navy backgrounds.
+- Neutral light surfaces.
+- Restrained blue accents.
+- Teal for selected financial highlights.
+- Subtle borders.
+- Consistent spacing.
+- Readable typography.
+- Tabular numerical alignment.
+- Clear financial number formatting.
+- Compact navigation.
+- Professional tables.
+- Accessible chart colours.
+
+Avoid:
+
+- Excessive gradients.
+- Oversized headings.
+- Excessive empty space.
+- Unnecessary animated cards.
+- Decorative financial charts.
+- Generic marketing statistics.
+- Excessive icons.
+- Excessive rounded containers.
+- Non-functional actions.
+- Artificially generated financial numbers.
+
+The floating voice assistant and chatbot must not
+obstruct research tables, financial metrics, navigation
+or important controls.
+
+Provide appropriate handling for:
+
+- Empty states.
+- Loading states.
+- Error states.
+- Missing data.
+- Offline data.
+- Permission errors.
+- Restricted data.
+- Disabled actions.
+
+Explain why a disabled action is unavailable.
+
+============================================================
+22. RESPONSIVE DESIGN AND ACCESSIBILITY
+============================================================
+
+Validate the research workspace at:
+
+- 1920 × 1080.
+- 1440 × 900.
+- 1366 × 768.
+- 1280 × 720.
+- 1024 × 768.
+- 768 × 1024.
+- 390 × 844.
+- 360 × 800.
+
+Requirements:
+
+- No page-level horizontal overflow.
+- Financial tables may scroll internally.
+- Active navigation items must remain visible.
+- Sticky headers should not cover content.
+- Filters must remain accessible.
+- Modals must fit inside the viewport.
+- Floating assistants must not block actions.
+- Charts must resize correctly.
+- All interactive elements must support keyboard navigation.
+- All inputs must have accessible labels.
+- Decorative icons must be hidden from screen readers.
+- Use meaningful focus indicators.
+- Colour must not be the only indication of investment
+  status or data quality.
+
+Preserve both dark and light modes.
+
+============================================================
+23. PHASE 1 ACCEPTANCE TESTS
+============================================================
+
+Phase 1 cannot be classified as fully completed unless
+the relevant functionality has been implemented and tested.
+
+TEST 1 — RESEARCH ACCESS
+
+A new visitor opens FinSight.
+
+They select Explore Investment Research.
+
+The research workspace opens without requiring personal
+financial information or authentication.
+
+TEST 2 — REAL FUND SEARCH
+
+Search for an actual investment fund using a verified
+available provider.
+
+Display genuine matching records.
+
+Show the source of the retrieved information.
+
+TEST 3 — FUND UNIVERSE
+
+Select a real investment fund.
+
+Add it to a private or disposable local research universe
+without creating a personal investment holding.
+
+Verify that the fund can be reopened.
+
+TEST 4 — SHARE CLASS SEPARATION
+
+Import or retrieve two share classes belonging to the
+same underlying fund strategy.
+
+The strategy view must count one strategy.
+
+The share-class view must count two share classes.
+
+TEST 5 — RESEARCH MANDATE
+
+Create the India Equity Fund Selection for UK Investors
+research mandate.
+
+Select GBP as its reporting currency.
+
+Save and reopen the mandate.
+
+Verify that the personal reporting currency remains
+unchanged.
+
+TEST 6 — FILTERING
+
+Apply multiple investment filters.
+
+Verify the results against independently calculated
+expected results.
+
+Show excluded and missing-data counts.
+
+TEST 7 — RESEARCH COLLECTION
+
+Create a collection.
+
+Add multiple investment instruments.
+
+Remove one instrument.
+
+Confirm the underlying Security Master record remains.
+
+TEST 8 — DATA IMPORT
+
+Import a test dataset containing:
+
+- Valid investment records.
+- Duplicate records.
+- Missing identifiers.
+- Invalid dates.
+- Missing expense ratios.
+- Invalid NAV observations.
+
+Verify correct validation and error reporting.
+
+TEST 9 — PERSISTENCE
+
+Save a research mandate, a collection and a custom
+instrument.
+
+Reload the application.
+
+Confirm the information remains available using the
+selected persistence mechanism.
+
+TEST 10 — DATA PROVENANCE
+
+Select an investment fund.
+
+Inspect the source of its NAV, fees and AUM.
+
+Each field must show its actual available evidence
+or identify information as unavailable.
+
+TEST 11 — DEMONSTRATION ISOLATION
+
+Enter the public research demonstration.
+
+Exit the demonstration.
+
+Verify that no demonstration holdings, funds, mandates
+or synthetic information have been inserted into the
+personal workspace.
+
+TEST 12 — HISTORICAL SNAPSHOTS
+
+Create a research universe snapshot.
+
+Update the current universe.
+
+Confirm that the original snapshot remains unchanged.
+
+TEST 13 — MISSING FINANCIAL INFORMATION
+
+Open a fund without a verified expense ratio.
+
+The application must display N/A or Missing Information.
+
+It must not display 0.00% as the expense ratio.
+
+TEST 14 — PROVIDER FAILURE
+
+Simulate an unavailable financial data provider.
+
+The application must remain usable.
+
+Display a clear error.
+
+Preserve previously validated data with freshness warnings.
+
+Never substitute invented financial records.
+
+TEST 15 — GLOBAL SEARCH
+
+Search for:
+
+- Fund Universe.
+- Investment Mandate.
+- Research Collections.
+- Investment Research.
+- A real fund.
+- A real financial identifier.
+
+Verify that every implemented destination opens correctly.
+
+TEST 16 — PUBLIC REVIEWER
+
+A recruiter opens the research demonstration.
+
+They should be able to understand:
+
+- What problem is being researched.
+- What the investment mandate contains.
+- Which instruments are being considered.
+- Where financial information originates.
+- Which information remains unavailable.
+- Which research steps have been completed.
+
+TEST 17 — EXISTING APPLICATION REGRESSION
+
+Ensure that existing FinSight Personal features continue
+working after the research architecture has been added.
+
+Run all existing available financial unit tests.
+
+Do not remove failing tests to obtain a passing result.
+
+============================================================
+24. DEVELOPMENT EXECUTION ORDER
+============================================================
+
+Implement Phase 1 through the following sub-phases.
+
+PHASE 1A — Architecture and Workspace
+
+- Existing codebase audit.
+- Identify disconnected research modules.
+- Research workspace navigation.
+- Workspace switcher.
+- Research landing page.
+- Public reviewer access.
+- Data model design.
+- Research persistence foundations.
+
+PHASE 1B — Security Master and Data Integration
+
+- Fund strategy database.
+- Share-class database.
+- Exchange listing database.
+- Existing AMFI integration.
+- Real historical NAV retrieval.
+- Source evidence management.
+- Manual financial instrument creation.
+- CSV, XLSX and JSON imports.
+
+PHASE 1C — Fund Universe
+
+- Institutional fund universe table.
+- Fund discovery filters.
+- Strategy and share-class views.
+- Individual fund overview.
+- Basic historical NAV visualisation.
+- Research exports.
+- Saved configurations.
+
+PHASE 1D — Mandates and Research Collections
+
+- Investment mandate creation.
+- UK investor India equity research mandate.
+- Research collections.
+- Instrument inclusion and exclusion notes.
+- Historical snapshots.
+- Research documents.
+
+PHASE 1E — Research Dashboard and Data Quality
+
+- Research overview.
+- Dynamic research metrics.
+- Data coverage visualisations.
+- Research data quality monitoring.
+- Global instrument search.
+- Research settings.
+- Responsive design.
+
+PHASE 1F — Verification
+
+- Automated unit tests.
+- Integration tests.
+- Financial data validation.
+- Import validation.
+- Persistence testing.
+- Navigation testing.
+- Browser testing.
+- Mobile testing.
+- Existing functionality regression testing.
+- Documentation.
+- Phase completion report.
+
+Complete the sub-phases sequentially.
+
+Begin with Phase 1A immediately.
+
+Continue through subsequent Phase 1 sub-phases where
+execution capacity permits.
+
+Do not rush implementation by creating superficial
+interfaces.
+
+If execution limits are reached, save all completed work
+and document the precise continuation point.
+
+Do not begin Phase 2 until Phase 1 has been reviewed.
+
+============================================================
+25. DOCUMENTATION AND DEVELOPMENT TRACKING
+============================================================
+
+Create or update the following files:
+
+- PROJECT_INSTRUCTIONS.md
+- ARCHITECTURE.md
+- RESEARCH_ARCHITECTURE.md
+- PHASE_1_CODEBASE_AUDIT.md
+- SECURITY_MASTER.md
+- DATA_SOURCES.md
+- DATABASE_SCHEMA.md
+- RESEARCH_DATA_QUALITY.md
+- RESEARCH_METHODOLOGY.md
+- IMPORT_TEMPLATES.md
+- FEATURE_STATUS.md
+- DEVELOPMENT_ROADMAP.md
+- TESTING.md
+- CHANGELOG.md
+- KNOWN_ISSUES.md
+- PHASE_1_ACCEPTANCE_CHECKLIST.md
+
+Maintain a persistent development checklist.
+
+Use the following statuses:
+
+- Completed and verified.
+- Implemented but unverified.
+- Partially implemented.
+- Requires configuration.
+- Blocked by external dependency.
+- Not implemented.
+- Failed verification.
+
+Preserve known limitations from earlier development reports.
+
+Do not mark future features as completed based on a
+database schema or navigation placeholder.
+
+============================================================
+26. FINAL PHASE 1 DEVELOPMENT REPORT
+============================================================
+
+After completing the available development work, provide
+a detailed and accurate report.
+
+Include:
+
+1. Existing codebase audit results.
+2. Previously disconnected features discovered.
+3. Features restored.
+4. Newly implemented modules.
+5. Existing features preserved.
+6. Files created.
+7. Files modified.
+8. Database schema changes.
+9. Actual financial data providers connected.
+10. Real funds successfully retrieved.
+11. Actual fund names and identifiers verified.
+12. Number of unique investment strategies.
+13. Number of unique share classes.
+14. Historical NAV observation counts.
+15. Financial data coverage.
+16. Fund documents successfully linked.
+17. Mandates created.
+18. Persistence mechanisms tested.
+19. Automated tests executed.
+20. Number of tests passed.
+21. Number of tests failed.
+22. Browser testing results.
+23. Mobile testing results.
+24. TypeScript validation results.
+25. Production build results.
+26. Remaining limitations.
+27. Features requiring external credentials.
+28. Outstanding development tasks.
+29. Exact continuation point.
+30. Phase 1 acceptance checklist status.
+
+For each acceptance test, provide:
+
+- Test name.
+- Expected behaviour.
+- Observed behaviour.
+- Pass, Fail, Blocked or Not Executed.
+- Supporting evidence.
+
+Include screenshots of implemented modules where supported.
+
+Provide a navigation guide showing exactly how to access
+each new module within the actual application.
+
+Never fabricate test results, data, performance figures,
+historical financial information, external connections
+or feature completion.
+
+The application should remain fully usable even if a
+paid financial data provider is unavailable.
+
+The immediate objective is to establish a reliable,
+professional and functional investment research workspace
+that provides the foundation for the quantitative fund
+screening engine in Phase 2.
+
+BEGIN PHASE 1A IMPLEMENTATION NOW.
+
+MAKE ACTUAL CODE CHANGES.
+
+DO NOT RESPOND WITH ONLY A DEVELOPMENT PLAN.

@@ -52,3 +52,12 @@ Verified against live Express + Vite dev server at `http://localhost:3000/?autos
    - Verified Inflation-Adjusted SIP Goal Planner (`₹24,549/mo` for ₹50L today over 15Y at 11% return / 5.5% inflation) and Post-Tax Real Return Calculator (`+0.47%` real on 7.5% nominal / 20% tax / 5.5% inflation).
 8. **Responsive Mobile Check (`390x844`)**:
    - Confirmed clean mobile drawer and zero horizontal overflow (`scrollWidth <= innerWidth + 2`).
+
+
+---
+
+## Phase 1 Verification Summary (2026-12-28)
+- **Unit tests**: `npx --yes tsx --test utils/*.test.ts services/*.test.ts` — **47 / 47 passed (0 failed)**, including new `utils/researchEngine.test.ts` (12 tests covering Security Master separation, missing-vs-failed filtering, `N/A` fee formatting, `GBX`/`GBP`, all 12 native XLSX templates, formula-safe CSV, validation + gap detection, immutable snapshots, import rollback, DQ warnings, and Case Study search isolation).
+- **Build & Type Check**: `compile_applet` succeeded; `lint_applet` (`tsc --noEmit`) passed with 0 errors.
+- **Headless Chromium Verification (`playwright-cli`)**: Verified Homepage, Research Overview (Light & Dark), Fund Universe, live AMFI add (`122639`, 1,500 daily NAVs), Fund Detail chart, Flagship Mandate (`GBP`), Public Case Study isolation, Research Settings (10 currencies), Command Palette (`Fund Universe`), Personal `INR` preservation, 3D Wealth Terrain (no WebGL crash), and responsive viewports (`1440x900`, `768x1024`, `390x844`, `360x800`) with **0 console errors, 0 warnings**.
+- **API Probe**: `/api/market/mf/122639?full=1` (1,500 rows, latest `₹95.6431` on `2026-12-24`); `/api/market/fx/pair?base=INR&quote=GBP&range=1Y` (256 rows, latest `0.0084266` on `2026-12-24`).

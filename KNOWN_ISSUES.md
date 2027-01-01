@@ -9,3 +9,13 @@
 | **KI-05** | Google OAuth & Live Mic Verification Scope | Low | Interactive Google OAuth popup (`Sign in with Google` / Google Forms scopes) and physical microphone WebSocket streaming require a live signed-in user session and microphone permissions beyond automated headless tests. | Static rules, schema validators, OAuth token memory isolation, and `googleFormsService.ts` mapping logic verified via unit tests and headless DOM checks. |
 | **KI-06** | Legacy Root Scratch Files | Low | Root directory contains legacy `.js` patch scripts (`patch_*.js`, `fix_portfolio*.js`, `test_*.js`) from prior history. | Ignored by build/tests and left untouched to minimize unrelated file churn. |
 | **KI-07** | CSV Formula Injection & Sandbox Goal Leak | Resolved | Unescaped spreadsheet cells in CSV exports and unconditional `savingsGoals` `localStorage` access in Demo Sandbox. | **Resolved in Phase 5** via `escapeCsvCell` across all CSV exports and `isDemoSandbox` guards in `Dashboard.tsx`. |
+
+
+---
+
+## Phase 1 Known Limitations (2026-12-28)
+1. **AMFI metadata coverage**: `api.mfapi.in` returns scheme name, AMC, category, and daily price-only NAVs only; ISIN, OCF/TER, AUM, benchmark, manager name, and factsheets remain `N/A` until imported or extracted from official AMC disclosures.
+2. **Research cloud sync**: FinSight Research persists locally via IndexedDB (`localStorage` fallback). Authenticated Firestore sync is deferred so existing Personal `firestore.rules` remain untouched.
+3. **Interactive import wizard E2E**: Engine validation, all 12 native `.xlsx` templates, and rollback logic are unit-tested; full interactive browser file-upload + rollback click-through was not separately recorded in Chromium this session.
+4. **Dark mode checkbox tint**: Native `<input type="checkbox">` in the Fund Universe header displays a light browser background in Dark Mode (cosmetic only).
+5. **Phase 2+ modules not yet built**: Fund Screener, Fund Comparison, Due Diligence, Scoring, Committee, and Decision Journal are intentionally excluded from Phase 1 navigation to prevent dead links.

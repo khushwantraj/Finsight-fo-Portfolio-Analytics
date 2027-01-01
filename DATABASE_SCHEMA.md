@@ -58,3 +58,9 @@ All user records are strictly isolated under the authenticated user's UID:
 - **Relational Parent Existence**: Creating expenses or investments checks `exists(/databases/$(database)/documents/users/$(userId))`.
 - **Action-Scoped Diffs**: Updates explicitly constrain mutable fields via `incoming().diff(existing()).affectedKeys().hasOnly([...])`.
 - **Client Validation Gate**: `lib/firestoreValidation.ts` sanitizes and validates every payload prior to Firestore SDK calls (`services/firestoreService.ts`), tested via `firestore.rules.test.ts`.
+
+
+---
+
+## Phase 1 Extension: Client-Side Research IndexedDB Schema (2026-12-28)
+Firestore collections and `firestore.rules` for FinSight Personal remain unchanged. FinSight Research persists locally in IndexedDB database `finsight_research_db_v1` (fallback `localStorage` key `finsight_research_local_v1`) containing `FundStrategy`, `FundShareClass`, `ExchangeListing`, `HistoricalNavSeries`, `InvestmentMandate` (with `versions`), `ResearchCollection` (with immutable `snapshots`), `ResearchDocument` (with `extractedEvidence`), `ImportBatch` (with rollback data), `historicalFx`, and `ResearchPreferences` (10 currencies). See `SECURITY_MASTER.md`.

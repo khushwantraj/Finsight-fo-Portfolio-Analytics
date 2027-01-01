@@ -115,37 +115,44 @@ const Chatbot: React.FC<ChatbotProps> = ({ data, geminiMeta }) => {
     <>
       <button
         onClick={handleToggle}
-        className="fixed bottom-6 right-6 bg-[#0B1426] dark:bg-[#2563EB] text-white p-4 rounded-full shadow-lg hover:bg-[#162238] dark:hover:bg-blue-700 transition-transform transform hover:scale-105 z-50 border border-slate-700 dark:border-blue-500/40 print:hidden"
+        className="editorial-dock-btn fixed bottom-6 right-5 sm:right-8 bg-[#9A3412] dark:bg-[#EA580C] text-white z-50 print:hidden"
         aria-label="Open Chatbot"
       >
-        <span className="material-symbols-outlined">chat</span>
+        <span className="material-symbols-outlined text-[20px]">chat</span>
       </button>
 
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-[calc(100%-3rem)] max-w-sm h-full max-h-[600px] bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl flex flex-col z-50 text-slate-900 dark:text-white overflow-hidden print:hidden">
-          <header className="bg-[#0B1426] text-white p-4 flex justify-between items-center border-b border-slate-800">
-            <h3 className="font-bold text-base">Finsight Research Bot</h3>
-            <button onClick={handleToggle} aria-label="Close Chatbot" className="text-slate-300 hover:text-white">
+        <div className="fixed bottom-20 right-5 sm:right-8 w-[calc(100%-2.5rem)] max-w-sm h-[70vh] max-h-[560px] bg-white dark:bg-[#1C1D20] border-2 border-[#1C1D1F] dark:border-[#F3EFE6]/70 rounded-none shadow-[6px_6px_0_rgba(28,29,31,0.22)] flex flex-col z-50 text-[#1C1D1F] dark:text-[#F3EFE6] overflow-hidden print:hidden">
+          <header className="bg-[#1C1D1F] dark:bg-[#0E0E10] text-[#F7F5F0] px-4 py-3 flex justify-between items-center border-b border-[#1C1D1F] dark:border-[#F3EFE6]/20">
+            <div>
+              <h3 className="font-serif text-xl font-bold leading-none">
+                Fin<em className="text-[#FDBA74]">Sight</em> Bot
+              </h3>
+              <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#A8A29E] mt-1">
+                Research Assistant
+              </p>
+            </div>
+            <button onClick={handleToggle} aria-label="Close Chatbot" className="text-[#F7F5F0]/75 hover:text-white p-1">
               <XMarkIcon className="h-5 w-5" />
             </button>
           </header>
           
-          <div className="flex-1 p-4 overflow-y-auto bg-[#F7F9FC] dark:bg-[#080F1C]">
-            <div className="space-y-4">
+          <div className="flex-1 p-4 overflow-y-auto bg-[#F7F5F0] dark:bg-[#141416]">
+            <div className="space-y-3">
               {messages.map((msg, index) => (
                 <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] p-3 rounded-lg text-sm ${msg.role === 'user' ? 'bg-[#2563EB] text-white' : 'bg-white dark:bg-[#172338] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'}`}>
-                    <div>{msg.text || <span className="inline-block w-2 h-4 bg-slate-400 animate-pulse rounded-sm"></span>}</div>
+                  <div className={`max-w-[85%] p-3 rounded-none text-sm leading-relaxed ${msg.role === 'user' ? 'bg-[#1C1D1F] dark:bg-[#EA580C] text-[#F7F5F0]' : 'bg-white dark:bg-[#1C1D20] border border-[#1C1D1F]/20 dark:border-[#F3EFE6]/15 text-[#1C1D1F] dark:text-[#F3EFE6]'}`}>
+                    <div>{msg.text || <span className="inline-block w-2 h-4 bg-[#9A3412]/50 animate-pulse"></span>}</div>
                     {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
-                        <p className="font-semibold">Sources:</p>
+                      <div className="mt-2 pt-2 border-t border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 space-y-1 font-mono text-[10px] text-[#5A5D64] dark:text-[#A8A29E]">
+                        <p className="font-bold uppercase tracking-[0.08em]">Sources:</p>
                         {msg.sources.slice(0, 3).map((src, sIdx) => (
                           <a
                             key={sIdx}
                             href={src.uri}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block truncate text-[#2563EB] dark:text-sky-300 hover:underline"
+                            className="block truncate text-[#9A3412] dark:text-[#F97316] underline"
                           >
                             {src.title || src.uri}
                           </a>
@@ -157,11 +164,11 @@ const Chatbot: React.FC<ChatbotProps> = ({ data, geminiMeta }) => {
               ))}
               {isLoading && messages[messages.length - 1]?.role !== 'model' && (
                   <div className="flex justify-start">
-                    <div className="max-w-[80%] p-3 rounded-lg bg-white dark:bg-[#172338] border border-slate-200 dark:border-slate-700">
+                    <div className="max-w-[80%] p-3 rounded-none bg-white dark:bg-[#1C1D20] border border-[#1C1D1F]/20 dark:border-[#F3EFE6]/15">
                       <div className="flex items-center space-x-1">
-                          <span className="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-75"></span>
-                          <span className="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-150"></span>
-                          <span className="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-300"></span>
+                          <span className="w-1.5 h-1.5 bg-[#9A3412] animate-pulse delay-75"></span>
+                          <span className="w-1.5 h-1.5 bg-[#9A3412] animate-pulse delay-150"></span>
+                          <span className="w-1.5 h-1.5 bg-[#9A3412] animate-pulse delay-300"></span>
                       </div>
                     </div>
                   </div>
@@ -170,23 +177,23 @@ const Chatbot: React.FC<ChatbotProps> = ({ data, geminiMeta }) => {
             </div>
           </div>
 
-          <footer className="p-3 bg-white dark:bg-[#111B2E] border-t border-slate-200 dark:border-slate-700">
-            <form onSubmit={handleSendMessage} className="flex items-center space-x-2">
+          <footer className="p-3 bg-white dark:bg-[#1C1D20] border-t border-[#1C1D1F]/20 dark:border-[#F3EFE6]/15">
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2">
               <input
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask a question..."
-                className="flex-1 p-2 bg-slate-50 dark:bg-[#0B1426] border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent text-sm text-slate-900 dark:text-white"
+                placeholder="Ask a research question..."
+                className="form-input flex-1 text-xs"
                 disabled={isLoading}
               />
               <button
                 type="submit"
-                className="bg-[#2563EB] text-white p-2.5 rounded-md disabled:bg-slate-400 dark:disabled:bg-slate-600 hover:bg-blue-700 transition-colors"
+                className="editorial-btn-accent px-3 py-2"
                 disabled={isLoading || !inputValue.trim()}
                 aria-label="Send Message"
               >
-                <PaperAirplaneIcon className="h-5 w-5" />
+                <PaperAirplaneIcon className="h-4 w-4" />
               </button>
             </form>
           </footer>

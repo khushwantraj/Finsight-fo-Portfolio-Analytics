@@ -31,3 +31,21 @@ Status Classification:
 | **NIFTY 50 Indexed Benchmark Overlay (`AMFI:120716`)** | `utils/portfolioAnalytics.ts`, `components/InvestmentPortfolio.tsx`, `services/marketDataService.ts` | `COMPLETED` | On-demand live `AMFI:120716` fetch normalizing strictly overlapping observed dates to `Base = 100` (linear segments, zero interpolation) with Portfolio %, NIFTY 50 %, and Relative Alpha KPI chips. |
 | **Print-Ready Executive Report & Hardened CSV Exports** | `utils/csvImport.ts`, `Dashboard.tsx`, `InvestmentPortfolio.tsx`, `DataQualityCentre.tsx`, `Header.tsx`, `Sidebar.tsx` | `COMPLETED` | Added `Print / PDF` button with `print:hidden` navigation/assistant chrome, `escapeCsvCell` formula-injection neutralization across all CSV exports, and isolated Dashboard `savingsGoals` in Demo Sandbox. |
 | **Firebase Auth & Expanded Cloud Firestore Sync** | `lib/firebase.ts`, `services/firestoreService.ts`, `firestore.rules` | `COMPLETED` (Rules & Code) / `UNVERIFIED` (Live Google OAuth) | Rules deployed to `elaborate-port-smbw7`; covers `users`, `expenses`, `investments`, `watchlists`, `verifiedPrices`, `importedInflation`, and masked `kycProfile`. Live popup OAuth requires interactive Google user session. |
+
+
+---
+
+## Phase 1: FinSight Research Status (2026-12-28)
+- Dual-Workspace Shell (`Personal` ↔ `Research`) & Command Palette integration — **Completed and verified**
+- Research Overview (12 clickable KPIs, Recharts distributions, zero-fabrication empty state) — **Completed and verified**
+- 3-Level Security Master (`FundStrategy`, `FundShareClass`, `ExchangeListing`) & Fund Universe table — **Completed and verified**
+- Live AMFI Full-History Lookup & Add Modal (tested scheme `122639`, 1,500 rows) — **Completed and verified**
+- Individual Fund Detail (price-only NAV chart, provenance inspector, `N/A` missing fees) — **Completed and verified**
+- Investment Mandates & Flagship UK–India Mandate (`GBP`, non-endorsement notice) — **Completed and verified**
+- Research Collections & Immutable Deep-Copy Snapshots — **Completed and verified** (snapshot immutability unit-tested)
+- Research Documents & Manual Field Evidence Registry — **Completed and verified**
+- Research Data Quality Warnings & Completeness % — **Completed and verified**
+- 11-Step Native XLSX/CSV Import Wizard (12 templates, validation, rollback) — **Partially implemented** (engine + XLSX round-trip + rollback unit-tested; full interactive browser upload/rollback click-through deferred)
+- Research Settings (10 currencies, live ECB FX pair check) — **Completed and verified**
+- Public Research Case Study Demo (isolated read-only mode) — **Completed and verified**
+- Authenticated Cloud Sync (Firestore) for Research workspace — **Not implemented** (deferred to keep existing `firestore.rules` untouched in Phase 1)

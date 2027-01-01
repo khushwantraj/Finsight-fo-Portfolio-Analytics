@@ -120,14 +120,18 @@ export async function searchAmfiSchemes(query: string): Promise<AmfiSearchResult
   }
 }
 
-export async function fetchAmfiSchemeNavSeries(schemeCode: string): Promise<AmfiNavFetchResult> {
+export async function fetchAmfiSchemeNavSeries(
+  schemeCode: string,
+  options?: { fullHistory?: boolean }
+): Promise<AmfiNavFetchResult> {
   const syncedAt = new Date().toISOString();
   const cleanCode = schemeCode.replace(/^AMFI:/i, '').trim();
   if (!/^[0-9]{4,8}$/.test(cleanCode)) {
     return { ok: false, syncedAt, error: 'Invalid AMFI scheme code (expected 4-8 digits).' };
   }
   try {
-    const res = await fetch(`/api/market/mf/${encodeURIComponent(cleanCode)}`);
+    const suffix = options?.fullHistory ? '?full=1' : '';
+    const res = await fetch(`/api/market/mf/${encodeURIComponent(cleanCode)}${suffix}`);
     const data = await res.json();
     if (!res.ok) {
       return { ok: false, syncedAt, error: data?.error || `HTTP ${res.status}` };
@@ -298,6 +302,52 @@ export async function fetchAuditLogs(): Promise<AuditLogsResult> {
       logs: [],
       fetchedAt,
       error: err instanceof Error ? err.message : 'Network error loading audit logs.',
+    };
+  }
+}
+
+export async function fetchHistoricalFxPair(
+  base: string,
+  quote: string,
+  range: FxHistoryRange = '1Y'
+): Promise<{
+  ok: boolean;
+  base: string;
+  quote: string;
+  points: Array<{ date: string; rate: number }>;
+  source: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(
+      `/api/market/fx/pair?base=${encodeURIComponent(base)}&quote=${encodeURIComponent(quote)}&range=${encodeURIComponent(range)}`
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        ok: false,
+        base,
+        quote,
+        points: [],
+        source: 'European Central Bank (Frankfurter API)',
+        error: data?.error || `HTTP ${res.status}`,
+      };
+    }
+    return {
+      ok: true,
+      base: data.base || base,
+      quote: data.quote || quote,
+      points: Array.isArray(data.points) ? data.points : [],
+      source: data.source || 'European Central Bank (Frankfurter API)',
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      base,
+      quote,
+      points: [],
+      source: 'European Central Bank (Frankfurter API)',
+      error: err instanceof Error ? err.message : 'Network error fetching historical FX pair.',
     };
   }
 }

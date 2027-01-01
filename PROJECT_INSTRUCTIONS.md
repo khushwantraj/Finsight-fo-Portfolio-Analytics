@@ -19,3 +19,12 @@ FinSight is a personal wealth intelligence, personal inflation tracking, and por
 4. **Documentation & Verification Discipline**:
    - Inspect current code and root documentation before starting new work.
    - Keep `FEATURE_STATUS.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `DATA_SOURCES.md`, and `TESTING.md` synchronized with actual code state and verified test results.
+
+
+---
+
+## Phase 1: FinSight Research Workspace (2026-12-28)
+FinSight now supports two isolated workspaces (`FinSight Personal` and `FinSight Research`). See `RESEARCH_ARCHITECTURE.md`, `SECURITY_MASTER.md`, `RESEARCH_DATA_QUALITY.md`, `RESEARCH_METHODOLOGY.md`, `IMPORT_TEMPLATES.md`, and `PHASE_1_ACCEPTANCE_CHECKLIST.md`.
+- IndexedDB persistence (`finsight_research_db_v1`) with `localStorage` fallback keeps Research data isolated from Personal data and Firestore rules.
+- Live zero-key providers: AMFI daily NAV (`GET /api/market/mf/:schemeCode?full=1`, up to 1,500 rows) and ECB Frankfurter FX (`GET /api/market/fx/pair`).
+- Zero-fabrication rule: missing expense ratios, ISINs, AUM, benchmarks, and factsheets always display `N/A` (never `0.00%`).

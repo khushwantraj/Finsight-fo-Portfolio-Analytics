@@ -2,41 +2,67 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-navy-primary: #0B1426;
-  --color-navy-secondary: #162238;
-  --color-background-dark: #080F1C;
-  --color-card-dark: #111B2E;
-  --color-surface-dark: #172338;
-  --color-primary: #2563EB;
-  --color-primary-accent: #3B82F6;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-parchment: #F7F5F0;
+  --color-frame: #ECE7DD;
+  --color-colophon: #EFECE5;
+  --color-ink: #1C1D1F;
+  --color-ink-secondary: #5A5D64;
+  --color-terracotta: #9A3412;
+  --color-terracotta-dark: #EA580C;
+  --color-navy-primary: #1C1D1F;
+  --color-navy-secondary: #2B2D31;
+  --color-background-dark: #141416;
+  --color-card-dark: #1C1D20;
+  --color-surface-dark: #232428;
+  --color-primary: #9A3412;
+  --color-primary-accent: #C2410C;
   --color-secondary: #059669;
   --color-positive: #059669;
-  --color-negative: #DC2626;
-  --color-neutral: #D97706;
-  --color-brand-dark: #111827;
-  --color-brand-light: #F7F9FC;
-  --color-brand-muted: #64748B;
-  --color-brand-primary: #2563EB;
+  --color-negative: #B91C1C;
+  --color-neutral: #B45309;
+  --color-brand-dark: #1C1D1F;
+  --color-brand-light: #F7F5F0;
+  --color-brand-muted: #5A5D64;
+  --color-brand-primary: #9A3412;
   --color-brand-secondary: #059669;
 }
 
 :root {
-  --fs-canvas: #F7F9FC;
+  --fs-canvas: #F7F5F0;
+  --fs-frame: #ECE7DD;
+  --fs-colophon: #EFECE5;
   --fs-card: #FFFFFF;
-  --fs-surface: #F1F5F9;
-  --fs-text: #111827;
-  --fs-muted: #64748B;
-  --fs-border: #E2E8F0;
+  --fs-surface: #EFECE5;
+  --fs-text: #1C1D1F;
+  --fs-muted: #5A5D64;
+  --fs-border: rgba(28, 29, 31, 0.16);
+  --fs-rule: #1C1D1F;
+  --fs-accent: #9A3412;
+  --fs-accent-soft: #FFF7ED;
+  --fs-accent-border: #FDBA74;
 }
 
 .dark {
-  --fs-canvas: #080F1C;
-  --fs-card: #111B2E;
-  --fs-surface: #172338;
-  --fs-text: #F8FAFC;
-  --fs-muted: #94A3B8;
-  --fs-border: #1E293B;
+  --fs-canvas: #141416;
+  --fs-frame: #0E0E10;
+  --fs-colophon: #1A1A1D;
+  --fs-card: #1C1D20;
+  --fs-surface: #232428;
+  --fs-text: #F3EFE6;
+  --fs-muted: #A8A29E;
+  --fs-border: rgba(243, 239, 230, 0.15);
+  --fs-rule: rgba(243, 239, 230, 0.78);
+  --fs-accent: #EA580C;
+  --fs-accent-soft: rgba(234, 88, 12, 0.14);
+  --fs-accent-border: rgba(249, 115, 22, 0.45);
+}
+
+::selection {
+  background: var(--fs-accent);
+  color: #FFFFFF;
 }
 
 body {
@@ -53,23 +79,39 @@ body {
   .form-input,
   .form-textarea,
   .form-select {
-    @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 dark:border-slate-700 dark:bg-[#0B1426] dark:text-slate-100 dark:placeholder:text-slate-500;
+    @apply rounded-none border border-[#1C1D1F]/35 bg-[#F7F5F0] px-3 py-2 text-sm text-[#1C1D1F] placeholder:text-[#5A5D64]/75 focus:border-[#9A3412] focus:outline-none focus:ring-1 focus:ring-[#9A3412] dark:border-[#F3EFE6]/25 dark:bg-[#141416] dark:text-[#F3EFE6] dark:placeholder:text-[#A8A29E]/65 dark:focus:border-[#EA580C] dark:focus:ring-[#EA580C];
+  }
+
+  .editorial-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-none border border-[#1C1D1F] bg-transparent px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#1C1D1F] transition-colors hover:bg-[#1C1D1F] hover:text-[#F7F5F0] disabled:opacity-50 disabled:cursor-not-allowed dark:border-[#F3EFE6]/70 dark:text-[#F3EFE6] dark:hover:bg-[#F3EFE6] dark:hover:text-[#141416];
+  }
+
+  .editorial-btn-solid {
+    @apply inline-flex items-center justify-center gap-2 rounded-none border border-[#1C1D1F] bg-[#1C1D1F] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F7F5F0] transition-colors hover:bg-[#2E3034] disabled:opacity-50 disabled:cursor-not-allowed dark:border-[#F3EFE6] dark:bg-[#F3EFE6] dark:text-[#141416] dark:hover:bg-white;
+  }
+
+  .editorial-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-none border border-[#9A3412] bg-[#9A3412] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#7C2D12] disabled:opacity-50 disabled:cursor-not-allowed dark:border-[#EA580C] dark:bg-[#EA580C] dark:hover:bg-[#C2410C];
+  }
+
+  .editorial-dock-btn {
+    @apply flex h-11 w-11 items-center justify-center rounded-none border border-[#1C1D1F] shadow-[3px_3px_0_#1C1D1F] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 dark:border-[#F3EFE6]/70 dark:shadow-[3px_3px_0_rgba(243,239,230,0.45)];
   }
 
   .prose {
-    @apply text-slate-700 dark:text-slate-300;
+    @apply text-[#3A3C42] dark:text-[#D6D3CD];
   }
   .prose a {
-    @apply text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300;
+    @apply text-[#9A3412] hover:text-[#7C2D12] underline underline-offset-2 dark:text-[#F97316] dark:hover:text-[#FB923C];
   }
   .prose strong {
-    @apply text-slate-900 dark:text-white;
+    @apply text-[#1C1D1F] dark:text-[#F3EFE6];
   }
   .prose code {
-    @apply rounded bg-slate-100 px-1.5 py-0.5 text-slate-900 dark:bg-slate-800 dark:text-slate-100;
+    @apply rounded-none bg-[#EFECE5] px-1.5 py-0.5 font-mono text-[0.9em] text-[#1C1D1F] dark:bg-[#232428] dark:text-[#F3EFE6];
   }
   .prose pre {
-    @apply rounded-lg bg-slate-100 p-3 dark:bg-slate-900;
+    @apply rounded-none border border-[#1C1D1F]/15 bg-[#EFECE5] p-3 font-mono text-xs dark:border-[#F3EFE6]/15 dark:bg-[#1A1A1D];
   }
 }
 

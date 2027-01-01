@@ -22,3 +22,11 @@ All financial, macroeconomic, AI, and persistence providers tracked in `services
 - **Removed** silent prefilled mock baselines (`250000`, `100000`, `85000`, `30000`, `6.2`) in `components/WealthTrajectory3D.tsx`; now reflects real `PersonalFinanceData` (`0` when empty) unless user enables an explicit `"Preview with hypothetical baseline"` checkbox.
 - **Removed** fabricated `MOCK_USER` identity (`constants.ts`); replaced with empty `GUEST_DEFAULT_USER` and isolated sample portfolio in `data/demoSandbox.ts`.
 - **Enforced KYC Privacy**: `components/KycOnboarding.tsx` and `lib/firestoreValidation.ts` validate PAN strings locally and store only masked PANs (`ABCDE****F`). Google Forms OAuth access tokens remain strictly in memory (`lib/firebase.ts`).
+
+
+---
+
+## Phase 1 Research Data Sources (2026-12-28)
+- **AMFI Mutual Fund API (`api.mfapi.in`)** via `GET /api/market/mf/:schemeCode?full=1`: live scheme name, AMC, category, latest NAV, and up to 1,500 daily price-only NAV rows. Does not supply ISIN, OCF/TER, AUM, benchmark, manager name, or factsheets (left explicitly as `N/A`).
+- **ECB Frankfurter API (`api.frankfurter.dev`)** via `GET /api/market/fx/pair?base=&quote=&range=1Y|3Y|5Y`: historical daily FX rates across all 10 Research currencies (`GBP`, `INR`, `USD`, `EUR`, `JPY`, `CHF`, `CAD`, `AUD`, `SGD`, `HKD`). Verified live: `INR → GBP` `1Y` returned 256 observations through `2026-12-24` (`0.0084266`).
+- **User-Imported Official Disclosures**: 12 native `.xlsx` / `.csv` / `.tsv` / `.json` / Paste templates via `ResearchImportModal`.

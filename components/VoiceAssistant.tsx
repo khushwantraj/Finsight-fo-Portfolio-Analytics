@@ -532,33 +532,33 @@ const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
     };
 
     return (
-        <div className="fixed bottom-6 right-24 z-50 flex flex-col items-end gap-2 print:hidden">
+        <div className="fixed bottom-6 right-[4.6rem] sm:right-[5.25rem] z-50 flex flex-col items-end gap-2 print:hidden">
             {isActive && (
-                <div className="bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-700 rounded-lg p-3 shadow-xl animate-fade-in-out mb-2 w-48">
+                <div className="bg-white dark:bg-[#1C1D20] border border-[#1C1D1F] dark:border-[#F3EFE6]/70 rounded-none p-3 shadow-[3px_3px_0_#1C1D1F] mb-2 w-48">
                      <div className="flex items-center gap-2 mb-1">
-                        <div className={`w-2 h-2 rounded-full ${status === 'Speaking...' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
-                        <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">{status || 'Live'}</span>
+                        <div className={`w-2 h-2 ${status === 'Speaking...' ? 'bg-emerald-600 animate-pulse' : 'bg-[#9A3412]'}`}></div>
+                        <span className="font-mono text-[10px] font-bold text-[#1C1D1F] dark:text-[#F3EFE6] uppercase tracking-[0.08em]">{status || 'Live'}</span>
                      </div>
-                     <p className="text-xs text-slate-500 dark:text-slate-400">Finsight Voice Assistant</p>
+                     <p className="font-serif text-sm text-[#5A5D64] dark:text-[#A8A29E]">FinSight Voice Assistant</p>
                 </div>
             )}
             
             <button
                 onClick={isActive ? stopSession : startSession}
                 disabled={isProcessing}
-                className={`p-4 rounded-full shadow-lg transition-all duration-300 transform hover:scale-110 flex items-center justify-center ${
+                className={`editorial-dock-btn ${
                     isActive 
-                    ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse ring-4 ring-red-500/30' 
-                    : 'bg-primary hover:bg-blue-600 text-white'
+                    ? 'bg-[#B91C1C] text-white animate-pulse' 
+                    : 'bg-[#F7F5F0] dark:bg-[#1C1D20] text-[#1C1D1F] dark:text-[#F3EFE6] hover:bg-white dark:hover:bg-[#232428]'
                 }`}
                 aria-label={isActive ? "Stop Voice Assistant" : "Start Voice Assistant"}
             >
                 {isProcessing ? (
-                    <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
                 ) : isActive ? (
-                    <StopIcon className="h-6 w-6" />
+                    <StopIcon className="h-5 w-5" />
                 ) : (
-                    <MicrophoneIcon className="h-6 w-6" />
+                    <MicrophoneIcon className="h-5 w-5" />
                 )}
             </button>
         </div>

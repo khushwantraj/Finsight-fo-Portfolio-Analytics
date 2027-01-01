@@ -19,24 +19,39 @@ const PAGE_META: Record<Page, { section: string; label: string }> = {
   dataQuality: { section: 'Governance & Identity', label: 'Data Quality Centre' },
   kyc: { section: 'Governance & Identity', label: 'KYC & Google Forms' },
   account: { section: 'Governance & Identity', label: 'Account & Security' },
+  researchOverview: { section: 'FinSight Research', label: 'Research Overview' },
+  researchShowcase: { section: 'FinSight Research', label: 'Public Research Showcase' },
+  fundUniverse: { section: 'FinSight Research', label: 'Fund Universe' },
+  fundDetail: { section: 'FinSight Research', label: 'Fund Overview' },
+  quantitativeScreener: { section: 'FinSight Research', label: 'Quantitative Screener' },
+  screeningResults: { section: 'FinSight Research', label: 'Screening Results' },
+  researchShortlist: { section: 'FinSight Research', label: 'Research Shortlist' },
+  sensitivityAnalysis: { section: 'FinSight Research', label: 'Sensitivity Analysis' },
+  researchMandates: { section: 'FinSight Research', label: 'Investment Mandates' },
+  researchCollections: { section: 'FinSight Research', label: 'Research Collections' },
+  researchDocuments: { section: 'FinSight Research', label: 'Research Documents' },
+  researchDataQuality: { section: 'FinSight Research', label: 'Data Quality Centre' },
+  researchMethodology: { section: 'FinSight Research', label: 'Financial Methodology' },
+  researchSettings: { section: 'FinSight Research', label: 'Research Settings' },
 };
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activePage, setActivePage }) => {
   const meta = PAGE_META[activePage] || { section: 'Workspace', label: activePage };
+  const isResearch = meta.section === 'FinSight Research';
 
   return (
-    <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+    <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-2 min-w-0 font-mono text-[11px] uppercase tracking-[0.08em] text-[#5A5D64] dark:text-[#A8A29E] whitespace-nowrap">
       <button
         type="button"
-        onClick={() => setActivePage('dashboard')}
-        className="hover:text-slate-900 dark:hover:text-white font-medium transition-colors"
+        onClick={() => setActivePage(isResearch ? 'researchOverview' : 'dashboard')}
+        className="hover:text-[#9A3412] dark:hover:text-[#EA580C] font-bold transition-colors shrink-0"
       >
         FinSight
       </button>
-      <span aria-hidden="true">/</span>
-      <span className="text-slate-400 dark:text-slate-500">{meta.section}</span>
-      <span aria-hidden="true">/</span>
-      <span className="font-semibold text-slate-800 dark:text-slate-200">{meta.label}</span>
+      <span aria-hidden="true" className="shrink-0">/</span>
+      <span className="truncate">{meta.section}</span>
+      <span aria-hidden="true" className="shrink-0">/</span>
+      <span className="font-bold text-[#1C1D1F] dark:text-[#F3EFE6] truncate">{meta.label}</span>
     </nav>
   );
 };

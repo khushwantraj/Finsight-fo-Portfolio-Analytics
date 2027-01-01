@@ -49,31 +49,34 @@ const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onClose, onConfirm 
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="bg-white dark:bg-[#111B2E] rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-md p-6 transform transition-all duration-250"
+        className="bg-white dark:bg-[#1C1D20] rounded-none border-2 border-[#1C1D1F] dark:border-[#F3EFE6]/70 shadow-[8px_8px_0_rgba(28,29,31,0.2)] w-full max-w-md p-7 transform transition-all duration-250"
         style={{ animation: 'slideDown 0.3s ease-out forwards' }}
       >
-        <h2 id="consent-modal-title" className="text-xl font-bold text-slate-900 dark:text-white" data-preserve="true">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A3412] dark:text-[#EA580C] mb-2">
+          Consent Protocol
+        </p>
+        <h2 id="consent-modal-title" className="font-serif text-3xl font-bold leading-tight text-[#1C1D1F] dark:text-[#F3EFE6]" data-preserve="true">
           Ready to proceed?
         </h2>
-        <div className="mt-2 space-y-4">
-          <p id="consent-modal-description" className="text-sm text-slate-600 dark:text-slate-300" data-preserve="true">
+        <div className="mt-3 space-y-3 border-t border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 pt-4">
+          <p id="consent-modal-description" className="text-sm leading-relaxed text-[#5A5D64] dark:text-[#D6D3CD]" data-preserve="true">
             FinSight will load your financial snapshot to build personalized forecasts. Your information will be protected — encrypted and used only to power your dashboard.
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400" data-preserve="true">
+          <p className="font-mono text-[11px] text-[#5A5D64] dark:text-[#A8A29E]" data-preserve="true">
             We never sell your data. You can revoke access anytime.
           </p>
         </div>
         <div className="mt-6 flex flex-col sm:flex-row-reverse gap-3">
           <button
             onClick={onConfirm}
-            className="w-full sm:w-auto inline-flex justify-center rounded-md border border-transparent bg-[#2563EB] px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+            className="editorial-btn-accent w-full sm:w-auto py-2.5 px-5"
           >
-            Agree & Continue
+            Agree &amp; Continue
           </button>
           <button
             onClick={onClose}
             type="button"
-            className="w-full sm:w-auto inline-flex justify-center rounded-md border border-slate-300 dark:border-slate-600 px-4 py-2 bg-transparent text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 transition-colors"
+            className="editorial-btn w-full sm:w-auto py-2.5 px-5"
           >
             Not now
           </button>

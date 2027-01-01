@@ -1,3 +1,5 @@
+export type WorkspaceMode = 'personal' | 'research';
+
 export type Page =
   | 'homepage'
   | 'dashboard'
@@ -10,7 +12,21 @@ export type Page =
   | 'kyc'
   | 'realityCheck'
   | 'trajectory3d'
-  | 'dataQuality';
+  | 'dataQuality'
+  | 'researchOverview'
+  | 'researchShowcase'
+  | 'fundUniverse'
+  | 'fundDetail'
+  | 'quantitativeScreener'
+  | 'screeningResults'
+  | 'researchShortlist'
+  | 'sensitivityAnalysis'
+  | 'researchMandates'
+  | 'researchCollections'
+  | 'researchDocuments'
+  | 'researchDataQuality'
+  | 'researchMethodology'
+  | 'researchSettings';
 
 export type SupportedCurrency = 'INR' | 'USD';
 

@@ -8,7 +8,7 @@ export const GUEST_DEFAULT_USER: User = {
   subscription: 'premium',
   referralCode: 'FINSIGHT',
   referrals: [],
-  picture: `https://ui-avatars.com/api/?name=Guest+Investor&background=3B82F6&color=fff&bold=true`,
+  picture: `https://ui-avatars.com/api/?name=Guest+Investor&background=9A3412&color=F7F5F0&bold=true`,
   incomeTaxRate: 20,
   monthlyIncome: 0,
 };

@@ -75,3 +75,12 @@
 
 ### Removed / Security Hardened
 - Removed hardcoded client `ALPHA_VANTAGE_API_KEY`, silent `MOCK_USER` identity, hardcoded `83.5` USD/INR fallback, synthetic portfolio interpolation, and silent 3D mock baselines.
+
+
+## 2026-12-28 — Phase 1: FinSight Research Workspace
+- Added isolated `FinSight Research` workspace alongside `FinSight Personal` with Variation 3 styling and slate-blue/teal institutional accents.
+- Implemented 3-level Security Master (`FundStrategy`, `FundShareClass`, `ExchangeListing`), Fund Universe, Fund Detail (price-only NAV chart), Investment Mandates (flagship UK–India `GBP` mandate), Research Collections & immutable Snapshots, Research Documents, Research Data Quality, Research Settings (10 currencies), 11-step native XLSX/CSV Import Wizard (12 templates), and isolated Public Case Study Demo.
+- Extended Express proxy (`server.ts`) with `?full=1` AMFI NAV history (up to 1,500 daily rows) and `/api/market/fx/pair` (ECB Frankfurter API).
+- Fixed SheetJS `XLSX.write(..., { type: 'array' })` returning raw `ArrayBuffer` instead of `Uint8Array`.
+- Widened Fund Universe global search input and added sidebar arrow horizontal padding.
+- Added `utils/researchEngine.test.ts` (47/47 total tests passing) and Phase 1 documentation suite.

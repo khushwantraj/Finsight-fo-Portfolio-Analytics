@@ -10,6 +10,7 @@ import type {
   WatchlistItem,
 } from '../types';
 import { calculateCAGR, calculateRealReturnPct, formatCurrency } from './calculations';
+import type { ResearchWorkspaceState } from '../types/research';
 
 export interface AnalystBriefing {
   happened: string;
@@ -19,10 +20,23 @@ export interface AnalystBriefing {
 
 export interface SearchResultItem {
   id: string;
-  category: 'Workspace' | 'Holding' | 'Watchlist' | 'Expense' | 'Methodology';
+  category:
+    | 'Workspace'
+    | 'Holding'
+    | 'Watchlist'
+    | 'Expense'
+    | 'Methodology'
+    | 'Research'
+    | 'Fund'
+    | 'Mandate'
+    | 'Collection'
+    | 'Document'
+    | 'DQ Warning';
   title: string;
   subtitle: string;
   page: Page;
+  strategyId?: string;
+  shareClassId?: string;
 }
 
 export interface WatchlistAlertState {
@@ -269,8 +283,26 @@ export function buildSearchResults(params: {
   investments: Investment[];
   watchlist: WatchlistItem[];
   expenses: Expense[];
+  researchState?: ResearchWorkspaceState;
+  isResearchDemoMode?: boolean;
 }): SearchResultItem[] {
   const q = params.query.trim().toLowerCase();
+
+  const researchNavItems: SearchResultItem[] = [
+    { id: 'res-showcase', category: 'Research', title: 'Public Research Showcase', subtitle: 'India Equity Fund Selection for UK Investors (read-only showcase)', page: 'researchShowcase' },
+    { id: 'res-overview', category: 'Research', title: 'Investment Research Overview', subtitle: 'Research workspace metrics, distributions & data quality', page: 'researchOverview' },
+    { id: 'res-universe', category: 'Research', title: 'Fund Universe & Fund Discovery', subtitle: 'Search Mutual Funds, ETFs, UCITS, strategies & share classes', page: 'fundUniverse' },
+    { id: 'res-screener', category: 'Research', title: 'Quantitative Fund Screener', subtitle: 'Nested AND/OR logic, 37 metrics, 20 operators & 7 templates', page: 'quantitativeScreener' },
+    { id: 'res-results', category: 'Research', title: 'Screening Results & Funnel', subtitle: 'Reconciled funnel, exclusions, scatter plots & 17-sheet XLSX export', page: 'screeningResults' },
+    { id: 'res-sensitivity', category: 'Research', title: 'Sensitivity Analysis', subtitle: 'Single-variable sweep, Jaccard stability & two-variable heatmap', page: 'sensitivityAnalysis' },
+    { id: 'res-shortlist', category: 'Research', title: 'Research Shortlist & Overrides', subtitle: 'Analyst overrides preserving original quantitative screening outcome', page: 'researchShortlist' },
+    { id: 'res-methodology', category: 'Research', title: 'Financial Methodology', subtitle: 'Formulas, annualisation, FX conversion, RFR & freshness policy', page: 'researchMethodology' },
+    { id: 'res-mandates', category: 'Research', title: 'Investment Mandates', subtitle: 'UK Investor India Equity mandate & version history', page: 'researchMandates' },
+    { id: 'res-collections', category: 'Research', title: 'Research Collections', subtitle: 'Organise candidate funds & immutable snapshots', page: 'researchCollections' },
+    { id: 'res-documents', category: 'Research', title: 'Fund Documents & Factsheets', subtitle: 'Factsheets, KID/KIIDs & manual field evidence extraction', page: 'researchDocuments' },
+    { id: 'res-dq', category: 'Research', title: 'Research Data Quality', subtitle: 'Completeness, provenance & actionable warnings', page: 'researchDataQuality' },
+    { id: 'res-settings', category: 'Research', title: 'Research Settings', subtitle: '10-currency reporting, RFR, benchmarks & Publication Package export', page: 'researchSettings' },
+  ];
 
   const workspaceItems: SearchResultItem[] = [
     { id: 'nav-dashboard', category: 'Workspace', title: 'Executive Dashboard', subtitle: 'Net worth, savings rate, cash flow & 3-question briefing', page: 'dashboard' },
@@ -288,32 +320,103 @@ export function buildSearchResults(params: {
     { id: 'meth-cagr', category: 'Methodology', title: 'Capital-Weighted Portfolio CAGR', subtitle: 'Uses purchase-cost weighted holding duration with <1Y caution', page: 'investments' },
   ];
 
-  const dynamicItems: SearchResultItem[] = [
-    ...params.investments.map((inv) => ({
-      id: `inv-${inv.id}`,
-      category: 'Holding' as const,
-      title: inv.name,
-      subtitle: `${inv.type}${inv.symbol ? ` · ${inv.symbol}` : ''} · ${inv.priceSource || 'Manual Entry'}`,
-      page: 'investments' as Page,
-    })),
-    ...params.watchlist.map((w) => ({
-      id: `watch-${w.id}`,
-      category: 'Watchlist' as const,
-      title: w.name,
-      subtitle: `${w.symbol} · ${w.assetKind}`,
-      page: 'watchlist' as Page,
-    })),
-    ...params.expenses.slice(0, 20).map((exp) => ({
-      id: `exp-${exp.id}`,
-      category: 'Expense' as const,
-      title: exp.name,
-      subtitle: `${exp.category} · ${exp.date}`,
-      page: 'inflation' as Page,
-    })),
-  ];
+  // Keep personal records out of Public Case Study Demo search!
+  const personalDynamic: SearchResultItem[] = params.isResearchDemoMode
+    ? []
+    : [
+        ...params.investments.map((inv) => ({
+          id: `inv-${inv.id}`,
+          category: 'Holding' as const,
+          title: inv.name,
+          subtitle: `${inv.type}${inv.symbol ? ` · ${inv.symbol}` : ''} · ${inv.priceSource || 'Manual Entry'}`,
+          page: 'investments' as Page,
+        })),
+        ...params.watchlist.map((w) => ({
+          id: `watch-${w.id}`,
+          category: 'Watchlist' as const,
+          title: w.name,
+          subtitle: `${w.symbol} · ${w.assetKind}`,
+          page: 'watchlist' as Page,
+        })),
+        ...params.expenses.slice(0, 20).map((exp) => ({
+          id: `exp-${exp.id}`,
+          category: 'Expense' as const,
+          title: exp.name,
+          subtitle: `${exp.category} · ${exp.date}`,
+          page: 'inflation' as Page,
+        })),
+      ];
 
-  const combined = [...workspaceItems, ...dynamicItems];
-  if (!q) return workspaceItems.slice(0, 8);
+  const researchDynamic: SearchResultItem[] = [];
+  if (params.researchState) {
+    params.researchState.strategies.forEach((s) => {
+      const sc = params.researchState!.shareClasses.filter((c) => c.strategyId === s.strategyId);
+      const codes = sc
+        .map((c) => `${c.isin || ''} ${c.amfiSchemeCode ? `AMFI:${c.amfiSchemeCode}` : ''}`.trim())
+        .filter(Boolean)
+        .join(' · ');
+      researchDynamic.push({
+        id: `rs-strat-${s.strategyId}`,
+        category: 'Fund',
+        title: s.officialName,
+        subtitle: `${s.managementCompany} · ${s.category}${codes ? ` · ${codes}` : ''}`,
+        page: 'fundDetail',
+        strategyId: s.strategyId,
+        shareClassId: sc[0]?.shareClassId,
+      });
+    });
+    params.researchState.mandates.forEach((m) => {
+      researchDynamic.push({
+        id: `rs-mnd-${m.mandateId}`,
+        category: 'Mandate',
+        title: m.name,
+        subtitle: `${m.status} · ${m.reportingCurrency} · ${m.targetCategory}`,
+        page: 'researchMandates',
+      });
+    });
+    params.researchState.collections.forEach((c) => {
+      researchDynamic.push({
+        id: `rs-col-${c.collectionId}`,
+        category: 'Collection',
+        title: c.name,
+        subtitle: `${c.instruments.length} funds · ${c.description}`,
+        page: 'researchCollections',
+      });
+    });
+    params.researchState.documents.forEach((d) => {
+      researchDynamic.push({
+        id: `rs-doc-${d.documentId}`,
+        category: 'Document',
+        title: d.title,
+        subtitle: `${d.category} · ${d.officialSource}`,
+        page: 'researchDocuments',
+      });
+    });
+    (params.researchState.methodologies || []).forEach((m) => {
+      researchDynamic.push({
+        id: `rs-meth-${m.methodologyId}`,
+        category: 'Methodology',
+        title: m.name,
+        subtitle: `v${m.version} · ${m.reportingCurrency} · ${m.frequency}`,
+        page: 'quantitativeScreener',
+      });
+    });
+    (params.researchState.shortlists || []).forEach((sl) => {
+      researchDynamic.push({
+        id: `rs-sl-${sl.shortlistId}`,
+        category: 'Collection',
+        title: sl.name,
+        subtitle: `Shortlist · ${sl.items.length} funds · as of ${sl.asOfDate}`,
+        page: 'researchShortlist',
+      });
+    });
+  }
+
+  const combined = params.isResearchDemoMode
+    ? [...researchNavItems, ...researchDynamic]
+    : [...researchNavItems, ...workspaceItems, ...researchDynamic, ...personalDynamic];
+
+  if (!q) return combined.slice(0, 10);
   return combined
     .filter(
       (item) =>
@@ -321,5 +424,5 @@ export function buildSearchResults(params: {
         item.subtitle.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q)
     )
-    .slice(0, 12);
+    .slice(0, 16);
 }

@@ -33,3 +33,10 @@
 ## Phase 5 — Live Regional CPI & External Audit Sinks (Future Backlog)
 - Connect a live monthly Indian retail inflation API (MoSPI CPI-Urban / Truflation programmatic endpoint when licensed) to replace the static 19-category proxy estimates in `services/truflationService.ts`.
 - Optional Google Sheets Service Account append sink for `/api/sheets/log` audit telemetry and clean removal of legacy root `.js` patch scripts.
+
+
+---
+
+## Phase 1 Research Status & Phase 2+ Roadmap (2026-12-28)
+- **Phase 1 (Complete — Foundation)**: Dual-workspace shell, 3-level Security Master, live AMFI/ECB proxies, zero-fabrication Fund Universe, Fund Detail, Investment Mandates, Collections & Snapshots, Documents, Research Data Quality, 12-template XLSX/CSV Import Engine, isolated Public Case Study Demo.
+- **Phase 2+ (Planned — Not Yet Built)**: Formal quantitative Fund Screener, Side-by-Side Fund Comparison, Risk-Adjusted Metrics (Sharpe/Sortino/Max Drawdown/Alpha), Due Diligence Workflow, Scoring Matrix, Investment Committee Pack, Decision Journal, and authenticated Firestore cloud sync for Research records.

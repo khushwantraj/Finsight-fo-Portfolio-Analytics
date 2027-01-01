@@ -94,15 +94,15 @@ const StatCard: React.FC<{
 }> = ({ title, value, subtitle, tooltip }) => (
   <Card className="flex flex-col gap-1.5 p-5">
     <div className="flex items-center gap-1.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#5A5D64] dark:text-[#A8A29E]">
         {title}
       </p>
       {tooltip}
     </div>
-    <p className="text-2xl font-bold leading-tight font-mono tabular-nums text-slate-900 dark:text-white">
+    <p className="text-2xl font-bold leading-tight font-mono tabular-nums text-[#1C1D1F] dark:text-[#F3EFE6]">
       {value}
     </p>
-    {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
+    {subtitle && <p className="text-xs text-[#5A5D64] dark:text-[#A8A29E]">{subtitle}</p>}
   </Card>
 );
 
@@ -285,7 +285,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
 
   const dateControls = (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1426] p-1">
+      <div className="flex items-center gap-1 rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-slate-50 dark:bg-[#141416] p-1">
         {(['1M', '6M', '1Y', '5Y', 'All', 'Custom'] as DateRangePreset[]).map((preset) => (
           <button
             key={preset}
@@ -293,7 +293,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
             onClick={() => setDateFilter((prev) => ({ ...prev, preset }))}
             className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors ${
               dateFilter.preset === preset
-                ? 'bg-[#2563EB] text-white'
+                ? 'bg-[#9A3412] text-white'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -329,7 +329,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
 
     if (metrics.totalValueInr === 0) {
       return (
-        <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-slate-800 rounded-xl mt-4">
+        <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-[#1C1D20] border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 rounded-none mt-4">
           Add investments to compute your asset allocation, HHI concentration index, and KYC-aligned rebalancing plan.
         </div>
       );
@@ -382,7 +382,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
         </div>
 
         {(metrics.overweightHoldings.length > 0 || metrics.unquotedCount > 0) && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-950/30 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+          <div className="rounded-none border border-amber-200 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-950/30 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
             {metrics.overweightHoldings.length > 0 && (
               <p>
                 <span className="font-bold">Single-Holding Concentration Warning:</span>{' '}
@@ -430,7 +430,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                   <button
                     type="button"
                     onClick={() => setActivePage('kyc')}
-                    className="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] hover:underline whitespace-nowrap"
+                    className="text-xs font-semibold text-[#9A3412] dark:text-[#EA580C] hover:underline whitespace-nowrap"
                   >
                     Set KYC →
                   </button>
@@ -446,7 +446,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                   <YAxis unit="%" tick={{ fontSize: 11, fill: '#64748B' }} domain={[0, 100]} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1426',
+                      backgroundColor: '#1C1D1F',
                       border: '1px solid #334155',
                       borderRadius: '8px',
                       fontSize: '12px',
@@ -455,7 +455,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                     formatter={(val) => [`${Number(val).toFixed(1)}%`, '']}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="Actual" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Actual" fill="#9A3412" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Target" fill="#059669" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -471,7 +471,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] text-slate-500 dark:text-slate-400 uppercase">
+                <thead className="border-b border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] text-slate-500 dark:text-slate-400 uppercase">
                   <tr>
                     <th className="p-2.5">Asset Bucket</th>
                     <th className="p-2.5 text-right">Actual</th>
@@ -506,7 +506,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                             Hold
                           </span>
                         ) : row.action === 'Buy' ? (
-                          <span className="inline-block rounded bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-sky-300 px-2 py-0.5 font-semibold">
+                          <span className="inline-block rounded bg-[#FFF7ED] text-[#9A3412] dark:bg-[#EA580C]/15 dark:text-[#FDBA74] px-2 py-0.5 font-semibold">
                             Buy {formatCurrency(Math.abs(row.deltaInr), currency, fxUsdToInr)}
                           </span>
                         ) : (
@@ -619,10 +619,10 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               <button
                 type="button"
                 onClick={() => void handleToggleBenchmark()}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-none border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   showBenchmark
                     ? 'border-[#059669] bg-[#059669] text-white'
-                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1426] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    : 'border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-white dark:bg-[#141416] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 {benchmarkLoading
@@ -637,7 +637,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                 onClick={() => setIsChartFullscreen(true)}
                 aria-label="Expand Portfolio Growth chart to fullscreen"
                 title="Fullscreen Chart Mode"
-                className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
               >
                 <span className="material-symbols-outlined text-[18px]">open_in_full</span>
               </button>
@@ -645,7 +645,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
           </div>
 
           {investments.length === 0 ? (
-            <div className="flex min-h-[260px] flex-col justify-center items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] p-6 text-center">
+            <div className="flex min-h-[260px] flex-col justify-center items-center gap-2 rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] p-6 text-center">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Add investments to track holdings, AMFI NAV syncs, and verified growth curves.
               </p>
@@ -653,7 +653,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
           ) : filteredHistoricalData.length >= 2 ? (
             <>
               {verifiedHistory.missingSymbols.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+                <div className="rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
                   Note: Missing historical price series for {verifiedHistory.missingSymbols.join(', ')}. Chart reflects holdings with verified observations only.
                 </div>
               )}
@@ -664,7 +664,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               />
             </>
           ) : (
-            <div className="flex min-h-[260px] flex-col justify-center items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] p-6 text-center">
+            <div className="flex min-h-[260px] flex-col justify-center items-center gap-3 rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] p-6 text-center">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 Verified Historical Price Series Required for Time-Series Chart
               </p>
@@ -674,7 +674,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               <button
                 type="button"
                 onClick={() => setActivePage('dataQuality')}
-                className="rounded-lg bg-[#2563EB] hover:bg-blue-700 px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-none bg-[#9A3412] hover:bg-[#7C2D12] px-4 py-2 text-xs font-semibold text-white"
               >
                 Import Historical Prices in Data Quality Centre
               </button>
@@ -705,16 +705,16 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               </div>
               {benchmarkComparison.points.length >= 2 && (
                 <div className="flex flex-wrap gap-2 text-xs font-mono tabular-nums">
-                  <span className="rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-500/40 dark:bg-blue-950/30 px-2.5 py-1 text-[#2563EB] dark:text-sky-300 font-semibold">
+                  <span className="rounded-none border border-[#FDBA74] bg-[#FFF7ED] dark:border-blue-500/40 dark:bg-blue-950/30 px-2.5 py-1 text-[#9A3412] dark:text-[#FDBA74] font-semibold">
                     Portfolio: {benchmarkComparison.portfolioReturnPct >= 0 ? '+' : ''}
                     {benchmarkComparison.portfolioReturnPct.toFixed(2)}%
                   </span>
-                  <span className="rounded-lg border border-emerald-200 bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/30 px-2.5 py-1 text-[#059669] dark:text-emerald-300 font-semibold">
+                  <span className="rounded-none border border-emerald-200 bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/30 px-2.5 py-1 text-[#059669] dark:text-emerald-300 font-semibold">
                     NIFTY 50: {benchmarkComparison.benchmarkReturnPct >= 0 ? '+' : ''}
                     {benchmarkComparison.benchmarkReturnPct.toFixed(2)}%
                   </span>
                   <span
-                    className={`rounded-lg border px-2.5 py-1 font-semibold ${
+                    className={`rounded-none border px-2.5 py-1 font-semibold ${
                       benchmarkComparison.relativeAlphaPct >= 0
                         ? 'border-emerald-200 bg-emerald-50 text-[#059669] dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-300'
                         : 'border-red-200 bg-red-50 text-[#DC2626] dark:border-red-500/40 dark:bg-red-950/30 dark:text-red-300'
@@ -728,15 +728,15 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
             </div>
 
             {benchmarkLoading ? (
-              <div className="flex h-56 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex h-56 items-center justify-center rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] text-xs text-slate-500 dark:text-slate-400">
                 Fetching live NIFTY 50 Index Fund (AMFI:120716) daily NAV history...
               </div>
             ) : benchmarkError ? (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+              <div className="rounded-none border border-amber-200 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
                 {benchmarkError}
               </div>
             ) : benchmarkComparison.points.length < 2 ? (
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426] px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+              <div className="rounded-none border border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416] px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
                 Need at least 2 overlapping observed portfolio and AMFI:120716 dates in the selected range to compute an honest Base-100 comparison.
               </div>
             ) : (
@@ -755,7 +755,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B1426',
+                        backgroundColor: '#1C1D1F',
                         border: '1px solid #334155',
                         borderRadius: '8px',
                         fontSize: '12px',
@@ -775,7 +775,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                     <Line
                       type="linear"
                       dataKey="portfolioIndex"
-                      stroke="#2563EB"
+                      stroke="#9A3412"
                       strokeWidth={2}
                       dot={{ r: 2.5 }}
                     />
@@ -903,7 +903,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                 type="button"
                 onClick={onRefreshAllQuotes}
                 disabled={isRefreshingQuotes}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                className="rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-white dark:bg-[#1C1D20] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
               >
                 {isRefreshingQuotes ? 'Refreshing...' : 'Refresh Quotes'}
               </button>
@@ -912,7 +912,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               type="button"
               onClick={() => handleExportHoldingsCsv(sortedItems)}
               disabled={sortedItems.length === 0}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+              className="rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-white dark:bg-[#1C1D20] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
             >
               Export CSV
             </button>
@@ -920,7 +920,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
               type="button"
               onClick={() => handleOpenForm(type)}
               disabled={isDemoSandbox}
-              className="flex items-center gap-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-none bg-[#9A3412] hover:bg-[#7C2D12] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
             >
               <PlusIcon className="h-4 w-4" />
               Add {getSingularType(type)}
@@ -970,13 +970,13 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                 type="button"
                 onClick={() => setShowColumnMenu((prev) => !prev)}
                 aria-expanded={showColumnMenu}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1426] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="flex items-center gap-1.5 rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-slate-50 dark:bg-[#141416] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <span className="material-symbols-outlined text-[16px]">view_column</span>
                 Columns
               </button>
               {showColumnMenu && (
-                <div className="absolute right-0 top-9 z-30 w-48 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111B2E] p-3 shadow-lg space-y-2 text-xs">
+                <div className="absolute right-0 top-9 z-30 w-48 rounded-none border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-white dark:bg-[#1C1D20] p-3 shadow-lg space-y-2 text-xs">
                   {(
                     [
                       { key: 'quantity', label: 'Quantity' },
@@ -994,7 +994,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                         onChange={(e) =>
                           setVisibleCols((prev) => ({ ...prev, [col.key]: e.target.checked }))
                         }
-                        className="rounded border-slate-300 dark:border-slate-600 text-[#2563EB]"
+                        className="rounded border-slate-300 dark:border-slate-600 text-[#9A3412]"
                       />
                       <span>{col.label}</span>
                     </label>
@@ -1007,7 +1007,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
 
         {quoteStatus && (
           <div
-            className={`rounded-lg border px-4 py-2.5 text-xs flex items-center justify-between ${
+            className={`rounded-none border px-4 py-2.5 text-xs flex items-center justify-between ${
               quoteStatus.ok
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-200'
                 : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-200'
@@ -1039,7 +1039,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
 
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1426]">
+            <thead className="border-b border-[#1C1D1F]/15 dark:border-[#F3EFE6]/15 bg-slate-50 dark:bg-[#141416]">
               <tr className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">
                 <th className="p-4">Asset &amp; Source</th>
                 {visibleCols.quantity && <th className="p-4 text-right">Quantity</th>}
@@ -1102,7 +1102,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                         <div className="font-semibold text-slate-900 dark:text-white">{inv.name}</div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {inv.symbol && <span className="mr-2 font-mono">{inv.symbol}</span>}
-                          <span className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] text-[#2563EB] dark:text-sky-300">
+                          <span className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] text-[#9A3412] dark:text-[#FDBA74]">
                             {inv.priceSource || 'Manual Entry'}
                           </span>
                         </div>
@@ -1154,7 +1154,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                               disabled={refreshingId === inv.id}
                               title={`Sync quote/NAV for ${inv.symbol}`}
                               aria-label={`Refresh quote for ${inv.name}`}
-                              className="rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold text-[#2563EB] dark:text-sky-300 disabled:opacity-40"
+                              className="rounded border border-[#1C1D1F]/25 dark:border-[#F3EFE6]/20 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold text-[#9A3412] dark:text-[#FDBA74] disabled:opacity-40"
                             >
                               {refreshingId === inv.id ? '...' : 'Sync'}
                             </button>
@@ -1164,7 +1164,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
                             onClick={() => handleOpenForm(type, inv)}
                             disabled={isDemoSandbox}
                             aria-label={`Edit ${inv.name}`}
-                            className="text-slate-400 hover:text-[#2563EB] disabled:opacity-40"
+                            className="text-slate-400 hover:text-[#9A3412] disabled:opacity-40"
                           >
                             <PencilIcon className="h-4 w-4" />
                           </button>
@@ -1198,26 +1198,29 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
 
   return (
     <div className="space-y-4 pb-12">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+      <div className="flex flex-col gap-1 border-b-2 border-[#1C1D1F] dark:border-[#F3EFE6]/70 pb-4">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A3412] dark:text-[#EA580C]">
+          Portfolio &amp; Research // Register
+        </p>
+        <h2 className="font-serif text-4xl sm:text-[2.6rem] font-bold leading-none text-[#1C1D1F] dark:text-[#F3EFE6]">
           Investment Portfolio
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[#5A5D64] dark:text-[#A8A29E] mt-1">
           Track verified equities, AMFI Mutual Funds, and inflation-adjusted real compounding.
         </p>
       </div>
 
-      <div className="border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+      <div className="border-b border-[#1C1D1F]/20 dark:border-[#F3EFE6]/20 flex justify-between items-center">
         <nav className="-mb-px flex space-x-5 overflow-x-auto" aria-label="Tabs">
           {tabs.map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => handleTabClick(tab)}
-              className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
+              className={`whitespace-nowrap py-3 px-1 border-b-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${
                 activeTab === tab
-                  ? 'border-[#2563EB] text-[#2563EB] dark:text-[#3B82F6]'
-                  : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'border-[#9A3412] dark:border-[#EA580C] text-[#9A3412] dark:text-[#EA580C] font-bold'
+                  : 'border-transparent text-[#5A5D64] hover:text-[#1C1D1F] dark:text-[#A8A29E] dark:hover:text-[#F3EFE6]'
               }`}
             >
               {tab}
@@ -1228,7 +1231,7 @@ const InvestmentPortfolio: React.FC<InvestmentPortfolioProps> = ({
           type="button"
           onClick={() => setIsManageModalOpen(true)}
           disabled={isDemoSandbox}
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 flex-shrink-0 ml-4"
+          className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#5A5D64] hover:text-[#1C1D1F] dark:text-[#A8A29E] dark:hover:text-[#F3EFE6] px-2.5 py-1.5 border border-transparent hover:border-[#1C1D1F]/30 dark:hover:border-[#F3EFE6]/30 disabled:opacity-40 flex-shrink-0 ml-4"
         >
           <CogIcon className="h-4 w-4" />
           <span className="hidden sm:inline">Manage Categories</span>

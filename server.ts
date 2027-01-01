@@ -242,6 +242,66 @@ async function startServer() {
     }
   });
 
+  // Verified Multi-Currency Historical FX Pair from ECB (Frankfurter API)
+  const SUPPORTED_FX_CODES = new Set(['GBP', 'INR', 'USD', 'EUR', 'JPY', 'CHF', 'CAD', 'AUD', 'SGD', 'HKD']);
+  app.get('/api/market/fx/pair', async (req, res) => {
+    const base = typeof req.query.base === 'string' ? req.query.base.trim().toUpperCase() : '';
+    const quote = typeof req.query.quote === 'string' ? req.query.quote.trim().toUpperCase() : '';
+    const rawRange = typeof req.query.range === 'string' ? req.query.range.trim().toUpperCase() : '1Y';
+    const yearsMap: Record<string, number> = { '1Y': 1, '3Y': 3, '5Y': 5 };
+    const years = yearsMap[rawRange];
+
+    if (!SUPPORTED_FX_CODES.has(base) || !SUPPORTED_FX_CODES.has(quote) || base === quote) {
+      res.status(400).json({ error: 'Provide two distinct supported currency codes (GBP, INR, USD, EUR, JPY, CHF, CAD, AUD, SGD, HKD).' });
+      return;
+    }
+    if (!years) {
+      res.status(400).json({ error: 'Invalid range. Use 1Y, 3Y, or 5Y.' });
+      return;
+    }
+
+    const endDate = new Date();
+    const startDate = new Date(endDate);
+    startDate.setFullYear(endDate.getFullYear() - years);
+    const startStr = startDate.toISOString().split('T')[0];
+    const endStr = endDate.toISOString().split('T')[0];
+
+    try {
+      const upstream = await fetch(
+        `https://api.frankfurter.dev/v1/${encodeURIComponent(startStr)}..${encodeURIComponent(endStr)}?base=${encodeURIComponent(base)}&symbols=${encodeURIComponent(quote)}`
+      );
+      if (!upstream.ok) {
+        res.status(upstream.status).json({ error: `ECB Frankfurter pair ${base}/${quote} unavailable (${upstream.status}).` });
+        return;
+      }
+      const data = (await upstream.json()) as { rates?: Record<string, Record<string, number>> };
+      if (!data.rates || typeof data.rates !== 'object') {
+        res.status(502).json({ error: 'Unexpected ECB FX pair response format.' });
+        return;
+      }
+      const points = Object.entries(data.rates)
+        .map(([date, obj]) => ({ date, rate: obj?.[quote] }))
+        .filter((r): r is { date: string; rate: number } => typeof r.rate === 'number' && Number.isFinite(r.rate) && r.rate > 0)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (points.length === 0) {
+        res.status(404).json({ error: `No historical FX data returned for ${base}/${quote}.` });
+        return;
+      }
+      res.json({
+        base,
+        quote,
+        range: rawRange,
+        source: 'European Central Bank (Frankfurter API)',
+        totalObservations: points.length,
+        points,
+      });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Unable to reach ECB FX API.';
+      res.status(502).json({ error: message });
+    }
+  });
+
   // Server-proxied Alpha Vantage GLOBAL_QUOTE (never exposes secret key to browser)
   app.get('/api/market/quote', async (req, res) => {
     const symbol = typeof req.query.symbol === 'string' ? req.query.symbol.trim().toUpperCase() : '';
@@ -392,8 +452,9 @@ async function startServer() {
       }> = [];
 
       const seenDates = new Set<string>();
-      // AMFI returns newest-first; take up to 400 recent daily points and sort chronologically ascending
-      for (const row of payload.data.slice(0, 400)) {
+      const maxRows = req.query.full === '1' ? 1500 : 400;
+      // AMFI returns newest-first; take up to maxRows daily points and sort chronologically ascending
+      for (const row of payload.data.slice(0, maxRows)) {
         if (!row.date || !row.nav) continue;
         const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(row.date.trim());
         if (!match) continue;
