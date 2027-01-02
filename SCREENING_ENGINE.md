@@ -27,3 +27,14 @@ A strategy failing 3 mandatory rules counts as **1 unique excluded strategy** wi
 
 ## Export Workbook
 `utils/research/researchExports.ts` produces a **17-sheet native `.xlsx` workbook** (`01_Read_Me` through `17_Methodology`) using SheetJS (`Uint8Array` buffer) with formula-injection sanitization (`sanitizeXlsxText` prefixing leading `=`, `+`, `-`, `@`, `\t`, `\r` with `'`, without CSV quote wrapping).
+
+
+---
+
+## Phase 2.5 Updates (`SCREENING_ENGINE_VERSION = '2.5.0'`)
+- Mandatory `c_uk_access` (`verified_accessible`) enabled by default in `tpl_uk_india_equity`.
+- Default 5Y history criterion uses `elapsedHistoryYears >= 5` instead of raw observation counts.
+- Recursive `hasDisabledMandatoryAccess` sets `accessibilityBypassed: true` and `modifiedFromTemplate: true` without mutating the default template.
+- Rule-by-rule evaluation drawer displays disabled rules explicitly as `DISABLED`.
+- Funnel stages with `0` entering strategies render `N/A` retention percentage instead of `0%`.
+- Legacy pre-v2.5 snapshots show a warning badge with a direct **Re-Run Under Current Engine** action.

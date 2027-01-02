@@ -59,3 +59,10 @@
 
 ## Phase 1 Extension: Dual-Workspace Research Architecture (2026-12-28)
 Added `workspaceMode: 'personal' | 'research'` and 8 Research routes (`researchOverview`, `fundUniverse`, `fundDetail`, `researchMandates`, `researchCollections`, `researchDocuments`, `researchDataQuality`, `researchSettings`). Research state lives in `services/researchStorage.ts` (IndexedDB + `localStorage` fallback) and is rendered via modular components under `components/research/`. See `RESEARCH_ARCHITECTURE.md`.
+
+
+---
+
+## Phase 2.5 Isolation & Resilience Notes
+- Three-way research state isolation in `App.tsx`: `publishedShowcaseState` (frozen read-only snapshot), `sandboxResearchState` (ephemeral isolated session), and `localResearchState` (private analyst workspace).
+- `WealthTrajectory3D.tsx` wraps full WebGL/Three.js initialization in `try/catch` with hoisted `onContextLost` so environments without WebGL gracefully degrade to the 2D Recharts projection.

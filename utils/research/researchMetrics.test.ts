@@ -593,8 +593,8 @@ test('EXTRA: peer stats suppress percentiles when < 5 and tie-rank correctly whe
   assert.equal(tied.percentilesById.a, 0);
 });
 
-test('EXTRA: Jaccard similarity handles two empty sets as 1.0', () => {
-  assert.equal(computeJaccardSimilarity([], []), 1);
+test('EXTRA: Jaccard similarity returns null for two empty sets (0/0 undefined)', () => {
+  assert.equal(computeJaccardSimilarity([], []), null);
   assert.equal(computeJaccardSimilarity(['a', 'b'], ['b', 'c']), 1 / 3);
 });
 

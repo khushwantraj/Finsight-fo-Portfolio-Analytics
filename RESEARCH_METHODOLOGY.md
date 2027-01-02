@@ -21,3 +21,12 @@ Pre-seeded educational mandate: **`India Equity Fund Selection for UK Investors`
 - Horizon: 5 years or longer.
 - Accessibility rule: UK investor accessibility is never assumed from domicile, UCITS status, or GBP denomination — every accessibility tag requires dated supporting evidence.
 - Disclaimer: Independent educational research project (**Research in Progress**). No sponsorship, partnership, endorsement, or employment by TAM Asset Management is implied.
+
+
+---
+
+## Phase 2.5 Research Governance Updates
+- **Public Showcase Isolation**: `publishedShowcaseState` is frozen (`Object.freeze`) and strictly separated from `sandboxResearchState` and private analyst research state.
+- **Analyst-Controlled Publication Status**: `ResearchShowcaseView` displays explicit analyst-controlled mandate status (default `Research in Preparation`) and never auto-promotes status from visitor sandbox runs or strategy counts.
+- **UK Investor Eligibility Enforcement**: `tpl_uk_india_equity` enables mandatory `c_uk_access` (`verified_accessible`) by default. Disabling any mandatory `accessibilityStatus` rule triggers a prominent warning, analyst justification input, and `accessibilityBypassed: true` snapshot badge while keeping the original template unmodified.
+- **Point-in-Time Document & Strategy Filtering**: Factsheets with `publicationDate > asOfDate` and strategies with `inceptionDate > asOfDate` are excluded during historical evaluations.

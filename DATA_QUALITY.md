@@ -35,3 +35,10 @@ Business-day freshness classification (`countBusinessDaysBetween` / `classifyFre
 - AMFI scheme name inference (`inferAmfiSchemeMetadata`) never assumes `Active`; non-passive schemes are labelled `Unknown` until verified via factsheet/KID evidence.
 - Hedging status defaults to `Unknown` rather than assuming `Unhedged`.
 - UK investor accessibility is never automatically promoted to `documented_accessible` from UCITS label, domicile, or GBP share class currency alone.
+
+
+---
+
+## Phase 2.5 Data Quality Reconciliation Invariant
+- `summary.totalFindings === summary.criticalErrors + summary.warnings + summary.informationalNotices` strictly holds across engine, UI, and XLSX Sheet `15_Data_Quality`.
+- Overlapping secondary classifications (e.g., methodological limitations) are displayed separately with an explicit `overlappingNote` so they are never double-counted into primary severity totals.

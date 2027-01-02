@@ -107,16 +107,21 @@ const QuantitativeScreenerView: React.FC<QuantitativeScreenerViewProps> = ({
   };
 
   const handleRun = (saveSnapshotNote?: string) => {
-    const run = runQuantitativeScreen({
-      state,
-      methodology: draft,
-      asOfDate,
-      note: saveSnapshotNote,
-    });
-    onExecuteRun(run);
-    notify(
-      `Executed screen: ${run.passedCount} passed · ${run.excludedCount} excluded · ${run.insufficientDataCount} insufficient · ${run.pendingReviewCount} pending (${run.universeCount} total).`
-    );
+    try {
+      const run = runQuantitativeScreen({
+        state,
+        methodology: draft,
+        asOfDate,
+        note: saveSnapshotNote,
+        requireOverrideJustification: true,
+      });
+      onExecuteRun(run);
+      notify(
+        `Executed screen: ${run.passedCount} passed · ${run.excludedCount} excluded · ${run.insufficientDataCount} insufficient · ${run.pendingReviewCount} pending (${run.universeCount} total).`
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Unable to execute screen. Check mandatory rule overrides.');
+    }
   };
 
   const handleSave = () => {
@@ -376,7 +381,7 @@ const QuantitativeScreenerView: React.FC<QuantitativeScreenerViewProps> = ({
       <div className="border-b-2 border-[#1C1D1F] dark:border-[#F3EFE6]/75 pb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F4C81] dark:text-sky-400">
-            Phase 2 // Strategy-Level Deduplicated Quantitative Screening Engine
+            Phase 2.5 // Point-in-Time &amp; Strategy-Level Deduplicated Screening Engine
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-none mt-1">Quantitative Fund Screener</h1>
         </div>
@@ -471,12 +476,53 @@ const QuantitativeScreenerView: React.FC<QuantitativeScreenerViewProps> = ({
         </div>
       </section>
 
+      {/* Phase 2.5 Governance Alerts: FX Availability & Mandatory Rule Override */}
+      {(() => {
+        const ukAccessDisabled = draft.rootGroup.criteria.some(
+          (c) => c.metric === 'accessibilityStatus' && c.mandatory && !c.enabled
+        );
+        const needsFx = draft.reportingCurrency !== 'INR' && state.strategies.length > 0;
+        const hasFx = (state.historicalFx || []).some(
+          (r) =>
+            (r.base === draft.reportingCurrency && r.quote === 'INR') ||
+            (r.base === 'INR' && r.quote === draft.reportingCurrency)
+        );
+        return (
+          <>
+            {needsFx && !hasFx && (
+              <div className="border-l-4 border-amber-700 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-950 dark:text-amber-200">
+                <strong>Historical FX Missing ({draft.reportingCurrency}/INR):</strong> No verified historical FX observations exist for {draft.reportingCurrency} vs INR. All reporting-currency return, risk, and ratio metrics will evaluate as <strong>N/A</strong> (never substituted with native INR figures).
+              </div>
+            )}
+            {ukAccessDisabled && (
+              <div className="border-l-4 border-red-700 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-xs text-red-950 dark:text-red-200 space-y-2">
+                <p>
+                  <strong>Mandatory UK Accessibility Rule Disabled — Modified From Template:</strong> Disabling the investor eligibility check allows unverified or restricted funds to advance through quantitative screening.
+                </p>
+                <input
+                  value={draft.mandatoryOverrideJustification || ''}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      modifiedFromTemplate: true,
+                      mandatoryOverrideJustification: e.target.value,
+                    })
+                  }
+                  placeholder="Optional analyst justification for bypassing UK accessibility check..."
+                  className="w-full border border-red-700/40 bg-white dark:bg-[#1C1D20] px-2.5 py-1.5 text-xs text-[#1C1D1F] dark:text-[#F3EFE6]"
+                />
+              </div>
+            )}
+          </>
+        );
+      })()}
+
       {/* Visual Nested AND/OR Screening Methodology Builder */}
       <section className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-2xl font-bold">Visual Screening Methodology Builder</h2>
           <span className="font-mono text-[10px] uppercase text-[#5A5D64]">
-            Stage-aware evaluation · Missing metrics never coerced to zero
+            Engine v2.5.0 · Point-in-time evaluation · Missing metrics never coerced to zero
           </span>
         </div>
         {renderGroup(draft.rootGroup)}

@@ -344,7 +344,7 @@ const ResearchOverview: React.FC<ResearchOverviewProps> = ({
               Investment Research Overview
             </h1>
             <p className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#5A5D64] dark:text-[#A8A29E] tabular-nums">
-              Reporting: <strong className="text-[#1C1D1F] dark:text-[#F3EFE6]">{state.preferences.defaultCurrency}</strong> · Latest NAV: {dates.latestNavDate || 'N/A'} · Latest FX: {dates.latestFxDate || 'N/A'} · Last Sync: {dates.lastSuccessfulSyncDate || 'Never'} · Audit: {audit.summary.criticalErrors} Err / {audit.summary.warnings} Warn / {audit.summary.informationalNotices + audit.summary.methodologicalLimitations + audit.summary.unverifiedClassifications} Notes ({audit.summary.totalFindings} total)
+              Reporting: <strong className="text-[#1C1D1F] dark:text-[#F3EFE6]">{state.preferences.defaultCurrency}</strong> · Latest NAV: {dates.latestNavDate || 'N/A'} · Latest FX: {dates.latestFxDate || 'N/A'} · Last Sync: {dates.lastSuccessfulSyncDate || 'Never'} · Primary Audit: {audit.summary.criticalErrors} Critical / {audit.summary.warnings} Warning / {audit.summary.informationalNotices} Info ({audit.summary.totalFindings} unique)
             </p>
           </div>
 

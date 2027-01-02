@@ -102,8 +102,14 @@ export type InvestmentStructure =
   | 'Other Documented Structure';
 
 export type AccessibilityStatus =
-  | 'documented_accessible'
+  | 'verified_accessible'
+  | 'verified_restricted'
+  | 'conditional_accessibility'
   | 'requires_verification'
+  | 'unknown'
+  | 'conflicting_evidence'
+  // Legacy Phase 1/2 aliases preserved for migration compatibility:
+  | 'documented_accessible'
   | 'ineligible'
   | 'insufficient_information';
 
@@ -595,6 +601,15 @@ export interface ResearchWorkspaceState {
   riskFreeRateSource?: string;
   freshnessPolicy?: FreshnessPolicy;
   publicationPackages?: PublicationPackage[];
+  // Phase 3 optional extensions (backward-compatible with Phase 1/2 IndexedDB state)
+  holdingsSnapshots?: PortfolioHoldingsSnapshot[];
+  evidenceOverrides?: Record<string, Record<string, EvidenceItemState>>;
+  analystFindings?: Record<string, AnalystFindingRecord>;
+  analystComments?: AnalystCommentRecord[];
+  dueDiligenceQuestions?: DueDiligenceQuestion[];
+  discoveryLeads?: ResearchCandidateLead[];
+  datasetVersion?: number;
+  publicationVersion?: string;
 }
 
 export interface ResearchHoldingRecord {
@@ -677,15 +692,17 @@ export interface ResearchAuditFinding {
 }
 
 export interface ResearchAuditSummary {
-  totalFindings: number;
+  totalFindings: number; // Strictly equals criticalErrors + warnings + informationalNotices
   criticalErrors: number;
   warnings: number;
   informationalNotices: number;
+  // Overlapping secondary classification counts (must NOT be summed into totalFindings)
   methodologicalLimitations: number;
   missingInformation: number;
   staleData: number;
   unverifiedClassifications: number;
   conflictingInformation: number;
+  overlappingNote?: string;
 }
 
 export interface ResearchDateSummary {
@@ -750,6 +767,42 @@ export interface DrawdownStats {
   isUnrecovered: boolean;
 }
 
+export interface FxConversionDiagnostics {
+  nativeCurrency: ResearchCurrency;
+  reportingCurrency: ResearchCurrency;
+  pairLabel: string;
+  requiredDatesCount: number;
+  convertedDatesCount: number;
+  missingDatesCount: number;
+  carriedForwardCount: number;
+  oldestCarriedForwardAgeDays: number | null;
+  earliestFxDate: string | null;
+  latestFxDate: string | null;
+  coveragePct: number | null;
+  maxFxAgeDaysUsed: number;
+  // Return decomposition over matched start->end window (percent):
+  domesticTotalReturnPct: number | null;
+  fxTotalReturnPct: number | null;
+  interactionReturnPct: number | null;
+  reportingTotalReturnPct: number | null;
+}
+
+export interface ResearchCalculationContext {
+  asOfDate: string;
+  executedAt: string;
+  reportingCurrency: ResearchCurrency;
+  frequency: ReturnFrequency;
+  benchmarkId: string | null;
+  benchmarkType: BenchmarkType | null;
+  riskFreeRatePct: number | null;
+  riskFreeRateSource?: string;
+  maxFxAgeDays: number;
+  engineVersion: string;
+  methodologyVersion: number;
+  pointInTimeVerified: boolean;
+  retrospectiveDisclosures: string[];
+}
+
 export interface StrategyFinancialMetrics {
   strategyId: string;
   shareClassId: string | null;
@@ -759,6 +812,14 @@ export interface StrategyFinancialMetrics {
   fxApplied: boolean;
   fxStatus: 'native' | 'converted_historical' | 'unavailable_missing_fx' | 'unavailable_stale_fx';
   fxNote?: string;
+  fxDiagnostics?: FxConversionDiagnostics;
+  // Preserved domestic-currency snapshot when reporting-currency FX is unavailable
+  nativeCumulativeReturnPct?: number | null;
+  nativeReturn1Y?: number | null;
+  nativeCagr3Y?: number | null;
+  nativeCagr5Y?: number | null;
+  nativeAnnualisedVolatilityPct?: number | null;
+  nativeMaxDrawdownPct?: number | null;
   isPriceOnlyNav: boolean;
   observationCount: number;
   startDate: string | null;
@@ -861,6 +922,7 @@ export type ScreeningMetricId =
   | 'accessibilityStatus'
   | 'totalAum'
   | 'fundAgeYears'
+  | 'elapsedHistoryYears'
   | 'ongoingChargesPct'
   | 'terPct'
   | 'navObservationCount'
@@ -872,14 +934,25 @@ export type ScreeningMetricId =
   | 'cagr5Y'
   | 'cagr10Y'
   | 'cagrSinceInception'
+  | 'pctPositiveMonths'
+  | 'pctPositiveYears'
+  | 'benchmarkOutperfFreqPct'
   | 'annualisedVolatilityPct'
   | 'downsideDeviationPct'
   | 'maxDrawdownPct'
   | 'maxDrawdownMagnitudePct'
+  | 'currentDrawdownPct'
+  | 'maxRecoveryDays'
+  | 'timeUnderwaterDays'
+  | 'var95Pct'
+  | 'cvar95Pct'
   | 'sharpeRatio'
   | 'sortinoRatio'
   | 'informationRatio'
   | 'calmarRatio'
+  | 'treynorRatio'
+  | 'mSquaredPct'
+  | 'omegaRatio'
   | 'trackingErrorPct'
   | 'beta'
   | 'downsideCapturePct'
@@ -937,6 +1010,8 @@ export interface ScreeningMethodology {
   assumptions: string[];
   limitations: string[];
   isTemplate?: boolean;
+  modifiedFromTemplate?: boolean;
+  mandatoryOverrideJustification?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -992,6 +1067,10 @@ export interface StrategyScreeningResult {
   flags: ScreeningSupplementFlag[];
   metrics: StrategyFinancialMetrics;
   lastObservationDate: string | null;
+  // Phase 2.5 Section 4.1 dual-view reconciliation
+  sequentialStopStage?: FunnelStageKey | null;
+  sequentialOutcome?: ScreeningOutcomeStatus;
+  reconciliationNote?: string | null;
 }
 
 export interface FunnelStage {
@@ -1049,7 +1128,29 @@ export interface ScreeningRunSnapshot {
   results: StrategyScreeningResult[];
   overrides: AnalystOverride[];
   auditSummary: ResearchAuditSummary;
+  displayTitle?: string;
+  isLegacyPreV25?: boolean;
+  modifiedFromTemplate?: boolean;
+  accessibilityBypassed?: boolean;
+  calculationContext?: ResearchCalculationContext;
   note?: string;
+  // Phase 2.5 Section 4.1/4.2/4.3 extensions
+  sequentialSummary?: {
+    passedCount: number;
+    excludedCount: number;
+    insufficientDataCount: number;
+    pendingReviewCount: number;
+  };
+  overrideMetadata?: {
+    isOverride: boolean;
+    overriddenRuleIds: string[];
+    overriddenRuleLabels: string[];
+    justification: string;
+    effectiveDate: string;
+    mandateCompliant: boolean;
+  };
+  datasetVersion?: number;
+  publicationVersion?: string;
 }
 
 export interface ResearchShortlistItem {
@@ -1141,4 +1242,201 @@ export interface PublicationPackage {
   };
   shortlistCount: number;
   limitations: string[];
+}
+
+// =========================================================================
+// PHASE 3 — EVIDENCE, HOLDINGS, ATTRIBUTION, SCORING, INSIGHTS & FINDINGS
+// =========================================================================
+
+export type EvidenceChecklistStatus =
+  | 'available'
+  | 'missing'
+  | 'under_review'
+  | 'verified'
+  | 'conflicting'
+  | 'stale'
+  | 'not_applicable';
+
+export interface EvidenceItemState {
+  status: EvidenceChecklistStatus;
+  sourceUrl?: string;
+  asOfDate?: string;
+  notes?: string;
+  updatedAt: string;
+}
+
+export interface EvidenceChecklistItem {
+  key: string;
+  label: string;
+  group: 'Identity & Structure' | 'Access & Mandate' | 'Fees & Terms' | 'Historical Series' | 'Portfolio & Docs';
+  requiredForReadiness: boolean;
+  status: EvidenceChecklistStatus;
+  sourceUrl?: string;
+  asOfDate?: string;
+  detail?: string;
+}
+
+export interface ResearchCandidateLead {
+  leadId: string;
+  candidateName: string;
+  expectedProvider: string;
+  expectedStructure: string;
+  expectedFocus: string;
+  verificationStatus: 'unverified_lead' | 'under_verification' | 'verified_added' | 'rejected_ineligible';
+  mandateFitNote?: string;
+  officialUrl?: string;
+  notes?: string;
+  isBroadRegionalMandate?: boolean;
+  linkedStrategyId?: string;
+  updatedAt: string;
+}
+
+export interface HoldingPosition {
+  securityName: string;
+  identifier?: string; // ISIN / ticker / CUSIP (preferred for overlap matching)
+  weightPct: number; // Percentage weight, e.g. 8.5 for 8.5%
+  sector?: string;
+  industry?: string;
+  geography?: string;
+  marketCapBucket?: 'Large Cap' | 'Mid Cap' | 'Small Cap' | 'Cash' | 'Other';
+  assetType?: 'Equity' | 'Cash' | 'Derivative' | 'Fixed Income' | 'Other';
+  currency?: string;
+}
+
+export interface PortfolioHoldingsSnapshot {
+  snapshotId: string;
+  strategyId: string;
+  disclosureDate: string; // YYYY-MM-DD (portfolio as-of date)
+  publicationDate: string; // YYYY-MM-DD (must be <= research asOfDate for PIT!)
+  sourceProvider: string;
+  sourceUrl?: string;
+  documentId?: string;
+  isCompletePortfolio: boolean;
+  disclosedCoveragePct: number; // Sum of disclosed weights (0..100)
+  cashWeightPct?: number | null;
+  portfolioTurnoverPct?: number | null;
+  portfolioPe?: number | null;
+  portfolioPb?: number | null;
+  dividendYieldPct?: number | null;
+  roePct?: number | null;
+  earningsGrowthPct?: number | null;
+  weightedAvgMktCap?: number | null;
+  holdings: HoldingPosition[];
+  sectorWeights?: Record<string, number>;
+}
+
+export interface BrinsonSegmentInput {
+  segment: string;
+  portfolioWeight: number; // decimal weight (0..1), beginning-of-period
+  benchmarkWeight: number; // decimal weight (0..1), beginning-of-period
+  portfolioReturn: number; // decimal return (e.g. 0.05 for +5%)
+  benchmarkReturn: number; // decimal return
+}
+
+export interface ResearchScorePillar {
+  pillarId: string;
+  label: string;
+  weightPct: number; // Sum across pillars = 100
+  metrics: Array<{
+    metricKey: string;
+    label: string;
+    direction: 'higher_better' | 'lower_better';
+    enabled: boolean;
+    disabledReason?: string;
+    weightWithinPillarPct: number;
+  }>;
+  mandatory?: boolean;
+}
+
+export interface ResearchScoreModel {
+  modelId: string;
+  name: string;
+  appliesTo: 'Active' | 'Passive';
+  version: number;
+  minPeerSample: number;
+  mode: 'strict' | 'provisional';
+  pillars: ResearchScorePillar[];
+  disclaimers: string[];
+}
+
+export type AnalystDisposition =
+  | 'progress_to_qualitative'
+  | 'additional_evidence_required'
+  | 'retain_for_monitoring'
+  | 'lower_priority'
+  | 'excluded_from_mandate'
+  | 'accessibility_verification_required';
+
+export interface AnalystFindingRecord {
+  strategyId: string;
+  disposition: AnalystDisposition;
+  researchRationale: string;
+  quantitativeStrengths: string;
+  quantitativeWeaknesses: string;
+  costConsiderations: string;
+  marketExposure: string;
+  downsideConsiderations: string;
+  benchmarkRelativeFindings: string;
+  concentrationNotes: string;
+  currencyConsiderations: string;
+  keyUncertainties: string;
+  missingDocuments: string;
+  preliminaryView: string;
+  requiredQualitativeInvestigation: string;
+  approvedByAnalyst: boolean;
+  updatedAt: string;
+}
+
+export interface AnalystCommentRecord {
+  commentId: string;
+  linkedEntityType: 'strategy' | 'comparison' | 'metric' | 'chart' | 'document' | 'snapshot';
+  linkedEntityId: string;
+  author: string;
+  whatStandsOut: string;
+  whyItMatters: string;
+  possibleExplanations: string;
+  supportingEvidence: string;
+  contradictingEvidence: string;
+  unavailableInfo: string;
+  whatWouldChangeView: string;
+  managerQuestions: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DueDiligenceQuestion {
+  questionId: string;
+  strategyId: string;
+  category: 'Performance' | 'Downside Protection' | 'Portfolio Concentration' | 'Costs' | 'Process' | 'Management' | 'Accessibility' | 'Data Quality';
+  question: string;
+  triggeringEvidence: string;
+  reasonForAsking: string;
+  priority: 'High' | 'Medium' | 'Low';
+  requiredDocument: string;
+  answerStatus: 'Open' | 'Requested' | 'Partially Answered' | 'Answered';
+  analystNote?: string;
+}
+
+export interface StressPeriodWindow {
+  id: string;
+  label: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  description: string;
+  verificationNote: string;
+}
+
+export interface ResearchProjectMetadata {
+  title: string;
+  subtitle: string;
+  author: string;
+  researchType: string;
+  reportingCurrency: ResearchCurrency;
+  geography: string;
+  assetClass: string;
+  horizon: string;
+  targetInvestor: string;
+  primaryQuestion: string;
+  secondaryQuestions: string[];
+  independenceDisclaimer: string;
 }

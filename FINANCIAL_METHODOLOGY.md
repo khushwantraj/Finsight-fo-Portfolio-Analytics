@@ -84,3 +84,13 @@ For year $y = 1 \dots N$:
   - Real return applies the exact Fisher equation: $((1 + r_{\text{post-tax}}) / (1 + \pi)) - 1$.
 - **Annualized INR Depreciation (`GET /api/market/fx/history`)**:
   - $\text{CAGR}_{\text{USD/INR}} = \left(\frac{S_{\text{end}}}{S_{\text{start}}}\right)^{1 / T} - 1$ over exact elapsed years $T$.
+
+
+---
+
+## Phase 2.5 Methodology Corrections (Engine v2.5.0)
+- **Historical FX Conversion (`convertSeriesWithHistoricalFx`)**: Strictly enforces `asOfDate` cutoff (no future FX look-ahead), tracks carried-forward counts/ages/coverage, and supports reciprocal pair inversion. When FX is missing (`unavailable_missing_fx`) or stale (`unavailable_stale_fx`), all reporting-currency metrics return `null` (`N/A`) while preserving `native*` reference figures.
+- **Exact Trailing Windows**: `computeTrailingReturn` requires `monthsBack + 1` anchors (e.g., 60 monthly points = 59 intervals => `null` 5Y CAGR; 61 points = 60 intervals => exact 5Y CAGR).
+- **Point-in-Time Drawdown Recovery**: Recovery dates after `asOfDate` are strictly excluded; unrecovered drawdowns return `isUnrecovered: true` and `recoveryDate: null`.
+- **Sample Volatility & Misaligned Benchmarks**: Uses sample standard deviation (`n - 1`) annualised by `sqrt(factor)`. Benchmarks are strictly paired on exact matching observation dates; zero benchmark variance yields `beta: null`.
+- **Zero-Denominator Protection**: Empty-set Jaccard similarity (`0/0`) returns `null` (`N/A`), and funnel stages with `0` entering strategies render `N/A` retention.

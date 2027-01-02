@@ -61,10 +61,15 @@ export const EVIDENCE_LABELS: Record<EvidenceClassification, string> = {
 };
 
 export const ACCESSIBILITY_LABELS: Record<FundStrategy['accessibilityStatus'], string> = {
+  verified_accessible: 'Verified accessible',
   documented_accessible: 'Documented accessible',
+  conditional_accessibility: 'Conditional accessibility',
   requires_verification: 'Requires additional verification',
+  conflicting_evidence: 'Conflicting evidence',
+  verified_restricted: 'Verified restricted',
   ineligible: 'Ineligible under mandate',
   insufficient_information: 'Insufficient information',
+  unknown: 'Unknown / unverified',
 };
 
 export const ASSET_CLASS_CATEGORIES: Record<ResearchAssetClass, ResearchInvestmentCategory[]> = {

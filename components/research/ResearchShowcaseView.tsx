@@ -7,6 +7,7 @@ import { buildInstitutionalResearchWorkbookBytes, buildPublicationPackage } from
 interface ResearchShowcaseViewProps {
   state: ResearchWorkspaceState;
   isDemoMode: boolean;
+  onStartSandbox?: () => void;
   onCreatePrivateCopy: () => void;
   onOpenScreener: () => void;
   onOpenResults: () => void;
@@ -17,6 +18,7 @@ interface ResearchShowcaseViewProps {
 const ResearchShowcaseView: React.FC<ResearchShowcaseViewProps> = ({
   state,
   isDemoMode,
+  onStartSandbox,
   onCreatePrivateCopy,
   onOpenScreener,
   onOpenResults,
@@ -29,15 +31,18 @@ const ResearchShowcaseView: React.FC<ResearchShowcaseViewProps> = ({
   const latestRun = (state.screeningRuns && state.screeningRuns[0]) || null;
   const mandate = state.mandates.find((m) => m.isFlagship) || state.mandates[0];
 
-  const derivedStatus: ShowcaseProjectStatus = useMemo(() => {
-    if (state.strategies.length === 0) return 'Research in Preparation';
-    if (latestRun && (state.shortlists || []).some((s) => s.items.length > 0)) return 'Under Review';
-    if (latestRun) return 'Quantitative Screening';
-    return 'Data Collection';
-  }, [state.strategies.length, latestRun, state.shortlists]);
+  const showcaseStatus: ShowcaseProjectStatus = useMemo(() => {
+    const raw = (mandate?.status || '').toLowerCase();
+    if (raw === 'published') return 'Published';
+    if (raw === 'under review') return 'Under Review';
+    if (raw === 'quantitative screening') return 'Quantitative Screening';
+    if (raw === 'data collection') return 'Data Collection';
+    if (raw === 'archived') return 'Archived';
+    return 'Research in Preparation';
+  }, [mandate?.status]);
 
   const handleDownloadPackage = () => {
-    const pkg = buildPublicationPackage(state, derivedStatus);
+    const pkg = buildPublicationPackage(state, showcaseStatus);
     triggerDownload(
       JSON.stringify(pkg, null, 2),
       `india_equity_uk_showcase_${dates.researchAsOfDate || 'draft'}.json`,
@@ -68,10 +73,10 @@ const ResearchShowcaseView: React.FC<ResearchShowcaseViewProps> = ({
       <header className="border-b-2 border-[#1C1D1F] dark:border-[#F3EFE6]/75 pb-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#0F4C81] bg-[#0F4C81] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white">
-            Public Read-Only Research Showcase
+            PUBLIC RESEARCH — READ ONLY
           </span>
           <span className="border border-[#9A3412] bg-[#FFF7ED] dark:bg-[#EA580C]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#9A3412] dark:text-[#FDBA74]">
-            Status: {derivedStatus}
+            Status: {showcaseStatus}
           </span>
           {isDemoMode && (
             <span className="border border-[#1C1D1F]/30 px-2 py-0.5 font-mono text-[10px] uppercase">
@@ -83,10 +88,31 @@ const ResearchShowcaseView: React.FC<ResearchShowcaseViewProps> = ({
           India Equity Fund Selection <em className="font-normal text-[#9A3412] dark:text-[#EA580C]">for UK Investors</em>
         </h1>
         <p className="font-serif italic text-lg sm:text-xl text-[#5A5D64] dark:text-[#A8A29E] max-w-3xl">
-          An independent, auditable quantitative screening study prepared by <strong className="not-italic text-[#1C1D1F] dark:text-[#F3EFE6]">Khushwant Rajpurohit</strong> — evaluating Indian equity strategies with transparent missing-data handling and historical FX discipline.
+          An independent, auditable 10-step research study prepared by <strong className="not-italic text-[#1C1D1F] dark:text-[#F3EFE6]">Khushwant Rajpurohit</strong> — evaluating Indian equity strategies for a GBP multi-asset portfolio with zero fabricated data and strict point-in-time FX discipline.
         </p>
+        <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[8.5px] uppercase text-[#5A5D64]">
+          {[
+            '01 Mandate',
+            '02 Discovery',
+            '03 Evidence',
+            '04 Screening',
+            '05 Comparison',
+            '06 Risk & Drawdown',
+            '07 Attribution',
+            '08 Cost & Active/Passive',
+            '09 Scoring & Sensitivity',
+            '10 DDQs & Report',
+          ].map((step) => (
+            <span key={step} className="border border-[#1C1D1F]/20 dark:border-[#F3EFE6]/20 px-1.5 py-0.5">
+              {step}
+            </span>
+          ))}
+        </div>
         <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#5A5D64] tabular-nums">
           Author: Khushwant Rajpurohit · Reporting Currency: {mandate?.reportingCurrency || state.preferences.defaultCurrency} · Research As-Of: {dates.researchAsOfDate || 'N/A'} · Latest NAV: {dates.latestNavDate || 'N/A'} · Latest FX: {dates.latestFxDate || 'N/A'}
+        </p>
+        <p className="font-mono text-[9.5px] text-[#5A5D64]">
+          Status is analyst-controlled — visitor sandbox activity never alters published status.
         </p>
       </header>
 
@@ -106,15 +132,24 @@ const ResearchShowcaseView: React.FC<ResearchShowcaseViewProps> = ({
 
       {/* Primary Visitor & Sandbox Actions */}
       <div className="flex flex-wrap gap-2">
+        {onStartSandbox && (
+          <button
+            type="button"
+            onClick={onStartSandbox}
+            className="border border-[#0D9488] bg-[#0D9488] hover:bg-teal-800 text-white px-4 py-2 font-mono text-[10.5px] font-bold uppercase tracking-wider"
+          >
+            Start Research Sandbox (Isolated)
+          </button>
+        )}
         <button
           type="button"
           onClick={onCreatePrivateCopy}
           className="border border-[#0F4C81] bg-[#0F4C81] hover:bg-[#0B3A63] text-white px-4 py-2 font-mono text-[10.5px] font-bold uppercase tracking-wider"
         >
-          Create a Private Copy of This Research Project
+          Create a Private Copy
         </button>
         <button type="button" onClick={onOpenScreener} className="border border-[#1C1D1F] dark:border-[#F3EFE6]/80 px-3.5 py-2 font-mono text-[10.5px] font-bold uppercase hover:bg-[#EFECE5] dark:hover:bg-[#232428]">
-          Open Quantitative Screener
+          Open Sandbox Screener
         </button>
         <button type="button" onClick={onOpenResults} className="border border-[#1C1D1F]/35 dark:border-[#F3EFE6]/35 px-3.5 py-2 font-mono text-[10.5px] uppercase hover:bg-[#EFECE5] dark:hover:bg-[#232428]">
           Inspect Results &amp; Funnel

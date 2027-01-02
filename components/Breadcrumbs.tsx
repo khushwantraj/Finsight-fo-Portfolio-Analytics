@@ -33,6 +33,10 @@ const PAGE_META: Record<Page, { section: string; label: string }> = {
   researchDataQuality: { section: 'FinSight Research', label: 'Data Quality Centre' },
   researchMethodology: { section: 'FinSight Research', label: 'Financial Methodology' },
   researchSettings: { section: 'FinSight Research', label: 'Research Settings' },
+  fundComparison: { section: 'FinSight Research', label: 'Fund Comparison' },
+  researchEvidence: { section: 'FinSight Research', label: 'Evidence Tracker' },
+  researchFindings: { section: 'FinSight Research', label: 'Findings & DDQs' },
+  researchReport: { section: 'FinSight Research', label: 'Report & Workbook' },
 };
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activePage, setActivePage }) => {

@@ -441,50 +441,66 @@ const WealthTrajectory3D: React.FC<WealthTrajectory3DProps> = ({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 560;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'default',
-      });
-    } catch (err) {
-      setWebglFallbackReason(
-        err instanceof Error ? err.message : 'Unable to initialize WebGL 3D context.'
-      );
-      setWebglUnavailable(true);
-      return;
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1120);
-    scene.fog = new THREE.FogExp2(0x0b1120, 0.016);
-
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
-    camera.position.set(18, 13, 20);
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-
     const onContextLost = (event: Event) => {
       event.preventDefault();
       setWebglFallbackReason('WebGL context was lost; displaying 2D interactive projection.');
       setWebglUnavailable(true);
     };
-    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+    const glInit = (() => {
+      let r: THREE.WebGLRenderer | null = null;
+      let env: THREE.WebGLRenderTarget | null = null;
+      try {
+        r = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl,
+          powerPreference: 'default',
+        });
+        if (!r.getContext()) {
+          throw new Error('WebGL context returned null.');
+        }
 
-    // 2. Studio Environment Map via RoomEnvironment + PMREMGenerator
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envTarget.texture;
-    pmremGenerator.dispose();
+        const sc = new THREE.Scene();
+        sc.background = new THREE.Color(0x0b1120);
+        sc.fog = new THREE.FogExp2(0x0b1120, 0.016);
+
+        const cam = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
+        cam.position.set(18, 13, 20);
+
+        r.outputColorSpace = THREE.SRGBColorSpace;
+        r.toneMapping = THREE.ACESFilmicToneMapping;
+        r.toneMappingExposure = 1.12;
+        r.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+        r.setSize(width, height);
+        r.shadowMap.enabled = !isSoftwareGl;
+        r.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        container.innerHTML = '';
+        container.appendChild(r.domElement);
+
+        r.domElement.addEventListener('webglcontextlost', onContextLost, false);
+
+        // 2. Studio Environment Map via RoomEnvironment + PMREMGenerator
+        const pmremGenerator = new THREE.PMREMGenerator(r);
+        env = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+        sc.environment = env.texture;
+        pmremGenerator.dispose();
+        return { renderer: r, scene: sc, camera: cam, envTarget: env };
+      } catch (err) {
+        try {
+          env?.dispose();
+          r?.dispose();
+        } catch {
+          // Ignore teardown failures after partial WebGL init
+        }
+        setWebglFallbackReason(
+          err instanceof Error ? err.message : 'Unable to initialize WebGL 3D context.'
+        );
+        setWebglUnavailable(true);
+        return null;
+      }
+    })();
+
+    if (!glInit) return;
+    const { renderer, scene, camera, envTarget } = glInit;
 
     // 3. Balanced 3-Point Studio Lighting Rig + Cool Hemisphere Fill
     const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.65);
@@ -695,7 +711,15 @@ const WealthTrajectory3D: React.FC<WealthTrajectory3DProps> = ({
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
     if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
+      try {
+        renderer.compile(scene, camera);
+      } catch (err) {
+        setWebglFallbackReason(
+          err instanceof Error ? err.message : 'WebGL shader compilation failed.'
+        );
+        setWebglUnavailable(true);
+        return;
+      }
     }
 
     let disposed = false;
@@ -857,7 +881,11 @@ const WealthTrajectory3D: React.FC<WealthTrajectory3DProps> = ({
       controls.dispose();
       gridTexture.dispose();
       shadowTex.dispose();
-      envTarget.dispose();
+      try {
+        envTarget?.dispose();
+      } catch {
+        // ignore
+      }
       terrainGeo.dispose();
       terrainMat.dispose();
       ridgeTubeMesh.geometry.dispose();
@@ -877,8 +905,12 @@ const WealthTrajectory3D: React.FC<WealthTrajectory3DProps> = ({
           }
         });
       }
-      renderer.dispose();
-      renderer.forceContextLoss();
+      try {
+        renderer?.dispose();
+        renderer?.forceContextLoss();
+      } catch {
+        // Ignore teardown failures if WebGL context is already lost
+      }
     };
   }, [webglUnavailable]);
 
@@ -977,7 +1009,13 @@ const WealthTrajectory3D: React.FC<WealthTrajectory3DProps> = ({
         <p className="text-xs text-slate-400 mt-1">
           {useHypotheticalBaseline && !hasRealBase
             ? `Hypothetical Preview: Net Worth (${formatCurrency(baseNetWorth, currency, fxUsdToInr)}) and Inflation (${personalInflation.toFixed(1)}% YoY).`
-            : `Workspace Net Worth: ${formatCurrency(baseNetWorth, currency, fxUsdToInr)} | Personal Inflation: ${personalInflation.toFixed(1)}% YoY. Click any 3D beacon to inspect.`}
+            : `Workspace Net Worth: ${formatCurrency(baseNetWorth, currency, fxUsdToInr)} | ${
+                data.personalInflation > 0
+                  ? `Personal Inflation: ${personalInflation.toFixed(1)}% YoY`
+                  : data.nationalAverageInflation != null
+                    ? `India CPI (Ref): ${personalInflation.toFixed(1)}% YoY`
+                    : `Personal Inflation: 0.0% YoY`
+              }. ${webglUnavailable ? '2D projection active.' : 'Click any 3D beacon to inspect.'}`}
         </p>
         {!hasRealBase && (
           <label className="mt-2 inline-flex items-center gap-2 text-[11px] text-amber-300 cursor-pointer">

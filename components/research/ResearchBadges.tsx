@@ -41,10 +41,15 @@ export const EvidenceBadge: React.FC<{ status: EvidenceClassification; compact?:
 );
 
 const ACCESS_STYLES: Record<AccessibilityStatus, string> = {
+  verified_accessible: 'border-emerald-700/60 bg-emerald-50 text-emerald-900 dark:border-emerald-400/50 dark:bg-emerald-950/40 dark:text-emerald-200',
   documented_accessible: 'border-emerald-700/60 bg-emerald-50 text-emerald-900 dark:border-emerald-400/50 dark:bg-emerald-950/40 dark:text-emerald-200',
+  conditional_accessibility: 'border-sky-700/60 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-950/40 dark:text-sky-200',
   requires_verification: 'border-amber-700/60 bg-amber-50 text-amber-900 dark:border-amber-400/50 dark:bg-amber-950/40 dark:text-amber-200',
+  conflicting_evidence: 'border-orange-700/60 bg-orange-50 text-orange-900 dark:border-orange-400/50 dark:bg-orange-950/40 dark:text-orange-200',
+  verified_restricted: 'border-red-700/60 bg-red-50 text-red-900 dark:border-red-400/50 dark:bg-red-950/40 dark:text-red-200',
   ineligible: 'border-red-700/60 bg-red-50 text-red-900 dark:border-red-400/50 dark:bg-red-950/40 dark:text-red-200',
   insufficient_information: 'border-slate-500/60 bg-slate-100 text-slate-800 dark:border-slate-400/40 dark:bg-slate-800 dark:text-slate-200',
+  unknown: 'border-slate-500/60 bg-slate-100 text-slate-800 dark:border-slate-400/40 dark:bg-slate-800 dark:text-slate-200',
 };
 
 export const AccessibilityBadge: React.FC<{ status: AccessibilityStatus }> = ({ status }) => (

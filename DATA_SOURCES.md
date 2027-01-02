@@ -30,3 +30,13 @@ All financial, macroeconomic, AI, and persistence providers tracked in `services
 - **AMFI Mutual Fund API (`api.mfapi.in`)** via `GET /api/market/mf/:schemeCode?full=1`: live scheme name, AMC, category, latest NAV, and up to 1,500 daily price-only NAV rows. Does not supply ISIN, OCF/TER, AUM, benchmark, manager name, or factsheets (left explicitly as `N/A`).
 - **ECB Frankfurter API (`api.frankfurter.dev`)** via `GET /api/market/fx/pair?base=&quote=&range=1Y|3Y|5Y`: historical daily FX rates across all 10 Research currencies (`GBP`, `INR`, `USD`, `EUR`, `JPY`, `CHF`, `CAD`, `AUD`, `SGD`, `HKD`). Verified live: `INR → GBP` `1Y` returned 256 observations through `2026-12-24` (`0.0084266`).
 - **User-Imported Official Disclosures**: 12 native `.xlsx` / `.csv` / `.tsv` / `.json` / Paste templates via `ResearchImportModal`.
+
+
+---
+
+## Phase 2.5 Live Provider Verification (`2027-01-01`)
+- **AMFI Mutual Fund API** (`/api/market/mf/120716?full=1`): HTTP `200`, `1,500` daily INR NAV observations (`2020-11-23` to `2026-12-24`) for *UTI Nifty 50 Index Fund - Direct Plan - Growth*. Note: price-only NAV; ISIN, OCF/TER, AUM, benchmark, manager, and factsheets still require official disclosures.
+- **ECB Frankfurter FX Proxy**:
+  - `GBP/INR 1Y`: HTTP `200`, `256` observations (`2026-01-02` to `2026-12-31`).
+  - `GBP/INR 5Y`: HTTP `200`, `1,280` observations (`2021-12-31` to `2026-12-31`).
+  - `INR/GBP 5Y`: HTTP `200`, `1,280` observations (`2021-12-31` to `2026-12-31`).

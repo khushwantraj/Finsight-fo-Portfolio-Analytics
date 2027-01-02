@@ -84,7 +84,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       ],
     },
     {
-      title: 'Security Master',
+      title: 'Universe & Evidence',
       items: [
         {
           page: 'fundUniverse',
@@ -92,18 +92,22 @@ const Sidebar: React.FC<SidebarProps> = ({
           icon: 'travel_explore',
           badge: researchStrategyCount > 0 ? String(researchStrategyCount) : undefined,
         },
+        { page: 'researchEvidence', label: 'Evidence Tracker', icon: 'checklist' },
         { page: 'researchMandates', label: 'Investment Mandates', icon: 'assignment' },
         { page: 'researchCollections', label: 'Research Collections', icon: 'folder_special' },
         { page: 'researchDocuments', label: 'Research Documents', icon: 'description' },
       ],
     },
     {
-      title: 'Screening & Analysis',
+      title: 'Screening & Phase 3',
       items: [
         { page: 'quantitativeScreener', label: 'Quantitative Screener', icon: 'filter_alt' },
         { page: 'screeningResults', label: 'Screening Results', icon: 'bar_chart' },
+        { page: 'fundComparison', label: 'Fund Comparison', icon: 'compare_arrows' },
         { page: 'sensitivityAnalysis', label: 'Sensitivity Analysis', icon: 'grid_on' },
         { page: 'researchShortlist', label: 'Research Shortlist', icon: 'star' },
+        { page: 'researchFindings', label: 'Findings & DDQs', icon: 'rate_review' },
+        { page: 'researchReport', label: 'Report & Workbook', icon: 'summarize' },
         { page: 'researchMethodology', label: 'Financial Methodology', icon: 'menu_book' },
       ],
     },
@@ -169,9 +173,11 @@ const Sidebar: React.FC<SidebarProps> = ({
         {!collapsed && (
           <p className={`font-mono text-[10px] font-bold uppercase tracking-[0.14em] border-b border-[#1C1D1F]/10 dark:border-[#F3EFE6]/10 pb-2 ${workspaceMode === 'research' ? 'text-[#0F4C81] dark:text-sky-400' : 'text-[#9A3412] dark:text-[#EA580C]'}`}>
             {workspaceMode === 'research'
-              ? isResearchDemoMode
-                ? 'Research Case Study'
-                : 'FinSight Research'
+              ? activePage === 'researchShowcase'
+                ? 'PUBLIC RESEARCH — READ ONLY'
+                : isResearchDemoMode
+                  ? 'RESEARCH SANDBOX — TEMPORARY'
+                  : 'PRIVATE ANALYST WORKSPACE'
               : 'Index of Registers'}
           </p>
         )}

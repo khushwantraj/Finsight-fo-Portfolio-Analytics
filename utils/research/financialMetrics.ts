@@ -3,6 +3,7 @@ import type {
   DrawdownStats,
   FundShareClass,
   FundStrategy,
+  FxConversionDiagnostics,
   HistoricalNavSeries,
   ResearchCurrency,
   ResearchWorkspaceState,
@@ -64,42 +65,103 @@ export function convertSeriesWithHistoricalFx(params: {
   sourceCurrency: ResearchCurrency;
   targetCurrency: ResearchCurrency;
   fxRates: ResearchWorkspaceState['historicalFx'];
+  asOfDate?: string | null;
   maxFxAgeDays?: number;
 }): {
   points: DatedValuePoint[];
   status: 'native' | 'converted_historical' | 'unavailable_missing_fx' | 'unavailable_stale_fx';
   note?: string;
+  diagnostics: FxConversionDiagnostics;
 } {
-  const { observations, sourceCurrency, targetCurrency, fxRates, maxFxAgeDays = 10 } = params;
+  const { observations, sourceCurrency, targetCurrency, fxRates, asOfDate = null, maxFxAgeDays = 10 } = params;
+  const pairLabel = `${sourceCurrency}→${targetCurrency}`;
 
   // Double-conversion guard
   if (sourceCurrency === targetCurrency) {
-    return { points: observations, status: 'native' };
+    return {
+      points: observations,
+      status: 'native',
+      diagnostics: {
+        nativeCurrency: sourceCurrency,
+        reportingCurrency: targetCurrency,
+        pairLabel,
+        requiredDatesCount: observations.length,
+        convertedDatesCount: observations.length,
+        missingDatesCount: 0,
+        carriedForwardCount: 0,
+        oldestCarriedForwardAgeDays: 0,
+        earliestFxDate: null,
+        latestFxDate: null,
+        coveragePct: observations.length > 0 ? 100 : null,
+        maxFxAgeDaysUsed: maxFxAgeDays,
+        domesticTotalReturnPct:
+          observations.length >= 2 && observations[0].value > 0
+            ? finiteOrNull((observations[observations.length - 1].value / observations[0].value - 1) * 100)
+            : null,
+        fxTotalReturnPct: 0,
+        interactionReturnPct: 0,
+        reportingTotalReturnPct:
+          observations.length >= 2 && observations[0].value > 0
+            ? finiteOrNull((observations[observations.length - 1].value / observations[0].value - 1) * 100)
+            : null,
+      },
+    };
   }
 
-  // Build sorted multiplier table: multiplier converts 1 sourceCurrency -> targetCurrency
+  // Build sorted multiplier table strictly <= asOfDate (no future FX look-ahead!)
   const multipliers: Array<{ date: string; mult: number }> = [];
+  const cutoff = asOfDate ? asOfDate.slice(0, 10) : null;
   for (const row of fxRates) {
     if (!Number.isFinite(row.rate) || row.rate <= 0) continue;
+    const rowDate = row.date.slice(0, 10);
+    if (cutoff && rowDate > cutoff) continue;
     if (row.base === sourceCurrency && row.quote === targetCurrency) {
-      multipliers.push({ date: row.date.slice(0, 10), mult: row.rate });
+      multipliers.push({ date: rowDate, mult: row.rate });
     } else if (row.base === targetCurrency && row.quote === sourceCurrency) {
-      multipliers.push({ date: row.date.slice(0, 10), mult: 1 / row.rate });
+      multipliers.push({ date: rowDate, mult: 1 / row.rate });
     }
   }
   multipliers.sort((a, b) => a.date.localeCompare(b.date));
+
+  const emptyDiag: FxConversionDiagnostics = {
+    nativeCurrency: sourceCurrency,
+    reportingCurrency: targetCurrency,
+    pairLabel,
+    requiredDatesCount: observations.length,
+    convertedDatesCount: 0,
+    missingDatesCount: observations.length,
+    carriedForwardCount: 0,
+    oldestCarriedForwardAgeDays: null,
+    earliestFxDate: multipliers.length > 0 ? multipliers[0].date : null,
+    latestFxDate: multipliers.length > 0 ? multipliers[multipliers.length - 1].date : null,
+    coveragePct: observations.length > 0 ? 0 : null,
+    maxFxAgeDaysUsed: maxFxAgeDays,
+    domesticTotalReturnPct:
+      observations.length >= 2 && observations[0].value > 0
+        ? finiteOrNull((observations[observations.length - 1].value / observations[0].value - 1) * 100)
+        : null,
+    fxTotalReturnPct: null,
+    interactionReturnPct: null,
+    reportingTotalReturnPct: null,
+  };
 
   if (multipliers.length === 0) {
     return {
       points: [],
       status: 'unavailable_missing_fx',
-      note: `No historical FX observations available for ${sourceCurrency}→${targetCurrency}. Domestic-currency metrics remain available.`,
+      note: `Historical ${targetCurrency}/${sourceCurrency} exchange rates are unavailable for the selected period.`,
+      diagnostics: emptyDiag,
     };
   }
 
   const converted: DatedValuePoint[] = [];
+  const usedMults: number[] = [];
+  const matchedNative: DatedValuePoint[] = [];
   let fxIdx = 0;
   let staleDropped = 0;
+  let missingBeforeStart = 0;
+  let carriedForwardCount = 0;
+  let oldestCarriedAge = 0;
 
   for (const pt of observations) {
     const ptDate = pt.date.slice(0, 10);
@@ -109,34 +171,82 @@ export function convertSeriesWithHistoricalFx(params: {
     }
     const candidate = multipliers[fxIdx];
     if (!candidate || candidate.date > ptDate) {
+      missingBeforeStart++;
       continue;
     }
     const ageMs =
       new Date(`${ptDate}T00:00:00Z`).getTime() -
       new Date(`${candidate.date}T00:00:00Z`).getTime();
-    const ageDays = ageMs / 86400000;
+    const ageDays = Math.round(ageMs / 86400000);
     if (ageDays > maxFxAgeDays) {
       staleDropped++;
       continue;
     }
+    if (ageDays > 0) {
+      carriedForwardCount++;
+      if (ageDays > oldestCarriedAge) oldestCarriedAge = ageDays;
+    }
     converted.push({ date: ptDate, value: pt.value * candidate.mult });
+    usedMults.push(candidate.mult);
+    matchedNative.push(pt);
   }
 
   if (converted.length === 0) {
     return {
       points: [],
       status: 'unavailable_stale_fx',
-      note: `Available ${sourceCurrency}→${targetCurrency} FX rates were stale or later than NAV observation dates.`,
+      note: `Available ${sourceCurrency}→${targetCurrency} FX rates were stale (>${maxFxAgeDays}d) or later than NAV observation dates.`,
+      diagnostics: {
+        ...emptyDiag,
+        missingDatesCount: missingBeforeStart + staleDropped,
+      },
     };
   }
+
+  let domesticTotalReturnPct: number | null = emptyDiag.domesticTotalReturnPct;
+  let fxTotalReturnPct: number | null = null;
+  let interactionReturnPct: number | null = null;
+  let reportingTotalReturnPct: number | null = null;
+
+  if (matchedNative.length >= 2 && matchedNative[0].value > 0 && usedMults[0] > 0) {
+    const dRet = matchedNative[matchedNative.length - 1].value / matchedNative[0].value - 1;
+    const fxRet = usedMults[usedMults.length - 1] / usedMults[0] - 1;
+    const inter = dRet * fxRet;
+    const repRet = converted[converted.length - 1].value / converted[0].value - 1;
+    domesticTotalReturnPct = finiteOrNull(dRet * 100);
+    fxTotalReturnPct = finiteOrNull(fxRet * 100);
+    interactionReturnPct = finiteOrNull(inter * 100);
+    reportingTotalReturnPct = finiteOrNull(repRet * 100);
+  }
+
+  const coveragePct =
+    observations.length > 0 ? finiteOrNull((converted.length / observations.length) * 100) : null;
 
   return {
     points: converted,
     status: 'converted_historical',
     note:
-      staleDropped > 0
-        ? `Converted using historical FX (${staleDropped} observation(s) skipped due to >${maxFxAgeDays}d FX gap).`
+      staleDropped > 0 || missingBeforeStart > 0
+        ? `Converted using historical FX (${staleDropped} stale, ${missingBeforeStart} pre-FX skipped; max gap ${maxFxAgeDays}d).`
         : `Converted using historical ${sourceCurrency}→${targetCurrency} FX (no look-ahead).`,
+    diagnostics: {
+      nativeCurrency: sourceCurrency,
+      reportingCurrency: targetCurrency,
+      pairLabel,
+      requiredDatesCount: observations.length,
+      convertedDatesCount: converted.length,
+      missingDatesCount: observations.length - converted.length,
+      carriedForwardCount,
+      oldestCarriedForwardAgeDays: carriedForwardCount > 0 ? oldestCarriedAge : 0,
+      earliestFxDate: multipliers[0].date,
+      latestFxDate: multipliers[multipliers.length - 1].date,
+      coveragePct,
+      maxFxAgeDaysUsed: maxFxAgeDays,
+      domesticTotalReturnPct,
+      fxTotalReturnPct,
+      interactionReturnPct,
+      reportingTotalReturnPct,
+    },
   };
 }
 
@@ -378,6 +488,11 @@ function computeTrailingReturn(
   target.setUTCMonth(target.getUTCMonth() - monthsBack);
   const targetIso = target.toISOString().slice(0, 10);
   if (dailySeries[0].date > targetIso) return null; // Insufficient trailing history!
+  // Also validate elapsed monthly anchors (e.g. 5Y requires 61 monthly points = 60 full intervals)
+  const monthlyAnchors = resampleSeries(dailySeries, 'monthly');
+  if (monthlyAnchors.length < monthsBack + 1 && dailySeries.length <= monthsBack + 1) {
+    return null;
+  }
   const startPt = getValueAtOrBefore(dailySeries, targetIso, 20);
   if (!startPt || startPt.value <= 0) return null;
   if (!annualise) {
@@ -511,7 +626,17 @@ export function computeStrategyMetrics(params: {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (rawObs.length === 0 || !shareClass) {
-    return emptyMetrics(strategy.strategyId, shareClass, reportingCurrency, frequency, 'native', 'No NAV series loaded.');
+    const rawScCcy = shareClass?.shareClassCurrency as string | undefined;
+    const normScCcy = rawScCcy === 'GBX' ? 'GBP' : rawScCcy;
+    const emptyFxStatus: StrategyFinancialMetrics['fxStatus'] =
+      shareClass && normScCcy !== reportingCurrency
+        ? 'unavailable_missing_fx'
+        : 'native';
+    const emptyNote =
+      emptyFxStatus === 'unavailable_missing_fx'
+        ? `No NAV series loaded; foreign-currency series (${shareClass?.shareClassCurrency}→${reportingCurrency}) cannot be marked native.`
+        : 'No NAV series loaded.';
+    return emptyMetrics(strategy.strategyId, shareClass, reportingCurrency, frequency, emptyFxStatus, emptyNote);
   }
 
   const rawCurrency = navSeries?.currency || shareClass.shareClassCurrency;
@@ -527,14 +652,63 @@ export function computeStrategyMetrics(params: {
     sourceCurrency: normalizedCurrency,
     targetCurrency: reportingCurrency,
     fxRates,
+    asOfDate,
     maxFxAgeDays,
   });
 
-  // If cross-currency FX unavailable, keep domestic metrics unavailable ONLY when caller strictly requested converted
-  // OR mark fxStatus explicitly while keeping native metrics intact. Here we compute metrics on native if FX missing
-  // so domestic analytics remain inspectable, while flagging fxStatus clearly!
-  const effectiveSeries =
-    fxConv.status === 'converted_historical' ? fxConv.points : normalizedObs;
+  // Compute native currency summary strictly for transparent dual-display
+  const nativeStart = normalizedObs[0].date;
+  const nativeEnd = normalizedObs[normalizedObs.length - 1].date;
+  const nativeElapsedYears = computeElapsedYears(nativeStart, nativeEnd);
+  const nativeMonthly = resampleSeries(normalizedObs, 'monthly');
+  const nativeMonthlyRets = computePeriodicReturns(nativeMonthly).map((r) => r.ret);
+  const nativeVolStd = computeSampleStdDev(nativeMonthlyRets);
+  const nativeDrawdown = computeDrawdownStats(normalizedObs);
+  const nativeSummary = {
+    nativeCumulativeReturnPct:
+      normalizedObs.length >= 2
+        ? finiteOrNull((normalizedObs[normalizedObs.length - 1].value / normalizedObs[0].value - 1) * 100)
+        : null,
+    nativeReturn1Y: computeTrailingReturn(normalizedObs, 12, false),
+    nativeCagr3Y: computeTrailingReturn(normalizedObs, 36, true),
+    nativeCagr5Y: computeTrailingReturn(normalizedObs, 60, true),
+    nativeAnnualisedVolatilityPct:
+      nativeVolStd !== null ? finiteOrNull(nativeVolStd * Math.sqrt(12) * 100) : null,
+    nativeMaxDrawdownPct: nativeDrawdown.maxDrawdownPct,
+  };
+
+  // DEFECT 1 FIX: NEVER silently substitute native INR series into GBP reporting metrics!
+  if (fxConv.status === 'unavailable_missing_fx' || fxConv.status === 'unavailable_stale_fx') {
+    const empty = emptyMetrics(
+      strategy.strategyId,
+      shareClass,
+      reportingCurrency,
+      frequency,
+      fxConv.status,
+      fxConv.note
+    );
+    return {
+      ...empty,
+      currency: normalizedCurrency,
+      fxDiagnostics: fxConv.diagnostics,
+      ...nativeSummary,
+      isPriceOnlyNav: navSeries?.isPriceOnly ?? true,
+      observationCount: normalizedObs.length,
+      startDate: nativeStart,
+      endDate: nativeEnd,
+      elapsedYears: finiteOrNull(nativeElapsedYears),
+      unavailableReasons: {
+        currencyConversion: fxConv.note || `Historical ${normalizedCurrency}→${reportingCurrency} FX unavailable.`,
+        return1Y: `Unavailable in ${reportingCurrency} — missing historical FX.`,
+        cagr3Y: `Unavailable in ${reportingCurrency} — missing historical FX.`,
+        cagr5Y: `Unavailable in ${reportingCurrency} — missing historical FX.`,
+        volatility: `Unavailable in ${reportingCurrency} — missing historical FX.`,
+        drawdown: `Unavailable in ${reportingCurrency} — missing historical FX.`,
+      },
+    };
+  }
+
+  const effectiveSeries = fxConv.points;
   const fxApplied = fxConv.status === 'converted_historical';
 
   const periodicSeries = resampleSeries(effectiveSeries, frequency);
@@ -669,8 +843,14 @@ export function computeStrategyMetrics(params: {
   let sortinoRatio: number | null = null;
   if (rfPeriodic === null) {
     unavailableReasons.sharpeRatio = 'Risk-free rate is unavailable (never silently assumed zero).';
+    unavailableReasons.sortinoRatio = 'Risk-free rate is unavailable (never silently assumed zero).';
     unavailableReasons.treynorRatio = 'Risk-free rate is unavailable.';
     unavailableReasons.jensensAlphaPct = 'Risk-free rate is unavailable.';
+    unavailableReasons.omegaRatio = 'Risk-free rate / MAR is unavailable (never silently assumed zero).';
+    if (downsideDeviationPct !== null) {
+      unavailableReasons.downsideDeviationPct =
+        'Uses 0.00% absolute-loss threshold (MAR) because risk-free rate is unset.';
+    }
   } else if (retVals.length >= 6 && stdRet !== null && stdRet > 0) {
     const excessRets = retVals.map((r) => r - rfPeriodic);
     const meanEx = computeSampleMean(excessRets);
@@ -688,11 +868,11 @@ export function computeStrategyMetrics(params: {
       ? finiteOrNull(cagrSinceInception / drawdown.maxDrawdownMagnitudePct)
       : null;
 
-  // Omega ratio (threshold = rfPeriodic ?? 0)
+  // Omega ratio (strictly gated on explicit risk-free rate / MAR; never silently assumed 0%)
   let omegaRatio: number | null = null;
-  if (retVals.length >= 6) {
-    const gains = retVals.reduce((acc, r) => acc + Math.max(0, r - marPeriodic), 0);
-    const losses = retVals.reduce((acc, r) => acc + Math.max(0, marPeriodic - r), 0);
+  if (rfPeriodic !== null && retVals.length >= 6) {
+    const gains = retVals.reduce((acc, r) => acc + Math.max(0, r - rfPeriodic), 0);
+    const losses = retVals.reduce((acc, r) => acc + Math.max(0, rfPeriodic - r), 0);
     omegaRatio = losses > 0 ? finiteOrNull(gains / losses) : null;
   }
 
@@ -712,46 +892,75 @@ export function computeStrategyMetrics(params: {
   let mSquaredPct: number | null = null;
 
   if (benchmark && benchmark.observations.length > 1) {
-    const benchObsFiltered = benchmark.observations
-      .filter((o) => !asOfDate || o.date.slice(0, 10) <= asOfDate.slice(0, 10))
+    const benchRawCcy = benchmark.currency as string;
+    const benchNormCcy: ResearchCurrency = benchRawCcy === 'GBX' ? 'GBP' : benchmark.currency;
+    const benchObsNormalized: DatedValuePoint[] = benchmark.observations
+      .filter((o) => (!asOfDate || o.date.slice(0, 10) <= asOfDate.slice(0, 10)) && o.value > 0 && Number.isFinite(o.value))
+      .map((o) => ({
+        date: o.date.slice(0, 10),
+        value: benchRawCcy === 'GBX' ? o.value / 100 : o.value,
+      }))
       .sort((a, b) => a.date.localeCompare(b.date));
-    const benchPeriodic = resampleSeries(benchObsFiltered, frequency);
-    const benchReturns = computePeriodicReturns(benchPeriodic);
-    const pairs = alignReturnPairsByDate(periodicReturns, benchReturns);
-    pairedObservationCount = pairs.length;
 
-    if (pairs.length >= 6) {
-      const fR = pairs.map((p) => p.fundRet);
-      const bR = pairs.map((p) => p.benchRet);
-      const activeR = pairs.map((p) => p.fundRet - p.benchRet);
-      const meanF = computeSampleMean(fR)!;
-      const meanB = computeSampleMean(bR)!;
-      const meanA = computeSampleMean(activeR)!;
-      const stdF = computeSampleStdDev(fR);
-      const stdB = computeSampleStdDev(bR);
-      const stdA = computeSampleStdDev(activeR);
+    const benchFxConv = convertSeriesWithHistoricalFx({
+      observations: benchObsNormalized,
+      sourceCurrency: benchNormCcy,
+      targetCurrency: reportingCurrency,
+      fxRates,
+      asOfDate,
+      maxFxAgeDays,
+    });
 
-      avgExcessReturnPct = finiteOrNull(meanA * annFactor * 100);
-      benchmarkOutperfFreqPct = finiteOrNull((activeR.filter((v) => v > 0).length / activeR.length) * 100);
+    if (benchFxConv.status === 'unavailable_missing_fx' || benchFxConv.status === 'unavailable_stale_fx') {
+      unavailableReasons.benchmark =
+        benchFxConv.note ||
+        `Benchmark currency (${benchNormCcy}→${reportingCurrency}) cannot be converted due to missing or stale historical FX.`;
+    } else if (benchFxConv.points.length > 1) {
+      const benchPeriodic = resampleSeries(benchFxConv.points, frequency);
+      const benchReturns = computePeriodicReturns(benchPeriodic);
+      const pairs = alignReturnPairsByDate(periodicReturns, benchReturns);
+      pairedObservationCount = pairs.length;
 
-      if (stdA !== null && stdA > 0) {
-        trackingErrorPct = finiteOrNull(stdA * Math.sqrt(annFactor) * 100);
-        informationRatio = finiteOrNull((meanA / stdA) * Math.sqrt(annFactor));
-      }
+      if (pairs.length >= 6) {
+        const fR = pairs.map((p) => p.fundRet);
+        const bR = pairs.map((p) => p.benchRet);
+        const activeR = pairs.map((p) => p.fundRet - p.benchRet);
+        const meanF = computeSampleMean(fR)!;
+        const meanB = computeSampleMean(bR)!;
+        const meanA = computeSampleMean(activeR)!;
+        const stdF = computeSampleStdDev(fR);
+        const stdB = computeSampleStdDev(bR);
+        const stdA = computeSampleStdDev(activeR);
 
-      const cov =
-        pairs.reduce((acc, p) => acc + (p.fundRet - meanF) * (p.benchRet - meanB), 0) /
-        (pairs.length - 1);
-      const varB = stdB !== null ? stdB ** 2 : 0;
+        const ZERO_EPS = 1e-12;
+        avgExcessReturnPct = Math.abs(meanA) <= ZERO_EPS ? 0 : finiteOrNull(meanA * annFactor * 100);
+        benchmarkOutperfFreqPct = finiteOrNull(
+          (activeR.filter((v) => v > ZERO_EPS).length / activeR.length) * 100
+        );
 
-      if (varB > 0) {
-        beta = finiteOrNull(cov / varB);
-        if (stdF !== null && stdF > 0 && stdB !== null && stdB > 0) {
-          correlation = finiteOrNull(cov / (stdF * stdB));
+        if (stdA !== null) {
+          if (stdA <= ZERO_EPS) {
+            trackingErrorPct = 0;
+            informationRatio = null;
+          } else {
+            trackingErrorPct = finiteOrNull(stdA * Math.sqrt(annFactor) * 100);
+            informationRatio = finiteOrNull((meanA / stdA) * Math.sqrt(annFactor));
+          }
         }
-      } else {
-        unavailableReasons.beta = 'Benchmark variance is zero.';
-      }
+
+        const cov =
+          pairs.reduce((acc, p) => acc + (p.fundRet - meanF) * (p.benchRet - meanB), 0) /
+          (pairs.length - 1);
+        const varB = stdB !== null ? stdB ** 2 : 0;
+
+        if (varB > ZERO_EPS) {
+          beta = finiteOrNull(cov / varB);
+          if (stdF !== null && stdF > ZERO_EPS && stdB !== null && stdB > ZERO_EPS) {
+            correlation = finiteOrNull(cov / (stdF * stdB));
+          }
+        } else {
+          unavailableReasons.beta = 'Benchmark variance is zero.';
+        }
 
       if (rfPeriodic !== null && beta !== null) {
         const excessF = meanF - rfPeriodic;
@@ -781,8 +990,11 @@ export function computeStrategyMetrics(params: {
       if (upsideCapturePct !== null && downsideCapturePct !== null) {
         captureSpreadPct = finiteOrNull(upsideCapturePct - downsideCapturePct);
       }
+      } else {
+        unavailableReasons.benchmark = 'Fewer than 6 date-aligned benchmark return pairs.';
+      }
     } else {
-      unavailableReasons.benchmark = 'Fewer than 6 date-aligned benchmark return pairs.';
+      unavailableReasons.benchmark = 'Benchmark has fewer than 2 valid FX-converted observations.';
     }
   } else {
     unavailableReasons.benchmark = 'No benchmark series selected.';
@@ -813,6 +1025,8 @@ export function computeStrategyMetrics(params: {
     fxApplied,
     fxStatus: fxConv.status,
     fxNote: fxConv.note,
+    fxDiagnostics: fxConv.diagnostics,
+    ...nativeSummary,
     isPriceOnlyNav: navSeries?.isPriceOnly ?? true,
     observationCount: effectiveSeries.length,
     startDate,

@@ -271,6 +271,31 @@ const FundDetailView: React.FC<FundDetailViewProps> = ({
           <div className="border border-[#1C1D1F]/10 p-2"><p className="text-[9px] uppercase text-[#5A5D64]">Sharpe</p><p className="font-bold">{quantMetrics.sharpeRatio !== null ? quantMetrics.sharpeRatio.toFixed(2) : 'N/A'}</p></div>
           <div className="border border-[#1C1D1F]/10 p-2"><p className="text-[9px] uppercase text-[#5A5D64]">Sortino</p><p className="font-bold">{quantMetrics.sortinoRatio !== null ? quantMetrics.sortinoRatio.toFixed(2) : 'N/A'}</p></div>
         </div>
+        {(quantMetrics.fxStatus === 'unavailable_missing_fx' || quantMetrics.fxStatus === 'unavailable_stale_fx') && (
+          <div className="border-l-4 border-amber-700 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-[11px] text-amber-950 dark:text-amber-200 space-y-1">
+            <p>
+              <strong>Reporting Currency ({state.preferences.defaultCurrency}) Unavailable — N/A:</strong>{' '}
+              Historical FX conversion is missing or stale. Native {quantMetrics.currency || 'local'} figures are shown strictly separately below and are <strong>never</strong> substituted into {state.preferences.defaultCurrency}.
+            </p>
+            {(quantMetrics.nativeCumulativeReturnPct != null || quantMetrics.nativeReturn1Y != null) && (
+              <p className="font-mono text-[10.5px]">
+                Native ({quantMetrics.currency}) Reference → Cum: {quantMetrics.nativeCumulativeReturnPct?.toFixed(2) ?? 'N/A'}% · 1Y: {quantMetrics.nativeReturn1Y?.toFixed(2) ?? 'N/A'}% · 3Y CAGR: {quantMetrics.nativeCagr3Y?.toFixed(2) ?? 'N/A'}% · Vol: {quantMetrics.nativeAnnualisedVolatilityPct?.toFixed(2) ?? 'N/A'}% · Max DD: {quantMetrics.nativeMaxDrawdownPct?.toFixed(2) ?? 'N/A'}%
+              </p>
+            )}
+          </div>
+        )}
+        {quantMetrics.fxDiagnostics && quantMetrics.fxStatus === 'converted_historical' && (
+          <div className="border border-sky-700/30 bg-sky-50/50 dark:bg-sky-950/20 px-3 py-2 text-[11px] font-mono tabular-nums space-y-1">
+            <p>
+              <strong>FX Conversion Diagnostics:</strong> {quantMetrics.fxDiagnostics.pairLabel} · Coverage: {quantMetrics.fxDiagnostics.coveragePct ?? 'N/A'}% · Carried-forward: {quantMetrics.fxDiagnostics.carriedForwardCount} (max age {quantMetrics.fxDiagnostics.oldestCarriedForwardAgeDays ?? 0}d)
+            </p>
+            {quantMetrics.fxDiagnostics.domesticTotalReturnPct !== null && (
+              <p>
+                Return Decomposition → Domestic: {quantMetrics.fxDiagnostics.domesticTotalReturnPct?.toFixed(2)}% + FX: {quantMetrics.fxDiagnostics.fxTotalReturnPct?.toFixed(2) ?? 'N/A'}% + Interaction: {quantMetrics.fxDiagnostics.interactionReturnPct?.toFixed(2) ?? 'N/A'}% = Reporting: {quantMetrics.fxDiagnostics.reportingTotalReturnPct?.toFixed(2) ?? 'N/A'}%
+              </p>
+            )}
+          </div>
+        )}
         {(quantMetrics.fxNote || quantMetrics.unavailableReasons.sharpeRatio) && (
           <p className="text-[11px] text-[#5A5D64] dark:text-[#A8A29E]">
             {quantMetrics.fxNote ? `${quantMetrics.fxNote} ` : ''}

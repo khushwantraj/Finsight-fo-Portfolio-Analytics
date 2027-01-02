@@ -26,7 +26,11 @@ export type Page =
   | 'researchDocuments'
   | 'researchDataQuality'
   | 'researchMethodology'
-  | 'researchSettings';
+  | 'researchSettings'
+  | 'fundComparison'
+  | 'researchEvidence'
+  | 'researchFindings'
+  | 'researchReport';
 
 export type SupportedCurrency = 'INR' | 'USD';
 

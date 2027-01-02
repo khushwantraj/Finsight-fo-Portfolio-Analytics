@@ -49,3 +49,17 @@ Status Classification:
 - Research Settings (10 currencies, live ECB FX pair check) — **Completed and verified**
 - Public Research Case Study Demo (isolated read-only mode) — **Completed and verified**
 - Authenticated Cloud Sync (Firestore) for Research workspace — **Not implemented** (deferred to keep existing `firestore.rules` untouched in Phase 1)
+
+
+---
+
+## Phase 2.5 Verified Update (Engine v2.5.0)
+- **Historical FX Integrity (Defect 1)**: `COMPLETED AND VERIFIED` — missing/stale historical FX never substitutes INR metrics into GBP; returns `null`/`N/A` while preserving `native*` reference figures and `fxDiagnostics`.
+- **Point-in-Time History Safeguards (Defect 2)**: `COMPLETED AND VERIFIED` — `asOfDate` filters NAV observations, FX rates, benchmarks, and factsheet `publicationDate`; 60 monthly points => `null` 5Y CAGR, 61 points => valid 5Y CAGR; future-inception strategies excluded.
+- **UK Investor Accessibility Enforcement (Defect 3)**: `COMPLETED AND VERIFIED` — `tpl_uk_india_equity` enables mandatory `c_uk_access`; disabling flags `accessibilityBypassed` + `modifiedFromTemplate` with justification input while preserving the default template.
+- **Public Showcase Isolation (Defect 4)**: `COMPLETED AND VERIFIED` — frozen `publishedShowcaseState` separated from `sandboxResearchState` and private workspace; analyst-controlled status (`Research in Preparation`).
+- **Data Quality Severity Reconciliation (Defect 5)**: `COMPLETED AND VERIFIED` — `totalFindings === criticalErrors + warnings + informationalNotices`, overlapping category tags visually separated.
+- **Empty-Set Jaccard Stability (Defect 6)**: `COMPLETED AND VERIFIED` — `computeJaccardSimilarity([], [])` returns `null` (`N/A`), never `100%`; non-binding criteria flagged explicitly.
+- **Screening Run Identification & Governance (Defect 7)**: `COMPLETED AND VERIFIED` — `engineVersion: '2.5.0'`, unique `displayTitle`, `calculationContext`, comparison diff flags, disabled-rule visibility, zero-entering funnel `N/A`, and legacy pre-v2.5 re-run link.
+- **17-Sheet XLSX Export Numeric Formatting**: `COMPLETED AND VERIFIED` — percentages stored numerically as decimals (`1.50%` => `0.015`, format `0.00%`), missing values as `'N/A'`, frozen headers, and snapshot reconciliation.
+- **WebGL Fallback Resilience**: `COMPLETED AND VERIFIED` — `WealthTrajectory3D` falls back cleanly to 2D Recharts when WebGL context creation fails.

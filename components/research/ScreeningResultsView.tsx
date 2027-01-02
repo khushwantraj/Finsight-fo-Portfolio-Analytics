@@ -162,11 +162,38 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="border-b-2 border-[#1C1D1F] dark:border-[#F3EFE6]/75 pb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="space-y-1">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F4C81] dark:text-sky-400">
-            Snapshot {run.runId} · v{run.methodologyVersion} · As-Of {run.asOfDate} · {run.reportingCurrency}
+            Snapshot {run.runId} · Engine v{run.engineVersion || '1.0.0'} · Methodology v{run.methodologyVersion} · As-Of {run.asOfDate} · {run.reportingCurrency}
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-none mt-1">{run.methodologyName}</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-none">
+            {run.displayTitle || `${run.methodologyName} (${run.asOfDate}, ${run.reportingCurrency})`}
+          </h1>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {run.isLegacyPreV25 && (
+              <span className="inline-flex items-center gap-2 border border-amber-700 bg-amber-50 dark:bg-amber-950/35 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase text-amber-900 dark:text-amber-200">
+                <span>Legacy Pre-v2.5 Snapshot — Re-Run Recommended</span>
+                <button type="button" onClick={onOpenScreener} className="underline hover:no-underline">
+                  Re-Run Under Current Engine
+                </button>
+              </span>
+            )}
+            {run.modifiedFromTemplate && (
+              <span className="border border-sky-700 bg-sky-50 dark:bg-sky-950/35 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase text-sky-900 dark:text-sky-200">
+                Modified From Default Template
+              </span>
+            )}
+            {run.accessibilityBypassed && (
+              <span className="border border-red-700 bg-red-50 dark:bg-red-950/35 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase text-red-900 dark:text-red-200">
+                Warning: Mandatory UK Accessibility Rule Bypassed
+              </span>
+            )}
+            {run.overrideMetadata?.isOverride && (
+              <span className="border border-red-800 bg-red-100 dark:bg-red-950/50 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase text-red-950 dark:text-red-200">
+                Mandatory Rule Override Active — Not Mandate Compliant
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {runs.length > 1 && (
@@ -174,11 +201,11 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
               aria-label="Select screening run"
               value={run.runId}
               onChange={(e) => onSelectRun(e.target.value)}
-              className="border border-[#1C1D1F]/35 bg-white dark:bg-[#1C1D20] px-2.5 py-1.5 font-mono text-[10px]"
+              className="border border-[#1C1D1F]/35 bg-white dark:bg-[#1C1D20] px-2.5 py-1.5 font-mono text-[10px] max-w-xs"
             >
               {runs.map((r) => (
                 <option key={r.runId} value={r.runId}>
-                  {r.methodologyName} · {r.asOfDate} ({r.passedCount}P/{r.excludedCount}E)
+                  {r.displayTitle || `${r.methodologyName} · ${r.asOfDate} · ${r.reportingCurrency}`} ({r.passedCount}P/{r.excludedCount}E)
                 </option>
               ))}
             </select>
@@ -191,6 +218,19 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
           </button>
         </div>
       </div>
+
+      {run.overrideMetadata?.isOverride && (
+        <div className="border-l-4 border-red-700 bg-red-50 dark:bg-red-950/35 px-4 py-2.5 text-xs text-red-950 dark:text-red-200">
+          <strong>Rule Override Recorded ({run.overrideMetadata.effectiveDate}):</strong>{' '}
+          {run.overrideMetadata.overriddenRuleLabels.join(', ')}. Justification: <em>{run.overrideMetadata.justification}</em>.
+        </div>
+      )}
+
+      {run.results.some((r) => r.metrics.fxStatus === 'unavailable_missing_fx' || r.metrics.fxStatus === 'unavailable_stale_fx') && (
+        <div className="border-l-4 border-amber-700 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-950 dark:text-amber-200">
+          <strong>Reporting Currency Conversion Unavailable ({run.reportingCurrency}):</strong> One or more strategies lack verified historical FX rates as of {run.asOfDate}. Reporting-currency returns, volatility, drawdown, and ratios are strictly displayed as <strong>N/A</strong> — native currency figures are never silently substituted into {run.reportingCurrency}.
+        </div>
+      )}
 
       {feedback && (
         <div role="status" className="border border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 font-mono text-[11px] text-emerald-900 dark:text-emerald-200">
@@ -226,9 +266,16 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
       <section className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-4 space-y-3 text-xs">
         <div className="flex flex-wrap justify-between gap-2">
           <h2 className="font-serif text-xl font-bold">Dynamic Screening Funnel</h2>
-          <span className="font-mono text-[10px] uppercase text-[#5A5D64]">
-            Reconciliation: {run.passedCount} + {run.excludedCount} + {run.insufficientDataCount} + {run.pendingReviewCount} = {run.universeCount}
-          </span>
+          <div className="flex flex-col sm:items-end font-mono text-[10px] uppercase text-[#5A5D64]">
+            <span>
+              Overall Outcome: {run.passedCount} + {run.excludedCount} + {run.insufficientDataCount} + {run.pendingReviewCount} = {run.universeCount}
+            </span>
+            {run.sequentialSummary && (
+              <span>
+                Sequential Funnel: {run.sequentialSummary.passedCount}P / {run.sequentialSummary.excludedCount}E / {run.sequentialSummary.insufficientDataCount}I / {run.sequentialSummary.pendingReviewCount}R
+              </span>
+            )}
+          </div>
         </div>
         <div className="space-y-2">
           {run.funnel.map((st) => {
@@ -238,7 +285,7 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
                 <div className="flex flex-wrap justify-between gap-2 font-mono text-[10.5px]">
                   <span className="font-bold uppercase">{st.label}</span>
                   <span>
-                    In: {st.entering} → Pass: <strong>{st.passing}</strong> · Excl: {st.excluded} · Insuff: {st.insufficientData} · Rev: {st.pendingReview} ({st.cumulativeRetentionPct ?? 0}%)
+                    In: {st.entering} → Pass: <strong>{st.passing}</strong> · Excl: {st.excluded} · Insuff: {st.insufficientData} · Rev: {st.pendingReview} ({st.entering === 0 || st.cumulativeRetentionPct == null ? 'N/A' : `${st.cumulativeRetentionPct}%`})
                   </span>
                 </div>
                 <div className="h-3 bg-[#EFECE5] dark:bg-[#232428] overflow-hidden">
@@ -259,18 +306,30 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
               aria-label="Compare run"
               value={compareRunId}
               onChange={(e) => setCompareRunId(e.target.value)}
-              className="border border-[#1C1D1F]/30 bg-[#F7F5F0] dark:bg-[#141416] px-2 py-1"
+              className="border border-[#1C1D1F]/30 bg-[#F7F5F0] dark:bg-[#141416] px-2 py-1 max-w-sm"
             >
               <option value="">Select run to compare...</option>
               {runs.filter((r) => r.runId !== run.runId).map((r) => (
-                <option key={r.runId} value={r.runId}>{r.methodologyName} ({r.asOfDate})</option>
+                <option key={r.runId} value={r.runId}>
+                  {r.displayTitle || `${r.methodologyName} (${r.asOfDate}, ${r.reportingCurrency})`}
+                </option>
               ))}
             </select>
           </div>
           {runDiff && (
-            <p className="font-mono text-[11px]">
-              Jaccard Shortlist Similarity: <strong>{runDiff.jaccardShortlist}%</strong> · Changed outcomes: <strong>{runDiff.changedClassifications.length}</strong> · Added: {runDiff.addedStrategies.length} · Removed: {runDiff.removedStrategies.length}
-            </p>
+            <div className="space-y-1.5">
+              <p className="font-mono text-[11px]">
+                Jaccard Shortlist Similarity:{' '}
+                <strong>{runDiff.jaccardShortlist === null ? 'N/A (both shortlists empty)' : `${runDiff.jaccardShortlist}%`}</strong>{' '}
+                · Changed outcomes: <strong>{runDiff.changedClassifications.length}</strong> · Added: {runDiff.addedStrategies.length} · Removed: {runDiff.removedStrategies.length}
+              </p>
+              <div className="flex flex-wrap gap-1.5 font-mono text-[9.5px] uppercase">
+                {runDiff.currencyChanged && <span className="border border-amber-700 px-1.5 py-0.5 text-amber-800 dark:text-amber-300">Currency Changed</span>}
+                {runDiff.asOfDateChanged && <span className="border border-amber-700 px-1.5 py-0.5 text-amber-800 dark:text-amber-300">As-Of Date Changed</span>}
+                {runDiff.benchmarkChanged && <span className="border border-amber-700 px-1.5 py-0.5 text-amber-800 dark:text-amber-300">Benchmark Changed</span>}
+                {runDiff.engineChanged && <span className="border border-sky-700 px-1.5 py-0.5 text-sky-900 dark:text-sky-300">Engine Version Changed</span>}
+              </div>
+            </div>
           )}
         </section>
       )}
@@ -364,6 +423,24 @@ const ScreeningResultsView: React.FC<ScreeningResultsViewProps> = ({
                 </span>
               </div>
             ))}
+            {(() => {
+              const disabled: Array<{ criterionId: string; label: string; mandatory: boolean }> = [];
+              const collectDisabled = (g: ScreeningRunSnapshot['methodologyCopy']['rootGroup']) => {
+                for (const c of g.criteria) {
+                  if (!c.enabled) disabled.push({ criterionId: c.criterionId, label: c.label, mandatory: c.mandatory });
+                }
+                for (const ng of g.nestedGroups || []) collectDisabled(ng);
+              };
+              collectDisabled(run.methodologyCopy.rootGroup);
+              return disabled.map((d) => (
+                <div key={d.criterionId} className="py-1.5 flex flex-wrap justify-between gap-2 opacity-75">
+                  <span><strong>{d.label}</strong> {d.mandatory ? '(Mandatory rule)' : '(Optional rule)'}</span>
+                  <span className="text-[#5A5D64] font-bold">
+                    DISABLED — <span className="font-sans font-normal">Rule disabled in this snapshot and not evaluated.</span>
+                  </span>
+                </div>
+              ));
+            })()}
           </div>
         </section>
       )}

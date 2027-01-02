@@ -26,3 +26,11 @@ Clicking **"Create a Private Copy of This Research Project"** deep-clones the sh
 
 ## Static Publication Package Export
 `buildPublicationPackage()` in `utils/research/researchExports.ts` generates a versioned, sanitized JSON publication snapshot excluding personal holdings, emails, KYC data, private notes, and API keys.
+
+
+---
+
+## Phase 2.5 Publication Governance
+- Published showcase snapshot is frozen (`Object.freeze(createPublicCaseStudyDemoState())`) and strictly isolated from temporary sandbox sessions and private user research.
+- Showcase publication status is analyst-controlled (defaults to `Research in Preparation`) and never auto-promoted by visitor sandbox actions.
+- 17-sheet XLSX export stores percentages numerically as decimals (`0.015` with `0.00%` format), freezes header rows (`ySplit: 1`), and documents `Execution Date`, `Methodology Version`, `Benchmark`, and `Workbook Value Mode` in `01_Read_Me`.

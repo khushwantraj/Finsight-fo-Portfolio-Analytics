@@ -478,16 +478,24 @@ export function computeResearchAudit(
   }
 
   // Reconciled exact counts — single source of truth!
+  // Primary severities are mutually exclusive: totalFindings === criticalErrors + warnings + informationalNotices.
+  // Secondary classifications (missing, stale, unverified, conflicting, methodological_limitation) MAY overlap
+  // and must NOT be added to totalFindings.
+  const criticalErrors = findings.filter((f) => f.severity === 'error').length;
+  const warnings = findings.filter((f) => f.severity === 'warning').length;
+  const informationalNotices = findings.filter((f) => f.severity === 'info').length;
   const summary: ResearchAuditSummary = {
-    totalFindings: findings.length,
-    criticalErrors: findings.filter((f) => f.severity === 'error').length,
-    warnings: findings.filter((f) => f.severity === 'warning').length,
-    informationalNotices: findings.filter((f) => f.severity === 'info').length,
+    totalFindings: criticalErrors + warnings + informationalNotices,
+    criticalErrors,
+    warnings,
+    informationalNotices,
     methodologicalLimitations: findings.filter((f) => f.category === 'methodological_limitation').length,
     missingInformation: findings.filter((f) => f.category === 'missing_information').length,
     staleData: findings.filter((f) => f.category === 'stale_data').length,
     unverifiedClassifications: findings.filter((f) => f.category === 'unverified_classification').length,
     conflictingInformation: findings.filter((f) => f.category === 'conflicting_information').length,
+    overlappingNote:
+      'Total Unique Findings equals Critical Errors + Warnings + Informational Notices. Secondary categories can overlap on the same finding and must not be summed into the total.',
   };
 
   const legacyWarnings: ResearchDataQualityWarning[] = findings.map((f) => ({

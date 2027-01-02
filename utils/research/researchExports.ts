@@ -16,36 +16,47 @@ const safe = (val: unknown): string | number => {
   return sanitizeXlsxText(String(val));
 };
 
-const safePct = (val: number | null | undefined): string => {
+type SheetCell = string | number | XLSX.CellObject;
+
+const numPct = (val: number | null | undefined): SheetCell => {
   if (val === null || val === undefined || !Number.isFinite(val)) return 'N/A';
-  return `${val.toFixed(2)}%`;
+  return { t: 'n', v: Math.round((val / 100) * 1e6) / 1e6, z: '0.00%' };
 };
 
-function makeSheet(rows: Array<Array<string | number>>, colWidths?: number[]): XLSX.WorkSheet {
+function makeSheet(rows: Array<Array<SheetCell>>, colWidths?: number[]): XLSX.WorkSheet {
   const ws = XLSX.utils.aoa_to_sheet(rows);
   if (colWidths && colWidths.length > 0) {
     ws['!cols'] = colWidths.map((wch) => ({ wch }));
   } else if (rows[0]) {
-    ws['!cols'] = rows[0].map((h) => ({ wch: Math.max(14, Math.min(44, String(h).length + 6)) }));
+    ws['!cols'] = rows[0].map((h) => {
+      const label = typeof h === 'object' && h !== null ? String(h.v ?? '') : String(h);
+      return { wch: Math.max(14, Math.min(44, label.length + 6)) };
+    });
   }
   if (rows.length > 1 && rows[0].length > 0) {
     const lastCol = XLSX.utils.encode_col(rows[0].length - 1);
     ws['!autofilter'] = { ref: `A1:${lastCol}${rows.length}` };
+  }
+  if (rows.length > 0) {
+    (ws as XLSX.WorkSheet & { '!views'?: Array<Record<string, unknown>> })['!views'] = [
+      { state: 'frozen', ySplit: 1 },
+    ];
   }
   return ws;
 }
 
 /**
  * Generates a genuine native 17-sheet institutional XLSX workbook.
- * Never fabricates missing values (outputs "N/A"), neutralizes formula injection
- * on untrusted text cells, and wraps SheetJS ArrayBuffer output in Uint8Array.
+ * Never fabricates missing values (outputs "N/A"), stores percentages numerically
+ * as decimals with Excel number format 0.00% (e.g. 1.50% -> 0.015), neutralizes
+ * formula injection on untrusted text cells, and returns Uint8Array bytes.
  */
 export function buildInstitutionalResearchWorkbookBytes(params: {
   state: ResearchWorkspaceState;
   activeRun?: ScreeningRunSnapshot | null;
   projectTitle?: string;
   author?: string;
-  sensitivityRows?: Array<{ threshold: number; qualifyingCount: number; jaccardSimilarity: number }>;
+  sensitivityRows?: Array<{ threshold: number; qualifyingCount: number; jaccardSimilarity: number | null }>;
 }): Uint8Array {
   const {
     state,
@@ -73,25 +84,34 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         ['Platform', 'FinSight — Investment Research & Portfolio Intelligence Platform'],
         ['Author', safe(author)],
         ['Export Generated At', nowIso],
+        ['Execution Date', safe(latestRun?.executedAt || nowIso)],
         ['Research As-Of Date', safe(dates.researchAsOfDate)],
         ['Latest NAV Date', safe(dates.latestNavDate)],
         ['Latest Benchmark Date', safe(dates.latestBenchmarkDate)],
         ['Latest FX Date', safe(dates.latestFxDate)],
         ['Data Retrieval Timestamp', safe(dates.dataRetrievalTimestamp)],
         ['Reporting Currency', safe(latestRun?.reportingCurrency || state.preferences.defaultCurrency)],
-        ['Risk-Free Rate (%)', safe(latestRun?.riskFreeRatePct ?? state.riskFreeRatePct)],
+        ['Benchmark', safe(latestRun?.calculationContext?.benchmarkId || mandate?.targetBenchmark || 'Not configured')],
+        ['Risk-Free Rate', numPct(latestRun?.riskFreeRatePct ?? state.riskFreeRatePct)],
         ['Risk-Free Rate Source', safe(latestRun?.riskFreeRateSource || state.riskFreeRateSource || 'Not configured')],
         ['Total Strategies (Level 1)', state.strategies.length],
         ['Total Share Classes (Level 2)', state.shareClasses.length],
         ['Total Exchange Listings (Level 3)', state.listings.length],
-        ['Audit Total Findings', audit.summary.totalFindings],
+        ['Audit Total Unique Findings', audit.summary.totalFindings],
         ['Audit Critical Errors', audit.summary.criticalErrors],
         ['Audit Warnings', audit.summary.warnings],
+        ['Audit Informational Notices', audit.summary.informationalNotices],
+        ['Audit Overlapping Categories Note', safe(audit.summary.overlappingNote)],
+        ['Methodology Version', safe(latestRun?.methodologyVersion != null ? `v${latestRun.methodologyVersion}` : 'N/A')],
+        ['Screening Engine Version', safe(latestRun?.engineVersion || '2.5.0')],
+        ['Screening Run Display Title', safe(latestRun?.displayTitle || latestRun?.methodologyName)],
+        ['Workbook Value Mode', 'Audited static snapshot values with native numeric percentage cells (e.g. 1.50% stored as 0.015 with 0.00% format).'],
         ['Missing-Data Convention', 'Missing values are strictly exported as N/A and never replaced with 0.'],
+        ['FX Unavailability Convention', 'When historical FX is missing/stale for a non-native reporting currency, metrics output N/A (never native figures).'],
         ['Fee Convention', 'NAV returns are assumed net of ongoing charges; OCF is never deducted twice.'],
         ['Endorsement Disclaimer', 'Independent educational & research prototype. Not endorsed by or affiliated with TAM Asset Management.'],
       ],
-      [34, 72]
+      [34, 78]
     ),
     '01_Read_Me'
   );
@@ -156,7 +176,7 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         safe(s.domicile),
         safe(s.fundStatus),
         safe(s.inceptionDate),
-        safe(computeFundAgeYears(s.inceptionDate)),
+        safe(computeFundAgeYears(s.inceptionDate, latestRun?.asOfDate ? new Date(`${latestRun.asOfDate}T00:00:00Z`) : new Date())),
         safe(s.benchmark),
         safe(s.totalAum),
         safe(s.aumCurrency),
@@ -203,9 +223,9 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         safe(c.latestNav),
         safe(c.navDate),
         safe(c.navObservationCount),
-        safePct(c.ongoingChargesPct),
-        safePct(c.terPct),
-        safePct(c.amcFeePct),
+        numPct(c.ongoingChargesPct),
+        numPct(c.terPct),
+        numPct(c.amcFeePct),
         safe(c.verificationStatus),
       ]),
     ]),
@@ -250,17 +270,17 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         safe(r.officialName),
         safe(r.selectedShareClassName),
         safe(r.metrics.fxStatus),
-        safePct(r.metrics.return1M),
-        safePct(r.metrics.return3M),
-        safePct(r.metrics.return6M),
-        safePct(r.metrics.returnYtd),
-        safePct(r.metrics.return1Y),
-        safePct(r.metrics.cagr3Y),
-        safePct(r.metrics.cagr5Y),
-        safePct(r.metrics.cagr10Y),
-        safePct(r.metrics.cagrSinceInception),
-        safePct(r.metrics.cumulativeReturnPct),
-        safePct(r.metrics.pctPositiveMonths),
+        numPct(r.metrics.return1M),
+        numPct(r.metrics.return3M),
+        numPct(r.metrics.return6M),
+        numPct(r.metrics.returnYtd),
+        numPct(r.metrics.return1Y),
+        numPct(r.metrics.cagr3Y),
+        numPct(r.metrics.cagr5Y),
+        numPct(r.metrics.cagr10Y),
+        numPct(r.metrics.cagrSinceInception),
+        numPct(r.metrics.cumulativeReturnPct),
+        numPct(r.metrics.pctPositiveMonths),
       ]),
     ]),
     '06_Performance'
@@ -274,17 +294,17 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
       ...(latestRun?.results || []).map((r) => [
         safe(r.strategyId),
         safe(r.officialName),
-        safePct(r.metrics.annualisedVolatilityPct),
-        safePct(r.metrics.downsideDeviationPct),
-        safePct(r.metrics.drawdown.maxDrawdownPct),
+        numPct(r.metrics.annualisedVolatilityPct),
+        numPct(r.metrics.downsideDeviationPct),
+        numPct(r.metrics.drawdown.maxDrawdownPct),
         safe(r.metrics.drawdown.peakDate),
         safe(r.metrics.drawdown.troughDate),
         safe(r.metrics.drawdown.recoveryDate),
         r.metrics.drawdown.isUnrecovered ? 'Yes' : 'No',
-        safePct(r.metrics.var95Pct),
-        safePct(r.metrics.cvar95Pct),
-        safePct(r.metrics.var99Pct),
-        safePct(r.metrics.cvar99Pct),
+        numPct(r.metrics.var95Pct),
+        numPct(r.metrics.cvar95Pct),
+        numPct(r.metrics.var99Pct),
+        numPct(r.metrics.cvar99Pct),
         safe(r.metrics.skewness),
         safe(r.metrics.excessKurtosis),
       ]),
@@ -300,12 +320,12 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
       ...(latestRun?.results || []).map((r) => [
         safe(r.strategyId),
         safe(r.officialName),
-        safePct(r.metrics.riskFreeRatePctUsed),
+        numPct(r.metrics.riskFreeRatePctUsed),
         safe(r.metrics.sharpeRatio),
         safe(r.metrics.sortinoRatio),
         safe(r.metrics.calmarRatio),
         safe(r.metrics.treynorRatio),
-        safePct(r.metrics.mSquaredPct),
+        numPct(r.metrics.mSquaredPct),
         safe(r.metrics.omegaRatio),
         safe(r.metrics.informationRatio),
       ]),
@@ -321,13 +341,13 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
       ...state.shareClasses.map((c) => [
         safe(c.shareClassId),
         safe(c.shareClassName),
-        safePct(c.ongoingChargesPct),
-        safePct(c.terPct),
-        safePct(c.amcFeePct),
-        safePct(c.transactionCostsPct),
-        safePct(c.performanceFeePct),
-        safePct(c.entryChargePct),
-        safePct(c.exitChargePct),
+        numPct(c.ongoingChargesPct),
+        numPct(c.terPct),
+        numPct(c.amcFeePct),
+        numPct(c.transactionCostsPct),
+        numPct(c.performanceFeePct),
+        numPct(c.entryChargePct),
+        numPct(c.exitChargePct),
         'Missing fees displayed as N/A (never 0.00%). NAV returns already reflect ongoing charges.',
       ]),
     ]),
@@ -346,12 +366,12 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         r.metrics.pairedObservationCount,
         safe(r.metrics.beta),
         safe(r.metrics.correlation),
-        safePct(r.metrics.trackingErrorPct),
-        safePct(r.metrics.jensensAlphaPct),
-        safePct(r.metrics.avgExcessReturnPct),
-        safePct(r.metrics.upsideCapturePct),
-        safePct(r.metrics.downsideCapturePct),
-        safePct(r.metrics.captureSpreadPct),
+        numPct(r.metrics.trackingErrorPct),
+        numPct(r.metrics.jensensAlphaPct),
+        numPct(r.metrics.avgExcessReturnPct),
+        numPct(r.metrics.upsideCapturePct),
+        numPct(r.metrics.downsideCapturePct),
+        numPct(r.metrics.captureSpreadPct),
       ]),
     ]),
     '10_Benchmark_Analysis'
@@ -372,7 +392,7 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         r.passedRuleIds.length,
         r.failedRuleIds.length,
         r.missingRuleIds.length,
-        `${r.completenessPct}%`,
+        numPct(r.completenessPct),
         safe(r.flags.join(', ') || 'None'),
         safe(r.lastObservationDate),
       ]),
@@ -427,7 +447,11 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
     wb,
     makeSheet([
       ['Threshold Value', 'Qualifying Strategies', 'Jaccard Similarity (%)'],
-      ...sensitivityRows.map((row) => [row.threshold, row.qualifyingCount, row.jaccardSimilarity]),
+      ...sensitivityRows.map((row) => [
+        row.threshold,
+        row.qualifyingCount,
+        row.jaccardSimilarity === null ? 'N/A' : numPct(row.jaccardSimilarity),
+      ]),
     ]),
     '14_Sensitivity_Analysis'
   );
@@ -449,6 +473,7 @@ export function buildInstitutionalResearchWorkbookBytes(params: {
         safe(f.suggestedResolution),
         safe(f.resolutionStatus),
       ]),
+      ['RECONCILIATION', 'primary_severity_invariant', 'info', 'SUMMARY', 'Portfolio Audit', 'totalFindings', `Primary totals: ${audit.summary.criticalErrors} critical + ${audit.summary.warnings} warnings + ${audit.summary.informationalNotices} info = ${audit.summary.totalFindings} unique findings.`, safe(audit.summary.overlappingNote), 'Do not sum overlapping secondary category tags into totalFindings.', 'verified'],
     ]),
     '15_Data_Quality'
   );

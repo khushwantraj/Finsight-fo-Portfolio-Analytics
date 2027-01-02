@@ -61,3 +61,19 @@ Verified against live Express + Vite dev server at `http://localhost:3000/?autos
 - **Build & Type Check**: `compile_applet` succeeded; `lint_applet` (`tsc --noEmit`) passed with 0 errors.
 - **Headless Chromium Verification (`playwright-cli`)**: Verified Homepage, Research Overview (Light & Dark), Fund Universe, live AMFI add (`122639`, 1,500 daily NAVs), Fund Detail chart, Flagship Mandate (`GBP`), Public Case Study isolation, Research Settings (10 currencies), Command Palette (`Fund Universe`), Personal `INR` preservation, 3D Wealth Terrain (no WebGL crash), and responsive viewports (`1440x900`, `768x1024`, `390x844`, `360x800`) with **0 console errors, 0 warnings**.
 - **API Probe**: `/api/market/mf/122639?full=1` (1,500 rows, latest `₹95.6431` on `2026-12-24`); `/api/market/fx/pair?base=INR&quote=GBP&range=1Y` (256 rows, latest `0.0084266` on `2026-12-24`).
+
+
+---
+
+## Phase 2.5 Testing & Verification Log
+- **Unit & Regression Test Suite**: `npx --yes tsx --test utils/*.test.ts utils/research/*.test.ts services/*.test.ts` — **88 / 88 passed, 0 failed, 8 suites** (`2.1s`).
+  - Covers exact Phase 2.5 FX offset/appreciation/depreciation (`+11.111111%` / `-9.090909%`), missing/future/stale FX, PIT `asOfDate` cutoff, future factsheet exclusion, 60 vs 61 monthly observations, drawdown recovery cutoff, future inception exclusion, UK accessibility enforcement, empty-set Jaccard `null`, exact sample volatility (`-10%, 0%, +10%` => `34.641016%` ann.), misaligned benchmark dates, zero benchmark variance, DQ severity invariant, showcase immutability, run comparison diff flags, share-class deduplication, 17-sheet XLSX reconciliation & numeric percentage cells (`0.015` with `0.00%`), snapshot immutability, methodology version increment, disabled-template preservation, and publication privacy scan.
+- **Live Provider API Probes (`http://localhost:3000`)**:
+  - `AMFI 120716` (`UTI Nifty 50 Index Fund - Direct Plan - Growth`): HTTP `200`, `1,500` daily observations (`2020-11-23` to `2026-12-24`).
+  - `FX GBP/INR 1Y`: HTTP `200`, `256` observations (`2026-01-02` to `2026-12-31`).
+  - `FX GBP/INR 5Y`: HTTP `200`, `1,280` observations (`2021-12-31` to `2026-12-31`).
+  - `FX INR/GBP 5Y`: HTTP `200`, `1,280` observations (`2021-12-31` to `2026-12-31`).
+- **Live Chromium Verification (`playwright-cli`)**:
+  - Verified Showcase (`0` strategies, `Research in Preparation`, analyst-controlled status note) → Start Research Sandbox (isolated banner) → Disable mandatory UK accessibility rule (warning banner + justification input) → Execute Run (`4 Active Rules`) → Screening Results (`Modified From Default Template`, `Warning: Mandatory UK Accessibility Rule Bypassed`, zero-entering funnel `N/A`) → Sensitivity Analysis (`Empty-Set Stability Notice (N/A)`, `Universe: 0 (N/A retention)`) → Return to Published Research + Reload (`0` strategies, `Research in Preparation`, zero contamination).
+  - **Responsive Overflow Check (8 Viewports)**: `1920×1080`, `1440×900`, `1366×768`, `1280×551`, `1024×768`, `768×1024`, `390×844`, `360×800` — **8 / 8 passed (`scrollWidth === innerWidth`)**.
+  - **Console Errors / Warnings**: `0 errors, 0 warnings`.

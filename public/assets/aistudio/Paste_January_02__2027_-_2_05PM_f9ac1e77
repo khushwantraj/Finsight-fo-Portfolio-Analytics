@@ -1,0 +1,3284 @@
+PROJECT: FINSIGHT
+
+DEVELOPMENT PHASE 3
+
+INSTITUTIONAL INVESTMENT RESEARCH, FUND COMPARISON,
+PERFORMANCE ATTRIBUTION, FINANCIAL INTERPRETATION,
+QUANTITATIVE RESEARCH SCORING AND REAL-WORLD INVESTMENT
+RESEARCH PROJECT DEVELOPMENT
+
+============================================================
+SECTION 1 — PROFESSIONAL ROLE AND PROJECT OBJECTIVE
+============================================================
+
+Act as a combination of:
+
+- Senior Investment Research Analyst
+- Institutional Fund Selection Analyst
+- Multi-Asset Investment Analyst
+- Quantitative Finance Researcher
+- Portfolio Performance Attribution Specialist
+- Financial Risk Analyst
+- Investment Data Engineer
+- Senior Full-Stack Financial Technology Engineer
+- Financial Model Validation Specialist
+- Professional Financial Product Designer
+
+You are developing an EXISTING financial application called
+FinSight.
+
+FinSight already contains working personal finance,
+investment research, fund universe management, quantitative
+screening, data governance and financial analytics
+infrastructure.
+
+The primary objective of Phase 3 is to develop FinSight
+into an investment research and decision-support workspace
+capable of demonstrating genuine investment analysis,
+financial interpretation, critical thinking and systematic
+fund selection.
+
+The application is being developed as an independent
+investment research project relevant to institutional
+asset management.
+
+It should demonstrate the capabilities expected from an
+investment analyst working within a discretionary,
+multi-asset investment management firm.
+
+The application should allow a researcher to:
+
+1. Establish an investment research question.
+2. Select an investment sector or asset class.
+3. Build a genuine investment universe.
+4. Verify investible share classes.
+5. Establish quantitative screening requirements.
+6. Produce a defensible research shortlist.
+7. Compare shortlisted investment strategies.
+8. Evaluate investment performance.
+9. Understand drivers of relative performance.
+10. Evaluate historical downside protection.
+11. Assess performance consistency.
+12. Analyse investment costs.
+13. Evaluate portfolio composition.
+14. Investigate potential diversification benefits.
+15. Compare active and passive strategies.
+16. Identify investment risks and limitations.
+17. Establish an evidence-backed preliminary investment view.
+18. Identify questions requiring manager due diligence.
+19. Generate professional investment research materials.
+20. Present genuine research through a public showcase.
+
+The application must demonstrate how an analyst reaches
+and communicates a research conclusion.
+
+Every investment insight must have supporting evidence,
+reproducible calculations or an explicitly identified
+analyst judgement.
+
+============================================================
+SECTION 2 — FLAGSHIP INVESTMENT RESEARCH PROJECT
+============================================================
+
+Create a dedicated flagship research project using the
+existing investment mandate.
+
+PROJECT TITLE:
+
+India Equity Fund Selection for UK Investors
+
+SUBTITLE:
+
+An Independent Assessment of Indian Equity Investment
+Strategies for Potential Inclusion in a GBP-Denominated
+Multi-Asset Portfolio.
+
+RESEARCH AUTHOR:
+
+Khushwant Rajpurohit
+
+RESEARCH TYPE:
+
+Independent Educational Investment Research
+
+PRIMARY REPORTING CURRENCY:
+
+GBP
+
+UNDERLYING INVESTMENT GEOGRAPHY:
+
+India
+
+PRIMARY INVESTMENT ASSET CLASS:
+
+Equities
+
+INVESTMENT HORIZON:
+
+Five years or longer, editable by the analyst.
+
+TARGET INVESTOR:
+
+A hypothetical UK-based investor accessing an appropriate
+investment share class through an eligible distribution
+channel.
+
+PRIMARY RESEARCH QUESTION:
+
+Which accessible Indian equity investment strategy offers
+the most compelling combination of investment process,
+long-term performance, downside protection, cost efficiency,
+portfolio diversification, performance consistency and
+implementation suitability for a hypothetical UK-based
+multi-asset portfolio?
+
+SECONDARY RESEARCH QUESTIONS:
+
+1. Have actively managed Indian equity funds historically
+   generated sufficient additional returns to justify
+   their higher costs?
+
+2. How consistent is historical benchmark outperformance
+   across different market conditions?
+
+3. How materially has GBP/INR currency movement affected
+   investment outcomes?
+
+4. Which strategies have demonstrated stronger historical
+   downside protection?
+
+5. Are historical returns concentrated in a small number
+   of exceptional periods?
+
+6. Are investment results explained by broader market
+   exposure, sector allocation, investment style or
+   potentially manager-specific decisions?
+
+7. How concentrated are underlying portfolios?
+
+8. How sensitive is fund selection to changes in the
+   research methodology?
+
+9. Which shortlisted strategies deserve further qualitative
+   and operational due diligence?
+
+10. What information would an investment analyst need
+    before supporting a final investment recommendation?
+
+The application must remain independent from TAM Asset
+Management and other investment institutions.
+
+Do not suggest sponsorship, affiliation, employment,
+endorsement or an official investment mandate.
+
+Do not use third-party institutional branding.
+
+============================================================
+SECTION 3 — EXISTING APPLICATION PRESERVATION
+============================================================
+
+Do not rebuild FinSight from scratch.
+
+Inspect the complete existing repository before implementing
+Phase 3.
+
+Preserve and reuse:
+
+- Personal Finance workspace.
+- Investment Research workspace.
+- Existing Security Master.
+- Investment Mandates.
+- Fund Universe.
+- Share-class infrastructure.
+- Historical NAV retrieval.
+- Existing AMFI/MFAPI connections.
+- Historical FX architecture.
+- Research collections.
+- Research documents.
+- Data Quality Centre.
+- Screening engine V2.5.0.
+- Point-in-time research engine.
+- Financial analytics library.
+- Financial methodology library.
+- Sensitivity analysis.
+- Research shortlist.
+- Public Research Showcase.
+- Sandbox isolation.
+- Existing Excel export services.
+- Existing authentication.
+- Existing IndexedDB records.
+- Existing working financial tests.
+- Existing visual identity.
+
+Review the actual repository structure and identify reusable
+components before creating new modules.
+
+Do not duplicate existing financial calculations.
+
+Do not introduce a separate inconsistent financial analytics
+engine.
+
+Do not remove existing features simply to make new features
+easier to implement.
+
+Preserve financial data precision and existing data lineage.
+
+All financial calculations must remain deterministic.
+
+All financial results must be independently testable.
+
+============================================================
+SECTION 4 — COMPLETE OUTSTANDING PHASE 2.5 CORRECTIONS
+============================================================
+
+Before enabling Phase 3 comparative analysis, resolve the
+following remaining defects observed during external
+browser testing.
+
+------------------------------------------------------------
+4.1 SCREENING FUNNEL RECONCILIATION
+------------------------------------------------------------
+
+The screening engine can produce a final classification
+of Excluded while the sequential screening funnel records
+Insufficient Data at an earlier stage.
+
+Create two explicitly distinguished analytical views:
+
+A. Sequential Screening Funnel.
+
+This records the first stage where a strategy stops
+progressing through the screening process.
+
+B. Comprehensive Rule Evaluation.
+
+This evaluates every enabled rule and determines the final
+classification using documented precedence.
+
+Present an explanation when the two outcomes differ.
+
+Example:
+
+A fund lacks verified UK investor accessibility and also
+fails the minimum historical coverage requirement.
+
+Sequential outcome:
+
+Stopped at eligibility due to insufficient evidence.
+
+Comprehensive outcome:
+
+Excluded due to insufficient historical coverage.
+
+Display both outcomes clearly.
+
+Ensure each view independently reconciles with the
+initial universe.
+
+Prevent double-counting of investment strategies.
+
+------------------------------------------------------------
+4.2 MANDATORY RULE OVERRIDES
+------------------------------------------------------------
+
+When a mandatory investment mandate rule is disabled:
+
+- Require analyst justification.
+- Prevent execution until justification is recorded.
+- Preserve the original methodology.
+- Identify the execution as an override.
+- Store the justification within the research snapshot.
+- Record the overridden rule.
+- Record the applicable date.
+- Prevent unsupported claims of mandate compliance.
+
+Allow exploratory sandbox experimentation but maintain
+clear distinctions between exploratory and mandate-compliant
+research.
+
+------------------------------------------------------------
+4.3 METHODOLOGY VERSION MANAGEMENT
+------------------------------------------------------------
+
+Ensure material changes to a saved screening methodology
+create a new methodology version.
+
+Examples:
+
+- Changed threshold.
+- Changed benchmark.
+- Changed mandatory criterion.
+- Changed investor eligibility requirement.
+- Changed peer-group definition.
+- Changed currency methodology.
+- Changed missing-data policy.
+
+Separate:
+
+- Methodology version.
+- Execution ID.
+- Financial dataset version.
+- Calculation engine version.
+- Research publication version.
+
+Preserve the original methodology and its historical runs.
+
+------------------------------------------------------------
+4.4 WORKSPACE LABELLING
+------------------------------------------------------------
+
+Correct inconsistent workspace labels.
+
+Explicitly distinguish:
+
+PUBLIC RESEARCH — READ ONLY
+
+RESEARCH SANDBOX — TEMPORARY SESSION
+
+PRIVATE ANALYST WORKSPACE — EDITABLE
+
+Ensure a visitor cannot mistake temporary sandbox results
+for published research.
+
+------------------------------------------------------------
+4.5 HISTORICAL FX AND EXCEL VERIFICATION
+------------------------------------------------------------
+
+Complete controlled financial tests using known exchange
+rate series.
+
+Verify actual converted performance.
+
+Confirm the XLSX workbook can be generated, reopened and
+reconciled against financial calculation results.
+
+Do not claim live historical FX verification solely because
+the missing FX safeguard functions correctly.
+
+============================================================
+SECTION 5 — REAL-WORLD INVESTMENT RESEARCH DATASET
+============================================================
+
+The primary objective is to facilitate genuine investment
+research.
+
+Build the infrastructure required to establish a real,
+evidence-backed investment universe for the flagship
+research project.
+
+TARGET RESEARCH UNIVERSE:
+
+15 to 25 genuine underlying investment strategies where
+sufficient verifiable information and investor eligibility
+evidence are available.
+
+This is a research target, not a mandatory numerical quota.
+
+Do not fabricate strategies or lower research standards
+to achieve this target.
+
+TARGET RESEARCH SHORTLIST:
+
+Approximately 3 to 5 qualifying strategies, subject to the
+actual screening results.
+
+A valid research outcome may contain fewer strategies or
+no qualifying strategies.
+
+------------------------------------------------------------
+5.1 RESEARCH CANDIDATE DISCOVERY
+------------------------------------------------------------
+
+Support investment instruments including:
+
+- UK-domiciled India equity funds.
+- Eligible offshore India equity funds.
+- India-focused UCITS ETFs.
+- Active India equity investment strategies.
+- Passive India equity index strategies.
+- Suitable India equity investment trusts where relevant.
+- Appropriate investment share classes.
+
+Support the following preliminary research candidate names
+as a discovery queue only.
+
+- Jupiter India Fund.
+- FSSA Indian Subcontinent Fund.
+- Goldman Sachs India Equity Portfolio.
+- Franklin India Fund.
+- HSBC Indian Equity Fund.
+- Fidelity India Focus Fund.
+- Invesco India Equity Fund.
+- iShares MSCI India UCITS ETF.
+- Franklin FTSE India UCITS ETF.
+- Xtrackers MSCI India Swap UCITS ETF.
+
+These names are potential research leads.
+
+Do not treat them as verified current instruments.
+
+Verify independently:
+
+- Current official fund name.
+- Continued existence.
+- Legal structure.
+- Investment objective.
+- Official provider.
+- Genuine share classes.
+- Relevant ISIN.
+- Fund domicile.
+- Currency.
+- Investor eligibility.
+- Appropriate distribution documentation.
+- Benchmark.
+- Available historical information.
+
+If a candidate cannot be verified, retain it only as
+an unverified research lead.
+
+Do not automatically classify a candidate as accessible
+to UK investors.
+
+Do not include a broad South Asian strategy within the
+same comparable India-only peer group without explaining
+the difference in investment mandate.
+
+------------------------------------------------------------
+5.2 SOURCE HIERARCHY
+------------------------------------------------------------
+
+Prioritise financial evidence in the following order:
+
+1. Official fund provider documents.
+2. Official fund factsheets.
+3. Official annual and interim reports.
+4. Official KID or KIID documents.
+5. Official prospectuses.
+6. Official fund holdings disclosures.
+7. Official benchmark provider documents.
+8. Relevant regulator information.
+9. Authorised financial data providers.
+10. Analyst-verified secondary research.
+
+Where live data retrieval is technically or legally
+unavailable, implement manual verified research ingestion.
+
+Do not fabricate a provider connection.
+
+Do not bypass access controls, paywalls, authentication
+or data licensing restrictions.
+
+Do not redistribute restricted historical datasets
+without permission.
+
+------------------------------------------------------------
+5.3 RESEARCH EVIDENCE TRACKER
+------------------------------------------------------------
+
+Create a Research Evidence Tracker.
+
+Each investment strategy should have a completeness
+checklist containing:
+
+- Official fund name.
+- Official provider.
+- Verified identifier.
+- Investment objective.
+- Investment philosophy.
+- Fund domicile.
+- Legal structure.
+- Share class.
+- Reporting currency.
+- Hedging information.
+- Investor accessibility.
+- Investment benchmark.
+- Fund inception.
+- Share-class inception.
+- Fund manager.
+- Manager tenure.
+- Fund size.
+- Ongoing charges.
+- Transaction costs.
+- Investment minimum.
+- Dealing frequency.
+- Historical performance.
+- Historical NAV.
+- Historical benchmark.
+- Historical FX.
+- Portfolio holdings.
+- Sector allocation.
+- Market capitalisation exposure.
+- Investment commentary.
+- Official factsheet.
+- KID or equivalent documentation.
+- Annual report.
+- Risk disclosures.
+
+For every item display:
+
+- Available.
+- Missing.
+- Under review.
+- Verified.
+- Conflicting.
+- Stale.
+- Not applicable.
+
+Display source links and applicable dates.
+
+Create a Research Readiness indicator measuring the
+availability of evidence required for analysis.
+
+Keep Research Readiness separate from investment quality.
+
+A fund with complete information is not necessarily a
+superior investment.
+
+------------------------------------------------------------
+5.4 RESEARCH DATA IMPORT WORKFLOW
+------------------------------------------------------------
+
+Extend the existing import functionality to support:
+
+- Historical adjusted NAVs.
+- Historical total-return series.
+- Historical benchmark index values.
+- Historical exchange rates.
+- Fund factsheet extracts.
+- Official performance tables.
+- Historical manager records.
+- Historical fee records.
+- Portfolio holdings.
+- Quarterly sector allocations.
+- Historical market capitalisation exposure.
+- Fund risk classifications.
+- Investor eligibility evidence.
+
+Provide downloadable templates for every supported
+dataset.
+
+Support genuine CSV, XLSX and JSON imports.
+
+For PDF documents:
+
+Implement document registration and evidence extraction
+where technically supported.
+
+Every automatically extracted financial value requires:
+
+- Original document reference.
+- Relevant page.
+- Extracted text.
+- Reporting date.
+- Extracted currency.
+- Extracted unit.
+- Verification status.
+- Analyst approval where necessary.
+
+Do not automatically certify AI-extracted numerical
+information.
+
+Display the extracted value alongside its original source
+for verification.
+
+============================================================
+SECTION 6 — INVESTMENT RESEARCH WORKSPACE NAVIGATION
+============================================================
+
+Extend the Research workspace navigation.
+
+Suggested structure:
+
+RESEARCH HOME
+
+- Research Overview
+- Featured Investment Research
+- Research Projects
+
+INVESTMENT UNIVERSE
+
+- Investment Mandates
+- Fund Universe
+- Research Collections
+- Research Evidence Tracker
+- Research Documents
+
+QUANTITATIVE RESEARCH
+
+- Quantitative Screener
+- Screening Results
+- Sensitivity Analysis
+- Research Shortlist
+
+INVESTMENT ANALYSIS
+
+- Fund Comparison
+- Performance Analysis
+- Risk & Drawdowns
+- Peer Group Analysis
+- Active vs Passive
+- Portfolio Holdings
+- Cost Analysis
+- Research Score
+- Investment Insights
+
+RESEARCH OUTPUTS
+
+- Research Findings
+- Comparison Report
+- Research Workbook
+- Publication Preview
+
+GOVERNANCE
+
+- Data Quality Centre
+- Financial Methodology
+- Data Providers
+- Research Settings
+
+Avoid excessive navigation complexity.
+
+Where appropriate, combine closely related analysis
+features into tabs inside the Fund Comparison workspace.
+
+Do not expose unfinished placeholder routes.
+
+Every visible navigation destination must provide
+meaningful functional content.
+
+============================================================
+SECTION 7 — INSTITUTIONAL FUND COMPARISON TERMINAL
+============================================================
+
+Create a professional investment comparison workspace.
+
+Primary title:
+
+Fund Comparison & Investment Analysis
+
+Allow the analyst to compare between 2 and 10 investment
+strategies simultaneously.
+
+Provide an optional larger peer-group reference universe.
+
+Support selecting funds from:
+
+- Research Universe.
+- Research Shortlist.
+- Research Collections.
+- Saved Screening Runs.
+- Published research snapshots.
+
+The comparison must operate at an underlying investment
+strategy level while allowing inspection of individual
+share classes.
+
+------------------------------------------------------------
+7.1 GLOBAL COMPARISON CONTROLS
+------------------------------------------------------------
+
+Provide:
+
+- Selected strategies.
+- Representative share class.
+- Investment mandate.
+- Research as-of date.
+- Start date.
+- End date.
+- Analysis frequency.
+- Reporting currency.
+- Native currency comparison.
+- Primary benchmark.
+- Secondary benchmark.
+- Risk-free rate.
+- Minimum acceptable return.
+- Investment amount.
+- Distribution treatment.
+- Common-history policy.
+- Data completeness.
+- Missing-data policy.
+
+Time period options:
+
+- 1 month.
+- 3 months.
+- 6 months.
+- YTD.
+- 1 year.
+- 3 years.
+- 5 years.
+- 10 years.
+- Since inception.
+- Custom period.
+
+Investment amount options:
+
+- £1,000.
+- £10,000.
+- £50,000.
+- £100,000.
+- Custom amount.
+
+Update every relevant chart and table when global
+comparison controls change.
+
+Prevent calculations using incompatible reporting dates,
+currencies or return conventions.
+
+------------------------------------------------------------
+7.2 COMPARISON TABS
+------------------------------------------------------------
+
+Implement the following functional analytical tabs:
+
+1. Executive Overview.
+2. Returns & Growth.
+3. Rolling Performance.
+4. Risk & Drawdowns.
+5. Benchmark & Attribution.
+6. Peer Group Analysis.
+7. Holdings & Diversification.
+8. Fees & Implementation.
+9. Active vs Passive.
+10. Research Score.
+11. Investment Insights.
+
+Provide consistent controls throughout.
+
+Every financial chart must include:
+
+- Chart title.
+- Measurement period.
+- Currency.
+- Unit.
+- Source.
+- Calculation methodology.
+- Observation count.
+- Applicable limitations.
+- Fullscreen.
+- Table alternative.
+- CSV export.
+- PNG export where technically supported.
+
+============================================================
+SECTION 8 — EXECUTIVE INVESTMENT OVERVIEW
+============================================================
+
+Create an executive comparison table suitable for a
+professional investment analyst.
+
+Rows should include:
+
+FUND CHARACTERISTICS
+
+- Fund name.
+- Investment manager.
+- Investment objective.
+- Investment category.
+- Management style.
+- Domicile.
+- Fund structure.
+- Selected share class.
+- ISIN.
+- Fund currency.
+- Share-class currency.
+- Hedging status.
+- Fund size.
+- Fund inception.
+- Manager tenure.
+- Benchmark.
+- UK accessibility.
+
+PERFORMANCE
+
+- 1-month return.
+- 3-month return.
+- 6-month return.
+- YTD return.
+- 1-year return.
+- 3-year CAGR.
+- 5-year CAGR.
+- 10-year CAGR.
+- Since-inception CAGR.
+- Annualised excess return.
+
+RISK
+
+- Annualised volatility.
+- Downside deviation.
+- Maximum drawdown.
+- Current drawdown.
+- Recovery duration.
+- Beta.
+- Tracking error.
+- Historical VaR.
+- Historical CVaR.
+
+RISK-ADJUSTED PERFORMANCE
+
+- Sharpe ratio.
+- Sortino ratio.
+- Information ratio.
+- Calmar ratio.
+- Treynor ratio.
+- Jensen's Alpha.
+- Omega ratio.
+- M².
+
+CONSISTENCY
+
+- Positive months.
+- Positive calendar years.
+- Rolling benchmark outperformance.
+- Rolling peer outperformance.
+- Worst rolling return.
+- Downside capture.
+- Upside capture.
+
+COSTS
+
+- Ongoing Charges Figure.
+- Total Expense Ratio.
+- Management fee.
+- Transaction costs.
+- Performance fee.
+- Investor implementation costs.
+
+PORTFOLIO
+
+- Number of holdings.
+- Top ten holdings concentration.
+- Sector concentration.
+- Portfolio turnover.
+- Effective number of holdings.
+- Cash allocation.
+
+RESEARCH GOVERNANCE
+
+- Data completeness.
+- Historical coverage.
+- Benchmark coverage.
+- FX coverage.
+- Missing evidence.
+- Last verified date.
+- Research limitations.
+
+Provide conditional formatting based on metric meaning.
+
+Avoid automatically colouring all higher values green.
+
+For example:
+
+Higher historical returns may be favourable.
+
+Higher costs are generally unfavourable.
+
+Higher beta reflects different market exposure and should
+not automatically be classified as superior.
+
+Use configurable ranking directions.
+
+Include peer median and benchmark comparison columns.
+
+============================================================
+SECTION 9 — RETURNS AND WEALTH GROWTH ANALYSIS
+============================================================
+
+Create a detailed performance analysis section.
+
+------------------------------------------------------------
+9.1 GROWTH OF £10,000
+------------------------------------------------------------
+
+Default investment amount:
+
+£10,000.
+
+Show the historical growth of an equivalent investment
+across comparable strategies and the selected benchmark.
+
+Use verified reporting-currency historical series.
+
+Support:
+
+- Investment value.
+- Cumulative percentage return.
+- Indexed growth starting at 100.
+- Native currency.
+- Reporting currency.
+- Real inflation-adjusted performance where verified
+  inflation data is available.
+- Logarithmic chart scale where appropriate.
+
+Display:
+
+- Initial investment.
+- Ending investment.
+- Total gain or loss.
+- CAGR.
+- Best historical value.
+- Worst historical value.
+- Difference from benchmark.
+- Currency contribution where available.
+- Applicable additional investor costs.
+
+Do not use price-only series as total-return series.
+
+Do not mix incompatible accumulation and distribution
+treatment without explicit disclosure.
+
+------------------------------------------------------------
+9.2 COMMON HISTORY COMPARISON
+------------------------------------------------------------
+
+Create two distinct modes.
+
+COMMON PERIOD:
+
+Compare every strategy using the same eligible start
+and end dates.
+
+Use this as the default for head-to-head ranking.
+
+AVAILABLE HISTORY:
+
+Display the individual available history of each strategy.
+
+Clearly label differing start dates.
+
+Prevent direct numerical ranking of incompatible
+historical periods.
+
+Display the precise common history retained.
+
+If common history is insufficient, explain which
+strategies restrict the comparison.
+
+------------------------------------------------------------
+9.3 CALENDAR PERFORMANCE
+------------------------------------------------------------
+
+Provide:
+
+- Monthly returns heatmap.
+- Calendar-year performance.
+- Quarterly performance.
+- Financial-year performance.
+- Cumulative return chart.
+- Best and worst months.
+- Best and worst years.
+- Percentage of positive months.
+- Positive and negative month averages.
+- Historical return distribution.
+
+Use consistent performance conventions.
+
+Clearly label incomplete periods.
+
+Do not present the current partial year as a complete
+calendar-year return.
+
+============================================================
+SECTION 10 — ROLLING PERFORMANCE AND CONSISTENCY
+============================================================
+
+This module should help the analyst determine whether
+historical performance was persistent or concentrated in
+a small number of unusually strong periods.
+
+Implement rolling:
+
+- 1-year return.
+- 3-year annualised return.
+- 5-year annualised return.
+- 1-year volatility.
+- 3-year volatility.
+- Rolling Sharpe ratio.
+- Rolling Sortino ratio.
+- Rolling beta.
+- Rolling tracking error.
+- Rolling Information ratio.
+- Rolling excess return.
+- Rolling drawdown statistics.
+- Rolling correlation.
+
+All rolling windows must be strictly trailing.
+
+No future information may enter a rolling calculation.
+
+------------------------------------------------------------
+10.1 ROLLING PERFORMANCE DISTRIBUTION
+------------------------------------------------------------
+
+For every selected rolling period display:
+
+- Number of valid windows.
+- Minimum rolling return.
+- Maximum rolling return.
+- Median rolling return.
+- Mean rolling return.
+- 10th percentile.
+- 25th percentile.
+- 75th percentile.
+- 90th percentile.
+- Percentage of positive windows.
+- Percentage outperforming benchmark.
+- Percentage outperforming peer median.
+- Worst consecutive underperformance period.
+
+Provide:
+
+- Rolling line charts.
+- Box-and-whisker plots.
+- Distribution histograms.
+- Relative performance heatmaps.
+- Consistency comparison tables.
+
+Disclose overlapping windows.
+
+Do not imply that overlapping observations represent
+independent investment trials.
+
+------------------------------------------------------------
+10.2 PERFORMANCE DEPENDENCY ANALYSIS
+------------------------------------------------------------
+
+Create an educational analytical tool that allows an
+analyst to investigate dependence on exceptional months.
+
+Show:
+
+- Full historical compounded return.
+- Contribution of strongest months.
+- Contribution of weakest months.
+- Sensitivity excluding selected exceptional observations.
+- Concentration of positive performance periods.
+
+Calculate return contribution using a documented
+compounding-consistent methodology.
+
+Clearly distinguish hypothetical counterfactual
+calculations from realised historical performance.
+
+Never suggest that an investor could have systematically
+avoided the worst months through hindsight.
+
+============================================================
+SECTION 11 — RISK, DRAWDOWN AND CAPITAL PRESERVATION
+============================================================
+
+Create a dedicated downside risk analysis workspace.
+
+------------------------------------------------------------
+11.1 UNDERWATER DRAWDOWN CHART
+------------------------------------------------------------
+
+Display:
+
+- Historical drawdown.
+- Maximum drawdown.
+- Current drawdown.
+- Peak date.
+- Trough date.
+- Recovery date.
+- Time to trough.
+- Recovery duration.
+- Total underwater period.
+- Unrecovered drawdowns.
+
+Support multi-fund comparison.
+
+Use correctly aligned and currency-adjusted valuation
+series.
+
+------------------------------------------------------------
+11.2 MAJOR DRAWDOWN EVENTS
+------------------------------------------------------------
+
+Automatically identify major historical drawdown episodes.
+
+For each episode display:
+
+- Peak.
+- Trough.
+- Drawdown magnitude.
+- Duration.
+- Recovery period.
+- Benchmark drawdown.
+- Relative downside protection.
+- Recovery speed.
+- Research observations.
+
+Avoid double-counting nested drawdown events.
+
+Provide a documented event identification methodology.
+
+------------------------------------------------------------
+11.3 RISK-RETURN SCATTER
+------------------------------------------------------------
+
+Horizontal axis:
+
+Annualised volatility.
+
+Vertical axis:
+
+Annualised geometric return.
+
+Optional bubble size:
+
+Verified fund AUM.
+
+Optional colour:
+
+- Active or passive.
+- Investment style.
+- Research shortlist status.
+- Peer group.
+
+Display:
+
+- Benchmark.
+- Peer median.
+- Individual strategies.
+- Chart coverage.
+- Common measurement period.
+
+Do not imply that the top-left quadrant automatically
+contains the most suitable investment.
+
+Explain the risk-return trade-off.
+
+------------------------------------------------------------
+11.4 DOWNSIDE PROTECTION
+------------------------------------------------------------
+
+Calculate:
+
+- Downside capture ratio.
+- Upside capture ratio.
+- Capture spread.
+- Down-market return.
+- Positive benchmark-period return.
+- Negative benchmark-period return.
+- Worst monthly loss.
+- Worst quarterly loss.
+- Tail loss.
+- Conditional downside performance.
+
+Use a documented capture ratio methodology.
+
+Display the number of positive and negative benchmark
+observations.
+
+Indicate insufficient evidence when the sample is too
+small to support meaningful comparisons.
+
+------------------------------------------------------------
+11.5 HISTORICAL STRESS PERIODS
+------------------------------------------------------------
+
+Create configurable historical stress windows.
+
+Support research into periods such as:
+
+- Global financial crisis.
+- COVID-19 market disruption.
+- Inflation and interest-rate tightening.
+- Major Indian equity market corrections.
+- Significant GBP/INR currency movements.
+
+Use independently verified dates when labelling real-world
+events.
+
+Do not invent market dates or historical returns.
+
+Where historical fund data is unavailable for a period,
+display Not Available.
+
+Do not backfill a fund's history before its inception.
+
+For available periods calculate:
+
+- Fund return.
+- Benchmark return.
+- Relative return.
+- Maximum drawdown.
+- Recovery duration.
+- Currency contribution.
+- Observed downside behaviour.
+
+Display factual historical observations separately from
+analyst interpretations.
+
+============================================================
+SECTION 12 — BENCHMARK AND PERFORMANCE ATTRIBUTION
+============================================================
+
+Create a dedicated benchmark-relative analysis module.
+
+------------------------------------------------------------
+12.1 BENCHMARK MANAGEMENT
+------------------------------------------------------------
+
+Support:
+
+- Primary benchmark.
+- Secondary benchmark.
+- Peer-group benchmark.
+- Transparent fund-based proxy.
+- Native currency benchmark.
+- Reporting currency benchmark.
+- Net total-return benchmark.
+- Gross total-return benchmark.
+- Price-return index.
+
+Potential benchmark research leads include:
+
+- MSCI India.
+- MSCI India IMI.
+- Nifty 50.
+- Nifty 500.
+- Other appropriate documented India equity benchmarks.
+
+Do not assume these benchmarks are interchangeable.
+
+Verify the benchmark's:
+
+- Investment coverage.
+- Market capitalisation coverage.
+- Currency.
+- Return methodology.
+- Data source.
+- Historical coverage.
+- Licensing restrictions.
+
+Prevent unsupported benchmark comparisons.
+
+Do not substitute the UTI Nifty 50 Index Fund NAV for
+official Nifty 50 index performance.
+
+------------------------------------------------------------
+12.2 RELATIVE PERFORMANCE ANALYSIS
+------------------------------------------------------------
+
+Calculate:
+
+- Cumulative fund return.
+- Cumulative benchmark return.
+- Arithmetic excess return.
+- Annualised geometric relative return.
+- Rolling excess return.
+- Tracking error.
+- Information ratio.
+- Beta.
+- Jensen's Alpha.
+- Correlation.
+- Benchmark outperformance frequency.
+- Longest underperformance period.
+- Upside participation.
+- Downside participation.
+
+Clearly distinguish:
+
+Arithmetic excess return:
+
+Fund return minus benchmark return.
+
+Geometric relative return:
+
+(1 + Fund return) / (1 + Benchmark return) - 1.
+
+Regression-based alpha:
+
+Estimated intercept using the documented return model.
+
+Avoid describing simple excess return as manager alpha.
+
+------------------------------------------------------------
+12.3 PERFORMANCE ATTRIBUTION
+------------------------------------------------------------
+
+Create an attribution framework supporting:
+
+LEVEL 1 — RETURN-BASED ATTRIBUTION
+
+Where only historical fund and benchmark returns exist:
+
+- Market sensitivity.
+- Benchmark beta.
+- Relative performance.
+- Currency contribution where available.
+- Return variation explained by the benchmark.
+- Residual return variation.
+
+Do not equate unexplained return automatically with
+manager skill.
+
+LEVEL 2 — HOLDINGS-BASED ATTRIBUTION
+
+Only when appropriate historical portfolio information,
+benchmark weights and segment returns are available:
+
+Implement a documented Brinson-style attribution model.
+
+Support:
+
+- Allocation effect.
+- Security selection effect.
+- Interaction effect.
+- Total active return reconciliation.
+
+For a Brinson-Fachler-style single-period calculation:
+
+Allocation effect for segment i:
+
+(Wp,i - Wb,i) × (Rb,i - Rb,total)
+
+Selection effect:
+
+Wb,i × (Rp,i - Rb,i)
+
+Interaction effect:
+
+(Wp,i - Wb,i) × (Rp,i - Rb,i)
+
+Verify reconciliation against active return under
+compatible portfolio and benchmark assumptions.
+
+Use beginning-of-period weights.
+
+Account explicitly for cash, unclassified positions,
+fees and residual effects where applicable.
+
+For multi-period attribution, implement a documented
+linking methodology.
+
+Do not sum multiple periods of arithmetic attribution
+and present it as compounded active return.
+
+If point-in-time holdings or benchmark segment returns
+are unavailable:
+
+Display:
+
+"Holdings-based attribution unavailable — additional
+historical holdings and benchmark segment information
+are required."
+
+Never fabricate allocation or stock selection effects.
+
+------------------------------------------------------------
+12.4 CURRENCY ATTRIBUTION
+------------------------------------------------------------
+
+Show:
+
+- Native-currency investment return.
+- Exchange-rate contribution.
+- Compounding interaction.
+- GBP-denominated investment return.
+
+Use the verified Phase 2.5 historical FX engine.
+
+Provide a contribution waterfall chart where supported.
+
+Distinguish currency translation from hedging gains and
+losses.
+
+Do not assume that a GBP-denominated share class removes
+underlying currency exposure.
+
+============================================================
+SECTION 13 — PEER GROUP AND COMPETITIVE ANALYSIS
+============================================================
+
+Create an institutional peer comparison system.
+
+Allow peer-group construction based on:
+
+- Investment geography.
+- Investment objective.
+- Investment category.
+- Active management.
+- Passive management.
+- Market capitalisation.
+- Investment style.
+- Fund structure.
+- Currency treatment.
+- Investor accessibility.
+- Historical coverage.
+
+Avoid comparing materially different mandates without
+explicit disclosure.
+
+For each suitable financial metric calculate:
+
+- Peer count.
+- Peer median.
+- Peer average.
+- Peer minimum.
+- Peer maximum.
+- Peer standard deviation.
+- First quartile.
+- Third quartile.
+- Percentile position.
+- Relative rank.
+
+Provide:
+
+- Peer distribution charts.
+- Percentile bar charts.
+- Quartile heatmaps.
+- Rolling quartile migration.
+- Performance versus peer median.
+- Cost versus peer median.
+- Downside protection versus peers.
+
+Clearly distinguish:
+
+- Rank.
+- Percentile.
+- Quartile.
+- Absolute financial performance.
+
+Use consistent treatment of tied positions.
+
+Exclude missing information from numeric rankings.
+
+Show the number of available peer observations.
+
+Use a configurable minimum sample size.
+
+Default:
+
+Fewer than five comparable strategies should trigger
+a small-sample warning and suppress precise percentile
+claims unless explicitly overridden.
+
+Freeze the peer reference population for each saved
+analysis.
+
+Document survivorship limitations.
+
+Do not claim historical point-in-time peer rankings when
+only today's surviving strategies are available.
+
+============================================================
+SECTION 14 — PORTFOLIO HOLDINGS AND DIVERSIFICATION
+============================================================
+
+Create a holdings analysis module.
+
+Support official fund portfolio disclosures including:
+
+- Security name.
+- Identifier.
+- Portfolio weight.
+- Sector.
+- Industry.
+- Geography.
+- Market capitalisation.
+- Asset type.
+- Currency.
+- Disclosure date.
+- Source document.
+- Document publication date.
+
+------------------------------------------------------------
+14.1 PORTFOLIO COMPOSITION
+------------------------------------------------------------
+
+Display:
+
+- Top ten holdings.
+- Top twenty holdings.
+- Sector allocations.
+- Geographic allocations.
+- Market capitalisation exposure.
+- Cash allocation.
+- Number of holdings.
+- Largest position.
+- Top five concentration.
+- Top ten concentration.
+- Portfolio turnover where available.
+- Effective number of holdings.
+
+Calculate full-portfolio concentration only where
+sufficient holdings information is available.
+
+------------------------------------------------------------
+14.2 HOLDINGS OVERLAP
+------------------------------------------------------------
+
+For two long-only portfolios with compatible holdings
+information:
+
+Weighted overlap =
+Sum of minimum weights for matched securities.
+
+Support:
+
+- Pairwise holdings overlap.
+- Common holdings.
+- Unique holdings.
+- Largest shared exposures.
+- Sector overlap.
+- Overlap matrix.
+- Shared concentration.
+- Incremental diversification observations.
+
+Match securities using verified identifiers where possible.
+
+Avoid incorrect matching based solely on abbreviated
+company names.
+
+Where only partial disclosures exist:
+
+- Display disclosed coverage for both portfolios.
+- Report observed overlap as a lower bound where valid.
+- Do not present incomplete holdings as complete portfolios.
+- Explain disclosure-date differences.
+
+------------------------------------------------------------
+14.3 PORTFOLIO CONCENTRATION
+------------------------------------------------------------
+
+Calculate:
+
+HHI = Sum of squared portfolio weights.
+
+Effective number of holdings = 1 / HHI.
+
+Use decimal weights.
+
+Include appropriate cash treatment.
+
+Document exclusions.
+
+Where only top holdings are available, avoid presenting
+the resulting HHI as a complete portfolio calculation.
+
+Provide:
+
+- Concentration distribution.
+- Largest holdings chart.
+- Sector concentration chart.
+- Comparative allocation heatmap.
+
+------------------------------------------------------------
+14.4 PORTFOLIO VALUATION CHARACTERISTICS
+------------------------------------------------------------
+
+Where supported by verified financial information:
+
+- Portfolio P/E.
+- Portfolio P/B.
+- Dividend yield.
+- Weighted average market capitalisation.
+- Return on equity.
+- Earnings growth.
+- Sector valuation comparison.
+
+Prefer verified portfolio-level statistics from official
+fund disclosures.
+
+If reconstructing valuation ratios:
+
+Use a documented aggregation convention.
+
+Avoid naïve arithmetic averaging of valuation multiples
+where denominator-based aggregation is required.
+
+Disclose excluded negative earnings and missing data.
+
+============================================================
+SECTION 15 — ACTIVE VS PASSIVE INVESTMENT RESEARCH
+============================================================
+
+This is a central component of the flagship research
+project.
+
+Create a research module answering:
+
+"Has active management historically justified its
+additional cost within the selected Indian equity
+investment universe?"
+
+Separate:
+
+- Actively managed funds.
+- Passive ETFs.
+- Passive index funds.
+- Other investment structures.
+
+Compare genuinely comparable investment mandates.
+
+Calculate:
+
+- Gross performance where available.
+- Net historical performance.
+- Annualised return.
+- Annualised volatility.
+- Maximum drawdown.
+- Risk-adjusted performance.
+- Historical fee difference.
+- Tracking error.
+- Tracking difference.
+- Rolling outperformance.
+- Benchmark-relative performance.
+- Performance persistence.
+- Down-market behaviour.
+
+Provide:
+
+- Active versus passive performance chart.
+- Active manager distribution.
+- Passive tracking difference comparison.
+- Fee spread chart.
+- Rolling active outperformance.
+- Median active versus median passive performance.
+- Percentage of active strategies outperforming the
+  selected passive comparator.
+
+Disclose:
+
+- Peer-group limitations.
+- Fund sample size.
+- Survivorship bias.
+- Differences in investment style.
+- Differences in underlying benchmark exposure.
+- Differences in investor accessibility.
+
+Do not conclude that active management is universally
+better or worse based on a small selected sample.
+
+Respect the distinction between historical observation
+and future expectation.
+
+============================================================
+SECTION 16 — COST ANALYSIS AND INVESTMENT IMPLEMENTATION
+============================================================
+
+Create a detailed cost comparison workspace.
+
+Support:
+
+- Ongoing Charges Figure.
+- Total Expense Ratio.
+- Annual management fees.
+- Performance fees.
+- Transaction costs.
+- Entry charges.
+- Exit charges.
+- Brokerage costs.
+- Bid-ask spreads.
+- Platform fees.
+- Currency conversion charges.
+- Minimum investment.
+
+Maintain explicit cost inclusion rules.
+
+Prevent double-counting overlapping fee components.
+
+------------------------------------------------------------
+16.1 LONG-TERM FEE IMPACT
+------------------------------------------------------------
+
+Create a hypothetical fee impact calculator.
+
+Inputs:
+
+- Initial investment.
+- Assumed gross annual return.
+- Annual recurring charge.
+- Investment horizon.
+- Entry charge.
+- Exit charge.
+- Additional annual investor fees.
+- Optional recurring contributions.
+
+Default horizons:
+
+- 1 year.
+- 3 years.
+- 5 years.
+- 10 years.
+- 15 years.
+- 20 years.
+
+Display:
+
+- Gross hypothetical terminal wealth.
+- Net hypothetical terminal wealth.
+- Cumulative fee impact.
+- Difference in terminal wealth.
+- Foregone compounding.
+- Cost comparison between strategies.
+
+Use documented multiplicative fee treatment or an
+equivalent validated annual convention.
+
+Avoid simply subtracting total fees from investment
+wealth without recognising compounding.
+
+Clearly distinguish hypothetical projections from
+observed historical investment performance.
+
+Never deduct a fund's OCF a second time from historical
+net NAV performance.
+
+------------------------------------------------------------
+16.2 ACTIVE MANAGEMENT BREAK-EVEN ANALYSIS
+------------------------------------------------------------
+
+Calculate the additional gross performance an active
+fund would require to offset higher recurring costs
+relative to a passive comparator.
+
+Where using annual multiplicative fees:
+
+Required active gross return =
+[(1 + Passive Gross Return) × (1 - Passive Fee)
+ / (1 - Active Fee)] - 1.
+
+Required additional gross return =
+Required active gross return - Passive gross return.
+
+Display:
+
+- Cost difference.
+- Hypothetical break-even return.
+- Observed net historical excess return.
+- Rolling historical comparison.
+
+State all assumptions.
+
+Avoid presenting the break-even calculation as a future
+prediction of active manager performance.
+
+============================================================
+SECTION 17 — FINSIGHT QUANTITATIVE RESEARCH SCORE
+============================================================
+
+Create a transparent, configurable and independently
+auditable research scoring framework.
+
+Module name:
+
+FinSight Quantitative Research Score
+
+Score range:
+
+0 to 100.
+
+Purpose:
+
+Help analysts prioritise investment strategies for further
+research using a consistent quantitative framework.
+
+This score must not automatically generate an investment
+recommendation.
+
+This scoring methodology is an independent research design.
+
+It is not an official TAM Asset Management methodology,
+credit rating or externally validated investment rating.
+
+------------------------------------------------------------
+17.1 SCORING PILLARS
+------------------------------------------------------------
+
+Provide the following editable illustrative default weights
+for actively managed equity strategies:
+
+1. Risk-adjusted performance — 25%.
+2. Downside protection — 20%.
+3. Performance consistency — 20%.
+4. Long-term performance — 15%.
+5. Cost efficiency — 10%.
+6. Portfolio diversification — 10%.
+
+Total = 100%.
+
+Allow analyst customisation.
+
+Provide a separate illustrative framework for passive
+investment strategies:
+
+1. Tracking quality — 30%.
+2. Cost efficiency — 25%.
+3. Downside and risk characteristics — 15%.
+4. Historical consistency — 15%.
+5. Implementation and liquidity — 15%.
+
+Total = 100%.
+
+Do not directly compare active and passive composite
+scores generated under different scoring models.
+
+Use a separate shared comparative framework when
+cross-category comparison is necessary.
+
+Manager quality, investment philosophy and qualitative
+due diligence will be added in a subsequent development
+phase.
+
+Do not fabricate qualitative assessments.
+
+------------------------------------------------------------
+17.2 SUB-METRIC SELECTION
+------------------------------------------------------------
+
+Risk-adjusted performance:
+
+- Sharpe ratio.
+- Sortino ratio.
+- Information ratio.
+- Calmar ratio.
+
+Downside protection:
+
+- Maximum drawdown magnitude.
+- Downside deviation.
+- Downside capture.
+- Recovery duration.
+- Tail loss where reliable.
+
+Performance consistency:
+
+- Rolling benchmark outperformance.
+- Rolling peer outperformance.
+- Median rolling return.
+- Worst rolling return.
+- Frequency of positive windows.
+
+Long-term performance:
+
+- Three-year CAGR.
+- Five-year CAGR.
+- Longer-term excess return where available.
+
+Cost efficiency:
+
+- Ongoing charges.
+- Transaction costs.
+- Relevant additional investor costs.
+
+Portfolio diversification:
+
+- Concentration.
+- Effective number of holdings.
+- Largest position.
+- Sector concentration.
+
+Tracking quality:
+
+- Tracking difference.
+- Tracking error.
+- Benchmark replication consistency.
+
+Avoid excessive double-weighting of highly correlated
+metrics.
+
+Display metric dependencies and overlapping risk exposures.
+
+Allow metrics to be disabled with documented justification.
+
+------------------------------------------------------------
+17.3 SCORE NORMALISATION
+------------------------------------------------------------
+
+Use transparent peer-relative normalisation.
+
+For a higher-is-better metric:
+
+Score = 100 × (average ascending rank - 1) / (N - 1)
+
+For a lower-is-better metric:
+
+Score = 100 × (N - average ascending rank) / (N - 1)
+
+Use average ranks for ties.
+
+For identical observations:
+
+Assign a neutral score of 50 when a valid peer group exists.
+
+For insufficient peer observations:
+
+Suppress the score or label it provisional according to
+the documented minimum sample policy.
+
+Do not convert missing metric values to zero.
+
+For metrics where the investment objective requires a
+target range rather than a directional preference:
+
+Implement an explicitly documented target-range scoring
+method or exclude the metric from numerical scoring.
+
+------------------------------------------------------------
+17.4 COMPOSITE SCORE
+------------------------------------------------------------
+
+Calculate each pillar score from approved metric weights.
+
+Calculate the composite score:
+
+Sum of pillar score × pillar decimal weight.
+
+Ensure all weights sum to 100%.
+
+Validate user inputs.
+
+Do not silently redistribute missing weights across
+unrelated pillars.
+
+Support two explicit modes.
+
+STRICT MODE:
+
+Require all mandatory scoring pillars and evidence.
+
+If mandatory components are missing, suppress the
+composite score.
+
+PROVISIONAL MODE:
+
+Allow an explicitly labelled partial score calculated
+from eligible components using a documented reweighting
+policy.
+
+Display:
+
+- Available scoring coverage.
+- Missing weight.
+- Effective adjusted weights.
+- Unavailable pillars.
+- Provisional classification.
+
+Prevent provisional scores from being ranked alongside
+complete scores without clear disclosure.
+
+Default to strict mode for published research.
+
+------------------------------------------------------------
+17.5 SCORE EXPLANATION
+------------------------------------------------------------
+
+For each investment strategy display:
+
+- Overall quantitative score.
+- Pillar scores.
+- Individual metric values.
+- Peer population.
+- Percentile calculation.
+- Metric weight.
+- Contribution to composite score.
+- Strengths.
+- Weaknesses.
+- Missing information.
+- Score confidence.
+- Methodology version.
+
+Provide:
+
+"Explain this score"
+
+The explanation must reference actual financial metrics.
+
+Avoid generic AI-generated praise.
+
+Do not use arbitrary labels such as Strong Buy, Sell,
+Guaranteed Return or High Conviction Investment.
+
+Use research classifications such as:
+
+- Priority for further research.
+- Additional review required.
+- Evidence incomplete.
+- Lower quantitative research priority.
+
+Make these labels editable and methodology-dependent.
+
+============================================================
+SECTION 18 — RANKING SENSITIVITY AND ROBUSTNESS
+============================================================
+
+Create a research robustness module.
+
+Evaluate whether rankings remain stable when the analyst
+changes reasonable research assumptions.
+
+Support:
+
+- Alternative scoring weights.
+- Different historical periods.
+- Different benchmarks.
+- Different risk-free rates.
+- Different eligible peer groups.
+- Different risk thresholds.
+- Different currency treatment.
+- Exclusion of individual scoring pillars.
+
+Provide illustrative weighting scenarios:
+
+- Balanced research.
+- Downside protection focused.
+- Cost conscious.
+- Performance consistency focused.
+- Passive replication focused.
+
+Show:
+
+- Original rank.
+- Alternative rank.
+- Change in rank.
+- Minimum observed rank.
+- Maximum observed rank.
+- Average rank.
+- Ranking stability.
+- Number of scenarios in which the strategy ranks first.
+- Number of scenarios in which the strategy remains
+  within the shortlist.
+
+Where mathematically appropriate:
+
+- Spearman rank correlation.
+- Kendall rank correlation.
+- Top-k overlap.
+- Jaccard shortlist similarity.
+
+Handle ties and insufficient populations appropriately.
+
+Provide:
+
+- Rank migration chart.
+- Weight sensitivity table.
+- Rank stability heatmap.
+- Tornado chart showing important assumptions.
+
+Optionally implement deterministic seeded weight simulations.
+
+If simulations are implemented:
+
+- Document the weight distribution.
+- Enforce valid weight ranges.
+- Preserve total weight of 100%.
+- Record the random seed.
+- Allow reproducibility.
+- Explain simulation limitations.
+
+Do not describe the proportion of scenarios in which a
+fund ranks first as the probability of future investment
+outperformance.
+
+============================================================
+SECTION 19 — FINANCIAL INTERPRETATION AND INVESTMENT INSIGHTS
+============================================================
+
+THIS IS ONE OF THE MOST IMPORTANT MODULES OF PHASE 3.
+
+Create an investment interpretation engine that helps
+an analyst understand calculated financial evidence.
+
+Do not flood the user with generic AI-generated paragraphs.
+
+The interpretation should resemble concise professional
+investment research commentary.
+
+------------------------------------------------------------
+19.1 STRUCTURED INVESTMENT INSIGHTS
+------------------------------------------------------------
+
+Each insight should contain:
+
+1. Observation.
+2. Supporting financial evidence.
+3. Interpretation.
+4. Alternative explanation.
+5. Investment relevance.
+6. Limitation.
+7. Follow-up research question.
+8. Source references.
+
+Example structure using dynamic financial information:
+
+OBSERVATION
+
+The selected fund outperformed its benchmark during
+the measured period.
+
+EVIDENCE
+
+Display actual calculated annualised return, benchmark
+return, excess performance and measurement dates.
+
+INTERPRETATION
+
+Explain whether the observed difference was accompanied
+by stronger or weaker risk-adjusted performance.
+
+ALTERNATIVE EXPLANATION
+
+Higher market beta, sector exposure, investment style
+or currency differences may explain part of the result.
+
+LIMITATION
+
+Where holdings data or attribution information is
+unavailable, state that the performance driver cannot
+be established conclusively.
+
+FOLLOW-UP QUESTION
+
+What underlying investment decisions contributed to the
+observed relative performance?
+
+Never generate a causal explanation without evidence.
+
+------------------------------------------------------------
+19.2 INVESTMENT INSIGHT CATEGORIES
+------------------------------------------------------------
+
+Generate evidence-backed insights covering:
+
+- Absolute performance.
+- Relative performance.
+- Performance consistency.
+- Risk-adjusted performance.
+- Downside protection.
+- Capital recovery.
+- Benchmark sensitivity.
+- Currency effects.
+- Sector concentration.
+- Portfolio diversification.
+- Cost efficiency.
+- Active management effectiveness.
+- Data limitations.
+- Research uncertainty.
+
+Prioritise material findings.
+
+Display approximately three to five key insights at
+the top of an investment comparison.
+
+Allow the analyst to expand detailed observations.
+
+------------------------------------------------------------
+19.3 DETERMINISTIC ANALYSIS WITH OPTIONAL AI COMMENTARY
+------------------------------------------------------------
+
+Financial calculations and analytical comparisons must
+be performed by deterministic code.
+
+Create structured evidence objects containing:
+
+- Metric name.
+- Fund identifier.
+- Calculated value.
+- Comparator value.
+- Difference.
+- Measurement period.
+- Currency.
+- Observation count.
+- Data-quality status.
+- Source references.
+- Applicable limitations.
+
+Gemini may optionally convert these validated evidence
+objects into concise financial commentary.
+
+Gemini must not:
+
+- Invent numbers.
+- Invent citations.
+- Invent manager information.
+- Invent market events.
+- Invent benchmark returns.
+- Invent attribution results.
+- Suggest unsupported reasons for performance.
+- Present speculation as fact.
+- Produce guaranteed investment outcomes.
+
+If Gemini is unavailable, the application must retain
+functional deterministic insight templates.
+
+Every numerical claim in AI-generated commentary must
+be validated against supplied evidence before display.
+
+Flag or reject unsupported claims.
+
+Distinguish:
+
+- Calculated finding.
+- AI-assisted draft.
+- Analyst interpretation.
+- Analyst-approved conclusion.
+
+------------------------------------------------------------
+19.4 ANALYST JUDGEMENT WORKSPACE
+------------------------------------------------------------
+
+Provide an editable analyst commentary section.
+
+Allow the researcher to record:
+
+- What stands out?
+- Why does it matter?
+- What could explain the result?
+- What evidence supports this interpretation?
+- What evidence contradicts this interpretation?
+- What information remains unavailable?
+- What would change the analyst's view?
+- Which questions should be raised with the fund manager?
+
+Support linking comments to:
+
+- Financial metrics.
+- Charts.
+- Documents.
+- Fund profiles.
+- Screening results.
+- Research snapshots.
+
+Preserve analyst edits.
+
+Never automatically replace analyst-written commentary
+with AI commentary.
+
+============================================================
+SECTION 20 — PRELIMINARY INVESTMENT RESEARCH FINDINGS
+============================================================
+
+Create a structured research findings workspace.
+
+This should connect quantitative screening to the future
+qualitative due diligence phase.
+
+Allow the analyst to classify each strategy as:
+
+- Progress to qualitative research.
+- Additional financial evidence required.
+- Retain for monitoring.
+- Lower priority.
+- Excluded from current mandate.
+- Further accessibility verification required.
+
+For every shortlisted fund provide:
+
+- Research rationale.
+- Quantitative strengths.
+- Quantitative weaknesses.
+- Cost considerations.
+- Market exposure.
+- Downside considerations.
+- Benchmark-relative findings.
+- Portfolio concentration.
+- Currency considerations.
+- Key uncertainties.
+- Missing documents.
+- Preliminary investment view.
+- Required qualitative investigation.
+
+Provide a comparison summary answering:
+
+1. Which strategy has the strongest risk-adjusted history?
+2. Which strategy demonstrates stronger consistency?
+3. Which strategy offers lower implementation costs?
+4. Which strategy historically demonstrated lower downside?
+5. Which strategy is most dependent on specific assumptions?
+6. Which investment strategies require additional evidence?
+7. Which candidates should advance to manager due diligence?
+
+The user must approve the preliminary research view.
+
+Do not generate a final investment recommendation solely
+from the quantitative score.
+
+============================================================
+SECTION 21 — RESEARCH QUESTIONS FOR FUND MANAGERS
+============================================================
+
+Create a preliminary due diligence question generator.
+
+This will prepare the groundwork for Phase 4.
+
+Generate questions directly from actual observed
+research findings.
+
+Examples of question categories:
+
+PERFORMANCE
+
+- What investment decisions contributed to the observed
+  benchmark-relative performance?
+- How much of the historical performance is attributable
+  to systematic style exposure?
+
+DOWNSIDE PROTECTION
+
+- What portfolio construction decisions contributed
+  to the observed drawdown?
+- How does the team manage liquidity in stressed markets?
+
+PORTFOLIO CONCENTRATION
+
+- What is the rationale for the largest portfolio
+  exposures?
+- How are maximum position sizes determined?
+
+COSTS
+
+- What explains the ongoing fee differential relative
+  to comparable passive strategies?
+- How does the investment team manage transaction costs?
+
+PROCESS
+
+- How are investment opportunities identified?
+- What would cause the manager to exit a holding?
+- How does the team challenge existing investment theses?
+
+MANAGEMENT
+
+- How is research responsibility distributed?
+- What succession arrangements exist?
+- How is manager dependency managed?
+
+For each question display:
+
+- Relevant fund.
+- Triggering evidence.
+- Reason for asking.
+- Priority.
+- Required supporting document.
+- Answer status.
+
+Do not fabricate fund manager responses.
+
+Do not imply that meetings have occurred.
+
+Actual manager interviews and detailed qualitative
+evaluation belong to Phase 4.
+
+============================================================
+SECTION 22 — PROFESSIONAL RESEARCH WORKBOOK
+============================================================
+
+Extend the existing Excel export functionality.
+
+Preserve the existing Phase 2 screening workbook.
+
+Create a dedicated Investment Research Workbook export.
+
+Suggested workbook structure:
+
+01_Read_Me
+02_Research_Question
+03_Investment_Mandate
+04_Investment_Universe
+05_Eligibility
+06_Data_Sources
+07_Historical_NAV
+08_Historical_FX
+09_Benchmark
+10_Performance
+11_Rolling_Returns
+12_Risk_Analysis
+13_Drawdowns
+14_Risk_Adjusted
+15_Benchmark_Relative
+16_Peer_Analysis
+17_Holdings
+18_Concentration
+19_Fees
+20_Active_vs_Passive
+21_Scoring_Model
+22_Score_Contributions
+23_Sensitivity
+24_Research_Shortlist
+25_Analyst_Findings
+26_Data_Quality
+27_Methodology
+
+Use actual relevant information.
+
+Only export underlying financial datasets where permitted.
+
+Where redistribution is restricted, provide source
+references, derived metrics and applicable limitations.
+
+Workbook requirements:
+
+- Genuine XLSX format.
+- Professional financial formatting.
+- Correct percentage formats.
+- Correct currencies.
+- Frozen headers.
+- Autofilters.
+- Appropriate row and column widths.
+- Assumptions section.
+- Historical measurement dates.
+- Financial calculation methodology.
+- Source references.
+- Clearly identified input cells.
+- Clearly identified calculated values.
+- Functional formulas where appropriate.
+- No fabricated data.
+- Correct missing-data treatment.
+- Reconciliation against application figures.
+
+Validate the generated workbook by reopening it using
+a compatible spreadsheet parser.
+
+============================================================
+SECTION 23 — INVESTMENT RESEARCH REPORT
+============================================================
+
+Create a functional research report generation module.
+
+Document title:
+
+India Equity Fund Selection for UK Investors
+
+Author:
+
+Khushwant Rajpurohit
+
+Support the following report formats:
+
+1. One-page executive research summary.
+2. Individual strategy factsheet.
+3. Multi-fund comparison report.
+4. Detailed quantitative research memorandum.
+
+Suggested detailed report structure:
+
+1. Executive Summary.
+2. Research Objective.
+3. Investment Mandate.
+4. Investment Universe.
+5. Investor Eligibility.
+6. Quantitative Screening Methodology.
+7. Shortlisted Strategies.
+8. Performance Analysis.
+9. Risk and Drawdowns.
+10. Benchmark-Relative Analysis.
+11. Peer-Group Assessment.
+12. Portfolio Composition.
+13. Cost and Implementation Analysis.
+14. Active versus Passive Findings.
+15. Quantitative Research Score.
+16. Sensitivity Analysis.
+17. Preliminary Analyst Findings.
+18. Outstanding Due Diligence Questions.
+19. Research Limitations.
+20. Sources and Methodology.
+
+Provide:
+
+- In-app report preview.
+- Print-friendly layout.
+- PDF export where supported.
+- Professional A4 formatting.
+- Page numbers.
+- Consistent typography.
+- Charts with sources.
+- Tables with repeated headers.
+- No chart clipping.
+- No unnecessary navigation elements.
+- No unsupported financial claims.
+
+If research is incomplete, clearly display:
+
+DRAFT — RESEARCH IN PROGRESS.
+
+Do not present an empty research report as completed.
+
+Final investment committee recommendations and formal
+presentation generation will be developed in later phases.
+
+============================================================
+SECTION 24 — PUBLIC INVESTMENT RESEARCH SHOWCASE
+============================================================
+
+Improve the existing public research showcase.
+
+The public showcase should eventually allow an investment
+professional to understand the research project within the
+first 60 seconds of opening it.
+
+Create the following structure.
+
+------------------------------------------------------------
+24.1 FEATURED RESEARCH HEADER
+------------------------------------------------------------
+
+India Equity Fund Selection for UK Investors
+
+Independent Investment Research
+
+Khushwant Rajpurohit
+
+Display:
+
+- Research objective.
+- Research status.
+- Research as-of date.
+- Reporting currency.
+- Investment horizon.
+- Number of verified strategies.
+- Number of eligible strategies.
+- Number of shortlisted strategies.
+- Analysis coverage.
+- Latest publication date.
+
+Primary actions:
+
+- Explore Research.
+- View Investment Universe.
+- Review Screening Methodology.
+- Compare Shortlisted Funds.
+- Read Research Findings.
+- Download Research Report.
+- Download Research Workbook.
+
+Only enable actions with meaningful available content.
+
+------------------------------------------------------------
+24.2 RESEARCH STORY
+------------------------------------------------------------
+
+Present the research in a logical sequence:
+
+01 — The Investment Question.
+
+02 — Why Indian Equities?
+
+03 — The Investment Universe.
+
+04 — Eligibility and Screening.
+
+05 — Quantitative Research Findings.
+
+06 — Risk and Performance.
+
+07 — Costs and Implementation.
+
+08 — Research Shortlist.
+
+09 — Preliminary Investment View.
+
+10 — Limitations and Further Research.
+
+For the "Why Indian Equities?" section:
+
+Use analyst-written research and genuinely sourced
+economic information.
+
+Do not generate unsupported macroeconomic statistics.
+
+Separate factual macroeconomic observations from the
+analyst's investment thesis.
+
+Provide source links and observation dates.
+
+------------------------------------------------------------
+24.3 PUBLICATION ACCURACY
+------------------------------------------------------------
+
+Preserve strict public and private data isolation.
+
+Published research must be derived from an explicitly
+approved versioned snapshot.
+
+Temporary visitor actions cannot alter:
+
+- Published fund counts.
+- Published research status.
+- Published screening methodology.
+- Published financial results.
+- Published shortlists.
+- Published research conclusions.
+
+If no genuine completed research exists, maintain the
+accurate research status.
+
+Do not fabricate information to make the showcase appear
+complete.
+
+============================================================
+SECTION 25 — FINANCIAL PRODUCT DESIGN
+============================================================
+
+Maintain FinSight's existing financial editorial design.
+
+The analysis workspace should feel professional,
+information-dense, clean and appropriate for investment
+research.
+
+Use:
+
+- Restrained typography.
+- Clear financial hierarchy.
+- Aligned numerical columns.
+- Tabular numerals.
+- Consistent currency formatting.
+- High-quality investment charts.
+- Concise research commentary.
+- Subtle dividers.
+- Professional table layouts.
+- Accessible colour contrast.
+- Appropriate spacing.
+- Clear benchmark identification.
+- Consistent methodology tooltips.
+- Source disclosures.
+
+Avoid:
+
+- Unnecessary redesigns.
+- Decorative gradients.
+- Oversized dashboard cards.
+- Excessive empty space.
+- Generic AI marketing language.
+- Unnecessary 3D visualisations.
+- Distracting financial animations.
+- Decorative charts.
+- Fake market tickers.
+- Invented real-time indicators.
+- Overly bright financial colours.
+
+Use consistent colours for individual strategies across
+all analytical charts.
+
+Assign a visually distinct benchmark style.
+
+Support both light and dark mode.
+
+Ensure continued usability across:
+
+- 1920 × 1080.
+- 1440 × 900.
+- 1366 × 768.
+- 1280 × 551.
+- 1024 × 768.
+- 768 × 1024.
+- 390 × 844.
+- 360 × 800.
+
+============================================================
+SECTION 26 — FINANCIAL VALIDATION TESTS
+============================================================
+
+Create isolated deterministic test fixtures.
+
+Do not expose test fixtures as published investment
+research.
+
+Implement the following mandatory tests in addition to
+all previous Phase 2.5 regression tests.
+
+TEST 01 — COMMON PERIOD
+
+Fund A starts in 2020.
+Fund B starts in 2022.
+Fund C starts in 2023.
+
+Expected default comparison starts no earlier than the
+first compatible observation in 2023.
+
+TEST 02 — WEALTH GROWTH
+
+Starting investment: £10,000.
+Year 1 return: +10%.
+Year 2 return: -10%.
+
+Expected ending wealth: £9,900.
+
+Expected cumulative return: -1%.
+
+TEST 03 — ROLLING RETURNS
+
+61 consecutive monthly valuation points.
+
+Expected:
+
+49 valid rolling 1-year returns.
+25 valid rolling 3-year returns.
+1 valid rolling 5-year return.
+
+TEST 04 — MAXIMUM DRAWDOWN
+
+Historical series:
+
+100, 120, 90, 110, 125.
+
+Expected maximum drawdown: -25%.
+
+TEST 05 — WEIGHTED HOLDINGS OVERLAP
+
+Portfolio A:
+
+Security X: 60%.
+Security Y: 40%.
+
+Portfolio B:
+
+Security X: 30%.
+Security Y: 20%.
+Security Z: 50%.
+
+Expected weighted overlap: 50%.
+
+TEST 06 — PORTFOLIO CONCENTRATION
+
+Four equal holdings of 25%.
+
+Expected:
+
+HHI = 0.25.
+Effective holdings = 4.
+
+TEST 07 — PARTIAL HOLDINGS
+
+Only top ten holdings covering 45% of portfolio available.
+
+Expected:
+
+Observed coverage = 45%.
+Full-portfolio HHI unavailable unless sufficient complete
+information exists.
+
+TEST 08 — RELATIVE PERFORMANCE
+
+Fund return: 20%.
+Benchmark return: 10%.
+
+Expected:
+
+Arithmetic excess return = 10 percentage points.
+
+Geometric relative return approximately 9.090909%.
+
+TEST 09 — HISTORICAL FX
+
+Domestic investment return: 10%.
+
+Exchange-rate movement offsets the domestic gain.
+
+Use INR values 10,000 to 11,000 and GBP/INR rates
+100 to 110.
+
+Expected GBP return = 0%.
+
+TEST 10 — SCORE NORMALISATION
+
+Higher-is-better metric values:
+
+10, 20, 30, 40, 50.
+
+Expected scores:
+
+0, 25, 50, 75, 100.
+
+TEST 11 — REVERSED SCORE
+
+Lower-is-better cost values:
+
+0.2%, 0.4%, 0.6%, 0.8%, 1.0%.
+
+Expected scores:
+
+100, 75, 50, 25, 0.
+
+TEST 12 — TIED PERFORMANCE
+
+Five funds with identical eligible metric values.
+
+Expected:
+
+Neutral peer-relative score of 50.
+
+TEST 13 — MISSING SCORING PILLAR
+
+Required risk-adjusted performance unavailable.
+
+Expected:
+
+Strict composite score unavailable.
+
+Missing information must not become zero.
+
+TEST 14 — WEIGHTED SCORING
+
+Pillar A score: 80.
+Weight: 60%.
+
+Pillar B score: 50.
+Weight: 40%.
+
+Expected composite score: 68.
+
+TEST 15 — INSUFFICIENT PEER GROUP
+
+Only three comparable strategies available.
+
+Expected:
+
+Small sample warning.
+Default precise comparative score suppressed.
+
+TEST 16 — ACTIVE MANAGEMENT BREAK-EVEN
+
+Passive gross return: 8%.
+Passive charge: 0.2%.
+Active charge: 1.2%.
+
+Expected active gross break-even return:
+
+Approximately 9.0931%.
+
+Validate using the documented multiplicative formula.
+
+TEST 17 — FEE DOUBLE COUNTING
+
+Historical net NAV return already includes recurring
+fund costs.
+
+Expected:
+
+No second OCF deduction.
+
+TEST 18 — BENCHMARK DATE ALIGNMENT
+
+Funds and benchmark have different missing observation
+dates.
+
+Expected:
+
+Only valid matching return intervals included.
+
+TEST 19 — FUTURE INFORMATION
+
+Research date precedes publication of a holdings report.
+
+Expected:
+
+Future holdings report excluded from point-in-time
+analysis.
+
+TEST 20 — INVESTMENT ATTRIBUTION
+
+Controlled portfolio and benchmark with known sector
+weights and segment returns.
+
+Expected:
+
+Allocation + Selection + Interaction reconciles to
+arithmetic active return under compatible assumptions.
+
+TEST 21 — RANKING ROBUSTNESS
+
+Two identical ranking scenarios.
+
+Expected:
+
+Perfect rank correlation where mathematically defined.
+
+TEST 22 — EMPTY SHORTLIST
+
+Both qualifying sets are empty.
+
+Expected:
+
+Investment shortlist stability unavailable.
+
+TEST 23 — AI FINANCIAL ACCURACY
+
+Generated commentary contains a numerical value absent
+from the validated evidence object.
+
+Expected:
+
+Unsupported statement rejected or flagged.
+
+TEST 24 — RESEARCH DATA ISOLATION
+
+Temporary sandbox changes do not affect public research.
+
+TEST 25 — EXCEL RECONCILIATION
+
+Export and reopen a research workbook.
+
+Expected:
+
+Financial figures, assessment dates, screening results
+and scoring outputs match the original calculation
+snapshot.
+
+Add edge-case tests for all new calculations.
+
+Use appropriate floating-point tolerances.
+
+============================================================
+SECTION 27 — DEVELOPMENT ARCHITECTURE
+============================================================
+
+Use modular architecture compatible with the existing
+repository.
+
+Suggested modules:
+
+src/lib/research/
+
+comparisonEngine.ts
+comparisonContext.ts
+performanceAnalysis.ts
+rollingAnalysis.ts
+riskAnalysis.ts
+benchmarkAttribution.ts
+holdingsAttribution.ts
+currencyAttribution.ts
+peerComparison.ts
+holdingsAnalysis.ts
+activePassiveAnalysis.ts
+costAnalysis.ts
+researchScoring.ts
+rankingSensitivity.ts
+researchEvidence.ts
+investmentInsights.ts
+researchReport.ts
+researchWorkbook.ts
+
+Suggested components:
+
+src/components/research/
+
+InvestmentComparisonView.tsx
+ComparisonControls.tsx
+ExecutiveComparisonTable.tsx
+PerformanceAnalysisView.tsx
+RollingAnalysisView.tsx
+DrawdownAnalysisView.tsx
+AttributionView.tsx
+PeerGroupView.tsx
+HoldingsAnalysisView.tsx
+ActivePassiveView.tsx
+CostAnalysisView.tsx
+ResearchScoreView.tsx
+RankingSensitivityView.tsx
+InvestmentInsightsView.tsx
+ResearchEvidenceTracker.tsx
+ResearchFindingsView.tsx
+ResearchReportPreview.tsx
+
+Adapt names to existing architecture.
+
+Do not create duplicate implementations where equivalent
+functionality already exists.
+
+Use:
+
+- Strong TypeScript types.
+- Pure calculation functions.
+- Shared methodology definitions.
+- Centralised financial contexts.
+- Validated schemas.
+- Versioned research data.
+- Stable entity identifiers.
+- Memoised calculations.
+- Efficient chart rendering.
+- Appropriate error boundaries.
+- Large dataset handling.
+- Safe database migrations.
+
+Avoid recalculating entire historical datasets on every
+individual UI interaction.
+
+============================================================
+SECTION 28 — MANDATORY IMPLEMENTATION ORDER
+============================================================
+
+Implement Phase 3 sequentially.
+
+MILESTONE A — FINANCIAL FOUNDATION
+
+- Complete Phase 2.5 outstanding corrections.
+- Preserve existing financial tests.
+- Verify FX and historical calculations.
+- Validate screening methodology versions.
+
+MILESTONE B — GENUINE RESEARCH DATA
+
+- Research candidate discovery queue.
+- Research evidence tracker.
+- Fund document registration.
+- Historical dataset templates.
+- Benchmark registration.
+- Data coverage analysis.
+
+MILESTONE C — COMPARISON TERMINAL
+
+- Comparison controls.
+- Strategy and share-class selection.
+- Executive comparison.
+- Common historical period.
+- Wealth growth.
+- Calendar performance.
+
+MILESTONE D — ADVANCED PERFORMANCE AND RISK
+
+- Rolling analytics.
+- Downside protection.
+- Drawdown events.
+- Historical stress windows.
+- Risk-return comparison.
+- Benchmark-relative metrics.
+
+MILESTONE E — INVESTMENT RESEARCH ANALYSIS
+
+- Performance attribution.
+- Peer-group analysis.
+- Portfolio holdings.
+- Concentration.
+- Currency attribution.
+- Active versus passive research.
+- Cost analysis.
+
+MILESTONE F — QUANTITATIVE SCORING
+
+- Transparent scoring models.
+- Peer-relative normalisation.
+- Scoring coverage.
+- Score explanations.
+- Ranking sensitivity.
+- Robustness analysis.
+
+MILESTONE G — FINANCIAL INTERPRETATION
+
+- Evidence-backed investment insights.
+- Analyst commentary.
+- Preliminary investment findings.
+- Outstanding research questions.
+- Due diligence preparation.
+
+MILESTONE H — RESEARCH PUBLICATION
+
+- Comparison reports.
+- Research Excel workbook.
+- Research project presentation within the application.
+- Public research showcase integration.
+- Publication accuracy.
+
+MILESTONE I — VALIDATION
+
+- Unit tests.
+- Historical data validation.
+- Financial acceptance tests.
+- TypeScript validation.
+- Production build.
+- Browser workflows.
+- Responsive checks.
+- Regression testing.
+- Documentation.
+
+Complete each milestone carefully.
+
+If implementation limits prevent completing all
+milestones in one execution, preserve completed code,
+update an implementation checklist and provide an exact
+continuation point.
+
+Do not mark incomplete milestones as finished.
+
+============================================================
+SECTION 29 — DOCUMENTATION
+============================================================
+
+Create or update the following documentation:
+
+PHASE_3_STATUS.md
+FEATURE_STATUS.md
+FINANCIAL_METHODOLOGY.md
+INVESTMENT_RESEARCH.md
+RESEARCH_DATA_REQUIREMENTS.md
+FUND_COMPARISON.md
+PERFORMANCE_ATTRIBUTION.md
+ACTIVE_PASSIVE_ANALYSIS.md
+RESEARCH_SCORING.md
+RANKING_SENSITIVITY.md
+RESEARCH_EVIDENCE.md
+INVESTMENT_INSIGHTS.md
+RESEARCH_PUBLICATION.md
+DATA_SOURCES.md
+ARCHITECTURE.md
+TESTING.md
+CHANGELOG.md
+
+Document:
+
+- Financial formulas.
+- Calculation conventions.
+- Research assumptions.
+- Data dependencies.
+- Source requirements.
+- Available providers.
+- Missing functionality.
+- External credential requirements.
+- Research dataset requirements.
+- Historical limitations.
+- Scoring methodology.
+- Sensitivity assumptions.
+- AI commentary safeguards.
+- Financial validation results.
+
+============================================================
+SECTION 30 — FINAL QUALITY REQUIREMENTS
+============================================================
+
+Before marking Phase 3 complete:
+
+1. Run all existing financial tests.
+2. Run all new financial tests.
+3. Verify Phase 2.5 regression scenarios.
+4. Run TypeScript validation.
+5. Run a production build.
+6. Run applicable linting.
+7. Test the rendered application.
+8. Verify genuine financial data handling.
+9. Verify historical FX safeguards.
+10. Verify common-period comparisons.
+11. Verify rolling return calculations.
+12. Verify benchmark alignment.
+13. Verify partial holdings treatment.
+14. Verify research scoring normalisation.
+15. Verify scoring weight reconciliation.
+16. Verify ranking sensitivity.
+17. Verify missing-data logic.
+18. Verify generated investment commentary.
+19. Verify Excel workbook contents.
+20. Verify report generation.
+21. Verify public research isolation.
+22. Verify personal workspace preservation.
+23. Verify mobile responsiveness.
+24. Verify no fabricated investment information.
+25. Verify no unsupported investment recommendations.
+
+Use actual application testing scripts.
+
+Do not remove failing tests to produce a successful report.
+
+Do not claim browser verification without executing it.
+
+Do not claim genuine market data integration when
+only a provider adapter or import interface exists.
+
+============================================================
+SECTION 31 — FINAL COMPLETION REPORT
+============================================================
+
+Provide a detailed development completion report with:
+
+1. Executive implementation summary.
+2. Phase 2.5 issues corrected.
+3. Modules implemented.
+4. Existing functionality reused.
+5. New files created.
+6. Existing files modified.
+7. Financial calculations validated.
+8. Available research datasets.
+9. Genuine investment strategies verified.
+10. Research evidence collected.
+11. Available historical FX.
+12. Verified benchmarks.
+13. Comparison capabilities.
+14. Investment interpretation capabilities.
+15. Scoring methodology.
+16. Research reports.
+17. Workbook verification.
+18. Data sources requiring configuration.
+19. Financial acceptance test results.
+20. Browser verification results.
+21. Responsive testing results.
+22. Remaining limitations.
+23. Outstanding implementation checklist.
+24. Information required from the analyst.
+25. Recommended next development milestone.
+
+Use the following implementation classifications:
+
+COMPLETED AND VERIFIED
+
+IMPLEMENTED BUT UNVERIFIED
+
+PARTIALLY IMPLEMENTED
+
+REQUIRES EXTERNAL CONFIGURATION
+
+REQUIRES GENUINE RESEARCH DATA
+
+REQUIRES ANALYST INPUT
+
+NOT IMPLEMENTED
+
+Additionally provide a separate research readiness report
+for the flagship India Equity Fund Selection project.
+
+Include:
+
+- Number of discovered investment candidates.
+- Number of verified investment strategies.
+- Number of eligible share classes.
+- Number with sufficient historical data.
+- Number with verified UK accessibility.
+- Number with historical FX coverage.
+- Number with comparable benchmark data.
+- Number with verified fee information.
+- Number with sufficient holdings disclosures.
+- Number eligible for quantitative scoring.
+- Number requiring further due diligence.
+
+All counts must reflect actual available information.
+
+============================================================
+FINAL IMPLEMENTATION INSTRUCTION
+============================================================
+
+Begin by inspecting the current FinSight repository.
+
+Then implement the described Phase 3 functionality
+within the existing application.
+
+Do not stop after producing a technical roadmap.
+
+Write the actual working application code.
+
+Focus on investment analysis, evidence-based financial
+interpretation, genuine research data, reproducible
+calculations and professional investment communication.
+
+Make every financial number explainable.
+
+Make every analytical conclusion traceable.
+
+Make every research limitation visible.
+
+Preserve the analyst's independent judgement.
+
+The objective is to enable Khushwant Rajpurohit to
+demonstrate an authentic investment research assignment
+covering investment universe construction, quantitative
+screening, comparative financial analysis, critical
+interpretation and preliminary fund selection.
+
+Do not fabricate completed research where genuine
+financial information is unavailable.
+
+Do not proceed to detailed Phase 4 manager due diligence
+or Phase 5 portfolio construction until the applicable
+Phase 3 research functionality has been implemented,
+tested and documented.
+
+BEGIN IMPLEMENTATION NOW.

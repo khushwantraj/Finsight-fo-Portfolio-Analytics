@@ -188,7 +188,7 @@ export function buildDataQualityRegistry(input: DataQualityInput): DataProviderR
       lastSuccessfulSync: amfiTelemetry?.lastSuccess || null,
       status: amfiTelemetry?.lastError
         ? 'error'
-        : amfiTelemetry?.lastSuccess || amfiHoldings.length > 0
+        : amfiTelemetry?.lastSuccess
           ? 'connected'
           : 'not_configured',
       instrumentsAvailable: amfiHoldings.length,
@@ -202,7 +202,11 @@ export function buildDataQualityRegistry(input: DataQualityInput): DataProviderR
       dataQualityLimitations: 'NAVs publish once per business day after ~21:00 IST; weekend queries return last trading day NAV.',
       fallbackMechanism: 'Displays upstream AMFI error cleanly and retains last verified NAV; never fabricates NAV curves.',
       costTier: 'Free (Public AMFI Mirror)',
-      warnings: amfiTelemetry?.lastError ? [amfiTelemetry.lastError] : [],
+      warnings: amfiTelemetry?.lastError
+        ? [amfiTelemetry.lastError]
+        : !amfiTelemetry?.lastSuccess && amfiHoldings.length > 0
+          ? ['Saved AMFI holding(s) present, but no live AMFI API sync has succeeded in this session yet.']
+          : [],
     },
     {
       id: 'csv-import',
@@ -283,7 +287,7 @@ export function buildDataQualityRegistry(input: DataQualityInput): DataProviderR
       authRequirements: 'Google Sign-In OAuth (owner-only verified UID)',
       dataCoverage: 'User profile, expenses, portfolio holdings, budgets, investment categories',
       dataFrequency: 'Real-time write-through sync when signed in',
-      lastSuccessfulSync: isAuthenticated ? new Date().toISOString() : null,
+      lastSuccessfulSync: null,
       status: isAuthenticated ? 'connected' : 'not_configured',
       instrumentsAvailable: isAuthenticated ? investments.length : 0,
       historicalCoverage: 'User-entered records scoped under /users/{uid}',
@@ -296,7 +300,9 @@ export function buildDataQualityRegistry(input: DataQualityInput): DataProviderR
       dataQualityLimitations: 'Demo Sandbox data is strictly blocked from writing to Firestore.',
       fallbackMechanism: 'Local browser storage when signed out.',
       costTier: 'Firebase Spark / Blaze',
-      warnings: isAuthenticated ? [] : ['Currently using local browser storage (sign in on Account page for Cloud Firestore sync).'],
+      warnings: isAuthenticated
+        ? ['Signed in; per-operation Firestore sync timestamp is not yet tracked by this client session.']
+        : ['Currently using local browser storage (sign in on Account page for Cloud Firestore sync).'],
     },
   ];
 }

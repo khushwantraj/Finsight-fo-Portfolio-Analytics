@@ -129,7 +129,22 @@ const SensitivityAnalysisView: React.FC<SensitivityAnalysisViewProps> = ({
 
       {/* Single-Variable Sweep */}
       <section className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-4 space-y-3 text-xs">
-        <h2 className="font-serif text-xl font-bold">Single-Variable Sweep: {primaryCrit?.label}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-serif text-xl font-bold">Single-Variable Sweep: {primaryCrit?.label}</h2>
+          <span className="font-mono text-[10px] uppercase text-[#5A5D64]">
+            Engine v{run.engineVersion || '2.5.0'} · Base Qualifying: {run.passedCount}
+          </span>
+        </div>
+        {singleVar.some((p) => p.jaccardSimilarity === null) && (
+          <div className="border border-amber-700/60 bg-amber-50 dark:bg-amber-950/35 px-3 py-2 text-[11px] text-amber-950 dark:text-amber-200">
+            <strong>Empty-Set Stability Notice (N/A):</strong> When both the baseline run and the swept threshold yield <strong>0 qualifying strategies</strong>, Jaccard shortlist similarity is mathematically undefined (<code>0/0</code>) and reported as <strong>N/A</strong> — never 100%.
+          </div>
+        )}
+        {singleVar.length > 0 && singleVar.every((p) => p.isNonBinding) && (
+          <div className="border border-sky-700/50 bg-sky-50 dark:bg-sky-950/30 px-3 py-2 text-[11px] text-sky-950 dark:text-sky-200">
+            <strong>Non-Binding Criterion:</strong> Varying this threshold did not change the qualifying count across the tested range (other mandatory rules or missing data dominate the screen).
+          </div>
+        )}
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={singleVar} margin={{ top: 8, right: 16, left: -12, bottom: 8 }}>
@@ -150,6 +165,7 @@ const SensitivityAnalysisView: React.FC<SensitivityAnalysisViewProps> = ({
                 <th className="px-2 py-1.5">Newly Included</th>
                 <th className="px-2 py-1.5">Newly Excluded</th>
                 <th className="px-2 py-1.5">Jaccard Stability</th>
+                <th className="px-2 py-1.5 font-sans">Interpretation</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1C1D1F]/10">
@@ -157,9 +173,18 @@ const SensitivityAnalysisView: React.FC<SensitivityAnalysisViewProps> = ({
                 <tr key={p.threshold}>
                   <td className="px-2 py-1.5 font-bold">{p.threshold}</td>
                   <td className="px-2 py-1.5">{p.qualifyingCount}</td>
-                  <td className="px-2 py-1.5 text-emerald-700">+{p.newlyIncludedIds.length}</td>
-                  <td className="px-2 py-1.5 text-red-700">−{p.newlyExcludedIds.length}</td>
-                  <td className="px-2 py-1.5">{p.jaccardSimilarity.toFixed(1)}%</td>
+                  <td className="px-2 py-1.5 text-emerald-700 dark:text-emerald-400">+{p.newlyIncludedIds.length}</td>
+                  <td className="px-2 py-1.5 text-red-700 dark:text-red-400">−{p.newlyExcludedIds.length}</td>
+                  <td className="px-2 py-1.5 font-bold">
+                    {p.jaccardSimilarity === null ? (
+                      <span className="text-amber-700 dark:text-amber-300" title="Both sets empty — mathematically undefined (0/0)">N/A</span>
+                    ) : (
+                      `${p.jaccardSimilarity.toFixed(1)}%`
+                    )}
+                  </td>
+                  <td className="px-2 py-1.5 font-sans text-[11px] text-[#5A5D64] dark:text-[#A8A29E]">
+                    {p.stabilityNote || (p.isNonBinding ? 'Non-binding across tested step' : 'Active binding threshold')}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -168,11 +193,20 @@ const SensitivityAnalysisView: React.FC<SensitivityAnalysisViewProps> = ({
       </section>
 
       {/* Two-Variable Heatmap Matrix */}
-      {twoVar.length > 0 && (
+      {primaryCrit && secondaryCrit && primaryCrit.criterionId === secondaryCrit.criterionId ? (
+        <section className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-4 text-xs text-[#5A5D64]">
+          <strong className="text-[#1C1D1F] dark:text-[#F3EFE6]">Two-Variable Matrix Hidden:</strong> Select a different Secondary Threshold above to compare two independent criteria across a heatmap matrix.
+        </section>
+      ) : twoVar.length > 0 && (
         <section className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-4 space-y-3 text-xs overflow-x-auto">
-          <h2 className="font-serif text-xl font-bold">
-            Two-Variable Matrix: {primaryCrit?.label} (rows) × {secondaryCrit?.label} (cols)
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold">
+              Two-Variable Matrix: {primaryCrit?.label} (rows) × {secondaryCrit?.label} (cols)
+            </h2>
+            <span className="font-mono text-[10px] uppercase text-[#5A5D64]">
+              Universe: {run.universeCount > 0 ? run.universeCount : '0 (N/A retention)'}
+            </span>
+          </div>
           <table className="w-full text-xs font-mono tabular-nums border-collapse">
             <thead>
               <tr className="bg-[#EFECE5] dark:bg-[#232428]">

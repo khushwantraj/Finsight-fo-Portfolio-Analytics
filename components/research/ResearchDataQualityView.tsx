@@ -94,49 +94,72 @@ const ResearchDataQualityView: React.FC<ResearchDataQualityViewProps> = ({
         </button>
       </div>
 
-      {/* 8 Separated Reconciled Audit Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-        <div className="border border-[#1C1D1F]/25 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Total Findings</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.totalFindings}</p>
+      {/* Separated Reconciled Audit Counters: Primary Severity vs Overlapping Secondary Tags */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#0F4C81] dark:text-sky-400">
+            Primary Severity Totals (Mutually Exclusive — Sum = {summary.totalFindings})
+          </h2>
+          <span className="font-mono text-[10px] text-[#5A5D64] tabular-nums">
+            {summary.criticalErrors} Critical + {summary.warnings} Warning + {summary.informationalNotices} Info = {summary.totalFindings} Unique Findings
+          </span>
         </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Critical Errors</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-red-700 dark:text-red-400">{summary.criticalErrors}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="border-2 border-[#1C1D1F]/40 bg-white dark:bg-[#1C1D20] p-3">
+            <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Total Unique Findings</p>
+            <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.totalFindings}</p>
+          </div>
+          <div className="border border-red-700/40 bg-white dark:bg-[#1C1D20] p-3">
+            <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Critical Errors</p>
+            <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-red-700 dark:text-red-400">{summary.criticalErrors}</p>
+          </div>
+          <div className="border border-amber-700/40 bg-white dark:bg-[#1C1D20] p-3">
+            <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Warnings</p>
+            <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-amber-700 dark:text-amber-400">{summary.warnings}</p>
+          </div>
+          <div className="border border-sky-700/40 bg-white dark:bg-[#1C1D20] p-3">
+            <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Informational</p>
+            <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-sky-800 dark:text-sky-300">{summary.informationalNotices}</p>
+          </div>
+          <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
+            <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Avg Completeness</p>
+            <p className="font-serif text-3xl font-bold tabular-nums mt-1">{avgCompleteness !== null ? `${avgCompleteness}%` : 'N/A'}</p>
+          </div>
         </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Warnings (Severity)</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-amber-700 dark:text-amber-400">{summary.warnings}</p>
+
+        <div className="pt-1 space-y-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#5A5D64]">
+              Overlapping Secondary Classification Tags (Do Not Sum Into Total)
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="border border-dashed border-[#1C1D1F]/25 bg-white/70 dark:bg-[#1C1D20]/70 p-2.5">
+              <p className="font-mono text-[9px] uppercase text-[#5A5D64]">Missing Info</p>
+              <p className="font-serif text-2xl font-bold tabular-nums">{summary.missingInformation}</p>
+            </div>
+            <div className="border border-dashed border-[#1C1D1F]/25 bg-white/70 dark:bg-[#1C1D20]/70 p-2.5">
+              <p className="font-mono text-[9px] uppercase text-[#5A5D64]">Stale Data</p>
+              <p className="font-serif text-2xl font-bold tabular-nums">{summary.staleData}</p>
+            </div>
+            <div className="border border-dashed border-[#1C1D1F]/25 bg-white/70 dark:bg-[#1C1D20]/70 p-2.5">
+              <p className="font-mono text-[9px] uppercase text-[#5A5D64]">Unverified Style</p>
+              <p className="font-serif text-2xl font-bold tabular-nums">{summary.unverifiedClassifications}</p>
+            </div>
+            <div className="border border-dashed border-[#1C1D1F]/25 bg-white/70 dark:bg-[#1C1D20]/70 p-2.5">
+              <p className="font-mono text-[9px] uppercase text-[#5A5D64]">Conflicts</p>
+              <p className="font-serif text-2xl font-bold tabular-nums">{summary.conflictingInformation}</p>
+            </div>
+            <div className="border border-dashed border-[#1C1D1F]/25 bg-white/70 dark:bg-[#1C1D20]/70 p-2.5">
+              <p className="font-mono text-[9px] uppercase text-[#5A5D64]">Method Limitations</p>
+              <p className="font-serif text-2xl font-bold tabular-nums text-[#0F4C81] dark:text-sky-400">{summary.methodologicalLimitations}</p>
+            </div>
+          </div>
+          {summary.overlappingNote && (
+            <p className="text-[11px] text-[#5A5D64] dark:text-[#A8A29E] italic">{summary.overlappingNote}</p>
+          )}
         </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Missing Information</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.missingInformation}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Stale Data</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.staleData}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Unverified Style</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.unverifiedClassifications}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Conflicts</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.conflictingInformation}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Method Limitations</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1 text-[#0F4C81] dark:text-sky-400">{summary.methodologicalLimitations}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Informational</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{summary.informationalNotices}</p>
-        </div>
-        <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-3">
-          <p className="font-mono text-[9.5px] uppercase text-[#5A5D64]">Avg Completeness</p>
-          <p className="font-serif text-3xl font-bold tabular-nums mt-1">{avgCompleteness !== null ? `${avgCompleteness}%` : 'N/A'}</p>
-        </div>
-      </div>
+      </section>
 
       {/* Separated 9-Date Freshness Audit */}
       <div className="border border-[#1C1D1F]/20 bg-white dark:bg-[#1C1D20] p-4 space-y-2 text-xs">

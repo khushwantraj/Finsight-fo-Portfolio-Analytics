@@ -33,6 +33,10 @@ import ScreeningResultsView from './components/research/ScreeningResultsView';
 import SensitivityAnalysisView from './components/research/SensitivityAnalysisView';
 import ResearchShortlistView from './components/research/ResearchShortlistView';
 import FinancialMethodologyView from './components/research/FinancialMethodologyView';
+import InvestmentComparisonView from './components/research/InvestmentComparisonView';
+import ResearchEvidenceTracker from './components/research/ResearchEvidenceTracker';
+import ResearchFindingsView from './components/research/ResearchFindingsView';
+import ResearchReportPreview from './components/research/ResearchReportPreview';
 import AmfiAddModal from './components/research/AmfiAddModal';
 import ManualSecurityModal from './components/research/ManualSecurityModal';
 import ResearchImportModal, { applyImportBatchToState } from './components/research/ResearchImportModal';
@@ -54,13 +58,17 @@ import type {
   WorkspaceMode,
 } from './types';
 import type {
+  AnalystFindingRecord,
   BenchmarkRecord,
+  DueDiligenceQuestion,
+  EvidenceChecklistStatus,
   ExchangeListing,
   FreshnessPolicy,
   FundShareClass,
   FundStrategy,
   HistoricalNavSeries,
   InvestmentMandate,
+  ResearchCandidateLead,
   ResearchCollection,
   ResearchDocument,
   ResearchFilterState,
@@ -77,6 +85,10 @@ import {
   createInitialResearchState,
   createPublicCaseStudyDemoState,
 } from './data/researchSeed';
+import {
+  createPreliminaryDiscoveryLeads,
+  WORKSPACE_MODE_LABELS,
+} from './data/researchCandidates';
 import {
   clearLocalResearchState,
   loadLocalResearchState,
@@ -237,6 +249,10 @@ const App: React.FC = () => {
         '#/research/documents': 'researchDocuments',
         '#/research/quality': 'researchDataQuality',
         '#/research/settings': 'researchSettings',
+        '#/research/comparison': 'fundComparison',
+        '#/research/evidence': 'researchEvidence',
+        '#/research/findings': 'researchFindings',
+        '#/research/report': 'researchReport',
       };
       const hash = window.location.hash.split('?')[0].toLowerCase();
       if (hashRouteMap[hash]) return hashRouteMap[hash];
@@ -317,7 +333,21 @@ const App: React.FC = () => {
   const [localResearchState, setLocalResearchState] = useState<ResearchWorkspaceState>(() =>
     createInitialResearchState()
   );
-  const [demoResearchState, setDemoResearchState] = useState<ResearchWorkspaceState>(() =>
+  // Immutable deep-frozen Published Research Showcase — NEVER mutated by visitors or sandbox actions
+  const [publishedShowcaseState] = useState<ResearchWorkspaceState>(() => {
+    const deepFreeze = <T,>(obj: T): T => {
+      if (obj && typeof obj === 'object' && !Object.isFrozen(obj)) {
+        Object.freeze(obj);
+        for (const value of Object.values(obj as Record<string, unknown>)) {
+          deepFreeze(value);
+        }
+      }
+      return obj;
+    };
+    return deepFreeze(createPublicCaseStudyDemoState());
+  });
+  // Separate temporary Research Sandbox session — isolated from both Published Showcase and Private Workspace
+  const [sandboxResearchState, setSandboxResearchState] = useState<ResearchWorkspaceState>(() =>
     createPublicCaseStudyDemoState()
   );
   const [researchHydrated, setResearchHydrated] = useState(false);
@@ -366,11 +396,25 @@ const App: React.FC = () => {
     });
   }, [researchHydrated, isResearchDemoMode, localResearchState]);
 
-  const activeResearchState = isResearchDemoMode ? demoResearchState : localResearchState;
+  const isViewingPublishedShowcase = activePage === 'researchShowcase';
+  const rawActiveResearchState = isViewingPublishedShowcase
+    ? publishedShowcaseState
+    : isResearchDemoMode
+      ? sandboxResearchState
+      : localResearchState;
+  const fallbackDiscoveryLeads = useMemo(() => createPreliminaryDiscoveryLeads(), []);
+  const activeResearchState = useMemo(() => {
+    if (isViewingPublishedShowcase) return rawActiveResearchState;
+    if (rawActiveResearchState.discoveryLeads && rawActiveResearchState.discoveryLeads.length > 0) {
+      return rawActiveResearchState;
+    }
+    return { ...rawActiveResearchState, discoveryLeads: fallbackDiscoveryLeads };
+  }, [isViewingPublishedShowcase, rawActiveResearchState, fallbackDiscoveryLeads]);
   const setActiveResearchState = useCallback(
     (updater: (prev: ResearchWorkspaceState) => ResearchWorkspaceState) => {
+      // Strictly block ANY mutation against the frozen Published Showcase snapshot
       if (isResearchDemoMode) {
-        setDemoResearchState(updater);
+        setSandboxResearchState(updater);
       } else {
         setLocalResearchState(updater);
       }
@@ -400,6 +444,10 @@ const App: React.FC = () => {
       researchDocuments: '#/research/documents',
       researchDataQuality: '#/research/quality',
       researchSettings: '#/research/settings',
+      fundComparison: '#/research/comparison',
+      researchEvidence: '#/research/evidence',
+      researchFindings: '#/research/findings',
+      researchReport: '#/research/report',
     };
     const nextHash = pageToHash[activePage];
     if (nextHash && window.location.hash !== nextHash) {
@@ -424,6 +472,10 @@ const App: React.FC = () => {
       '#/research/documents': 'researchDocuments',
       '#/research/quality': 'researchDataQuality',
       '#/research/settings': 'researchSettings',
+      '#/research/comparison': 'fundComparison',
+      '#/research/evidence': 'researchEvidence',
+      '#/research/findings': 'researchFindings',
+      '#/research/report': 'researchReport',
     };
     const onHashChange = () => {
       const h = window.location.hash.split('?')[0].toLowerCase();
@@ -453,21 +505,35 @@ const App: React.FC = () => {
   const handleExploreResearchCaseStudy = useCallback(() => {
     setWorkspaceMode('research');
     setIsResearchDemoMode(true);
-    setDemoResearchState(createPublicCaseStudyDemoState());
     setActivePage('researchShowcase');
   }, []);
 
+  const handleStartResearchSandbox = useCallback(() => {
+    setWorkspaceMode('research');
+    setIsResearchDemoMode(true);
+    setActivePage('quantitativeScreener');
+    setStatusBanner(
+      'Research Sandbox — Temporary Session started. Changes stay isolated and never alter the Published Research Showcase.'
+    );
+  }, []);
+
+  const handleResetResearchSandbox = useCallback(() => {
+    setSandboxResearchState(createPublicCaseStudyDemoState());
+    setStatusBanner('Research Sandbox reset to clean baseline. Published Research Showcase remains unchanged.');
+  }, []);
+
   const handleCreatePrivateCopyFromShowcase = useCallback(() => {
-    const cloned = JSON.parse(JSON.stringify(activeResearchState)) as ResearchWorkspaceState;
+    const sourceState = isViewingPublishedShowcase ? publishedShowcaseState : activeResearchState;
+    const cloned = JSON.parse(JSON.stringify(sourceState)) as ResearchWorkspaceState;
     cloned.lastRefreshedAt = new Date().toISOString();
     setLocalResearchState(cloned);
     setIsResearchDemoMode(false);
     setWorkspaceMode('research');
     setActivePage('researchOverview');
     setStatusBanner(
-      'Created a private editable copy of the Public Research Showcase in your local Research Workspace (isolated from Personal Finance).'
+      'Created a private editable copy in your local Research Workspace (isolated from Personal Finance and Public Showcase).'
     );
-  }, [activeResearchState]);
+  }, [activeResearchState, isViewingPublishedShowcase, publishedShowcaseState]);
 
   const handleSaveAmfiInstrument = useCallback(
     (params: {
@@ -2172,12 +2238,22 @@ const App: React.FC = () => {
       case 'researchShowcase':
         return (
           <ResearchShowcaseView
-            state={activeResearchState}
+            state={publishedShowcaseState}
             isDemoMode={isResearchDemoMode}
+            onStartSandbox={handleStartResearchSandbox}
             onCreatePrivateCopy={handleCreatePrivateCopyFromShowcase}
-            onOpenScreener={() => setActivePage('quantitativeScreener')}
-            onOpenResults={() => setActivePage('screeningResults')}
-            onOpenUniverse={() => setActivePage('fundUniverse')}
+            onOpenScreener={() => {
+              setIsResearchDemoMode(true);
+              setActivePage('quantitativeScreener');
+            }}
+            onOpenResults={() => {
+              setIsResearchDemoMode(true);
+              setActivePage('screeningResults');
+            }}
+            onOpenUniverse={() => {
+              setIsResearchDemoMode(true);
+              setActivePage('fundUniverse');
+            }}
             onOpenMethodology={() => setActivePage('researchMethodology')}
           />
         );
@@ -2246,6 +2322,129 @@ const App: React.FC = () => {
         );
       case 'researchMethodology':
         return <FinancialMethodologyView state={activeResearchState} />;
+      case 'fundComparison': {
+        const asOf =
+          activeResearchState.screeningRuns?.[0]?.asOfDate ||
+          new Date().toISOString().slice(0, 10);
+        return (
+          <InvestmentComparisonView
+            state={activeResearchState}
+            asOfDate={asOf}
+            onOpenDataHub={() => setIsResearchImportOpen(true)}
+            onOpenWorkbook={() => setActivePage('researchReport')}
+          />
+        );
+      }
+      case 'researchEvidence': {
+        const asOf =
+          activeResearchState.screeningRuns?.[0]?.asOfDate ||
+          new Date().toISOString().slice(0, 10);
+        return (
+          <ResearchEvidenceTracker
+            state={activeResearchState}
+            asOfDate={asOf}
+            isReadOnly={isViewingPublishedShowcase}
+            onUpdateLeadStatus={(leadId: string, status: ResearchCandidateLead['verificationStatus'], notes?: string) => {
+              setActiveResearchState((prev) => {
+                const base = prev.discoveryLeads && prev.discoveryLeads.length > 0 ? prev.discoveryLeads : fallbackDiscoveryLeads;
+                return {
+                  ...prev,
+                  discoveryLeads: base.map((l) =>
+                    l.leadId === leadId
+                      ? { ...l, verificationStatus: status, notes: notes ?? l.notes, updatedAt: new Date().toISOString() }
+                      : l
+                  ),
+                };
+              });
+            }}
+            onUpdateEvidenceOverride={(strategyId: string, itemKey: string, status: EvidenceChecklistStatus, sourceUrl?: string) => {
+              setActiveResearchState((prev) => ({
+                ...prev,
+                evidenceOverrides: {
+                  ...(prev.evidenceOverrides || {}),
+                  [strategyId]: {
+                    ...((prev.evidenceOverrides || {})[strategyId] || {}),
+                    [itemKey]: {
+                      status,
+                      sourceUrl,
+                      asOfDate: asOf,
+                      updatedAt: new Date().toISOString(),
+                    },
+                  },
+                },
+              }));
+            }}
+            onOpenDataHub={() => setIsResearchImportOpen(true)}
+          />
+        );
+      }
+      case 'researchFindings': {
+        const asOf =
+          activeResearchState.screeningRuns?.[0]?.asOfDate ||
+          new Date().toISOString().slice(0, 10);
+        return (
+          <ResearchFindingsView
+            state={activeResearchState}
+            asOfDate={asOf}
+            isReadOnly={isViewingPublishedShowcase}
+            onSaveFinding={(record: AnalystFindingRecord) => {
+              setActiveResearchState((prev) => ({
+                ...prev,
+                analystFindings: {
+                  ...(prev.analystFindings || {}),
+                  [record.strategyId]: record,
+                },
+              }));
+            }}
+            onUpdateDdqStatus={(questionId: string, status: DueDiligenceQuestion['answerStatus'], analystNote?: string) => {
+              setActiveResearchState((prev) => {
+                const existing = prev.dueDiligenceQuestions || [];
+                const idx = existing.findIndex((q) => q.questionId === questionId);
+                if (idx >= 0) {
+                  return {
+                    ...prev,
+                    dueDiligenceQuestions: existing.map((q, i) =>
+                      i === idx ? { ...q, answerStatus: status, analystNote: analystNote ?? q.analystNote } : q
+                    ),
+                  };
+                }
+                return {
+                  ...prev,
+                  dueDiligenceQuestions: [
+                    ...existing,
+                    {
+                      questionId,
+                      strategyId: '',
+                      category: 'Data Quality',
+                      question: questionId,
+                      triggeringEvidence: 'Status updated in DDQ log',
+                      reasonForAsking: 'Analyst tracking',
+                      priority: 'Medium',
+                      requiredDocument: 'Primary evidence',
+                      answerStatus: status,
+                      analystNote,
+                    },
+                  ],
+                };
+              });
+            }}
+          />
+        );
+      }
+      case 'researchReport': {
+        const activeRun =
+          activeResearchState.screeningRuns?.find((r) => r.runId === activeResearchState.activeRunId) ||
+          activeResearchState.screeningRuns?.[0] ||
+          null;
+        const asOf = activeRun?.asOfDate || new Date().toISOString().slice(0, 10);
+        return (
+          <ResearchReportPreview
+            state={activeResearchState}
+            activeRun={activeRun}
+            asOfDate={asOf}
+          />
+        );
+      }
       default:
         return (
           <Homepage
@@ -2283,7 +2482,11 @@ const App: React.FC = () => {
     activePage === 'researchCollections' ||
     activePage === 'researchDocuments' ||
     activePage === 'researchDataQuality' ||
-    activePage === 'researchSettings';
+    activePage === 'researchSettings' ||
+    activePage === 'fundComparison' ||
+    activePage === 'researchEvidence' ||
+    activePage === 'researchFindings' ||
+    activePage === 'researchReport';
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] dark:bg-[#141416] font-sans text-[#1C1D1F] dark:text-[#F3EFE6] transition-colors lg:border-[10px] lg:border-[#ECE7DD] dark:lg:border-[#0E0E10]">
@@ -2330,19 +2533,45 @@ const App: React.FC = () => {
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#0D9488] bg-teal-50 dark:bg-teal-950/35 px-4 py-2.5 text-xs text-teal-950 dark:text-teal-200">
                 <span>
-                  <strong className="font-mono uppercase tracking-wider">Public Case Study Demo (Research in Progress):</strong>{' '}
-                  Read-only educational demonstration. Zero personal data, zero fabricated fund prices, and completely isolated from your local Research and Personal workspaces.
+                  <strong className="font-mono uppercase tracking-wider">
+                    {isViewingPublishedShowcase
+                      ? `${WORKSPACE_MODE_LABELS.PUBLIC_READ_ONLY}:`
+                      : `${WORKSPACE_MODE_LABELS.SANDBOX_TEMP}:`}
+                  </strong>{' '}
+                  {isViewingPublishedShowcase
+                    ? 'Immutable public case study snapshot. Sandbox experiments and private edits can never contaminate this published view.'
+                    : 'Temporary interactive session isolated from both the Published Research Showcase and your Private Research Workspace.'}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsResearchDemoMode(false);
-                    setActivePage('researchOverview');
-                  }}
-                  className="rounded-none border border-[#0D9488] bg-[#0D9488] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white hover:bg-teal-800"
-                >
-                  Exit Case Study
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  {!isViewingPublishedShowcase && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setActivePage('researchShowcase')}
+                        className="rounded-none border border-[#0D9488] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-teal-950 dark:text-teal-100 hover:bg-teal-100 dark:hover:bg-teal-900/50"
+                      >
+                        Return to Published Research
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResetResearchSandbox}
+                        className="rounded-none border border-amber-700 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                      >
+                        Reset Sandbox
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsResearchDemoMode(false);
+                      setActivePage('researchOverview');
+                    }}
+                    className="rounded-none border border-[#0D9488] bg-[#0D9488] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white hover:bg-teal-800"
+                  >
+                    Exit {isViewingPublishedShowcase ? 'Showcase' : 'Sandbox'}
+                  </button>
+                </div>
               </div>
             </div>
           )}

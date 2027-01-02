@@ -84,3 +84,21 @@
 - Fixed SheetJS `XLSX.write(..., { type: 'array' })` returning raw `ArrayBuffer` instead of `Uint8Array`.
 - Widened Fund Universe global search input and added sidebar arrow horizontal padding.
 - Added `utils/researchEngine.test.ts` (47/47 total tests passing) and Phase 1 documentation suite.
+
+
+---
+
+## [Phase 2.5 — Engine v2.5.0] - 2027-01-01
+### Fixed
+- **Defect 1**: Prevented missing/stale historical FX from substituting native INR metrics into GBP reporting-currency calculations (`utils/research/financialMetrics.ts`).
+- **Defect 2**: Fixed point-in-time look-ahead bias on `navObservationCount`, `fundAgeYears`, `hasFactsheet` (`publicationDate`), recovery dates, and future-inception strategies (`utils/research/screeningEngine.ts`).
+- **Defect 3**: Re-enabled mandatory `c_uk_access` rule in `tpl_uk_india_equity` and added recursive `accessibilityBypassed` detection with justification field (`utils/research/screeningEngine.ts`, `QuantitativeScreenerView.tsx`).
+- **Defect 4**: Isolated frozen `publishedShowcaseState` from temporary `sandboxResearchState` and private workspace state (`App.tsx`, `ResearchShowcaseView.tsx`).
+- **Defect 5**: Reconciled Data Quality summary counts (`totalFindings === criticalErrors + warnings + informationalNotices`) and visually separated overlapping secondary tags (`utils/research/researchQuality.ts`, `ResearchDataQualityView.tsx`).
+- **Defect 6**: Changed empty-set Jaccard similarity from `100%` to `null` (`N/A`) across engine, UI, and Excel export (`screeningEngine.ts`, `SensitivityAnalysisView.tsx`, `researchExports.ts`).
+- **Defect 7**: Added `engineVersion: '2.5.0'`, unique `displayTitle`, `calculationContext`, comparison diff flags, disabled-rule visibility, legacy pre-v2.5 re-run button, and zero-entering funnel `N/A` (`ScreeningResultsView.tsx`).
+- **WebGL Fallback Crash**: Wrapped full Three.js initialization in `try/catch` with hoisted `onContextLost` in `WealthTrajectory3D.tsx`.
+### Changed
+- **17-Sheet XLSX Export (`researchExports.ts`)**: Percentages exported as native numeric decimal cells (`1.50%` => `0.015`, format `0.00%`), frozen header rows (`ySplit: 1`), and complete `01_Read_Me` metadata (`Execution Date`, `Methodology Version`, `Benchmark`, `Workbook Value Mode`).
+- **Analyst-Controlled Showcase Status**: Removed auto-promotion of showcase publication status based on strategy/shortlist count.
+- **Expanded Regression Suite (`phase25Regression.test.ts`)**: 88/88 total unit tests passing across 8 suites.
